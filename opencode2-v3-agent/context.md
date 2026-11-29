@@ -206,8 +206,9 @@ Kubernetes `events_list`). Read-only tools — `docker_list_containers`, `docker
 `docker_network_inspect`, `docker_volume_inspect`, `docker_events_list` — are `allow`; the write tools
 (`docker_create_container`, `docker_run_container`, `docker_recreate_container`, `docker_start_container`,
 `docker_stop_container`, `docker_remove_container`, `docker_pull_image`, `docker_push_image`,
-`docker_build_image`, `docker_remove_image`, `docker_create_network`, `docker_remove_network`,
-`docker_create_volume`, `docker_remove_volume`) are **`ask`** (per-call approval, not permanently
+`docker_build_image`, `docker_buildx_build`, `docker_remove_image`, `docker_create_network`, `docker_remove_network`,
+`docker_create_volume`, `docker_remove_volume`, `docker_container_exec`, `docker_system_prune`,
+`docker_container_prune`, `docker_image_prune`, `docker_volume_prune`, `docker_buildx_prune`) are **`ask`** (per-call approval, not permanently
 granted). Setup: `docs/mcp/docker-mcp-server.md`.
 
 Since 0.9.0 the list tools (`docker_list_containers`/`_images`/`_volumes`) default to `format="summary"`

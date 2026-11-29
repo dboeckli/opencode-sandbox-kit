@@ -81,6 +81,12 @@ abgefangen) und kein Fehler.
 > - **0.13.0** — neues Read-only-Health-Tool `docker_status` (Daemon-Probe mit 2 s Timeout, strukturierte
 >   Antwort `status: ok|degraded` inkl. Server-/Docker-Version, Latenz und redigierten Fehlern statt Exception;
 >   bleibt unter `--read-only` verfügbar).
+> - **0.14.0** — neue Write-/Prune-Tools: `docker_container_exec` (argv im laufenden Container, 1–300 s
+>   Timeout, Output auf die letzten 20 KiB gekappt, kein Shell/TTY; bleibt unter `--disable-destructive`
+>   verfügbar), `docker_buildx_build` (startet Buildx-Builds, liefert `buildx.build.ref` für
+>   `docker_buildx_logs`) und die Prune-Tools `docker_system_prune`, `docker_container_prune`,
+>   `docker_image_prune`, `docker_volume_prune`, `docker_buildx_prune` (geben Platz frei, `destructiveHint`).
+>   `docker_build_image`/`docker_pull_image` haben jetzt begrenzte Timeouts + Progress-Ausgabe.
 
 ## MCP-Registry-Eintrag (`registry.modelcontextprotocol.io`)
 
@@ -98,7 +104,7 @@ Validate-Check).
   Kit-Pin (PyPI-Wheel).
 - **Publish:** seit 0.12.0 automatisch aus dem Release-Workflow (`registry-publish.yml`,
   `workflow_run`-Gate nach erfolgreichen Tag-Builds) — kein manuelles `mcp-publisher` mehr. Der Eintrag
-  trägt dieselbe Version wie PyPI/OCI (aktuell `0.13.0`; OCI ab 0.12.1 auch `linux/arm64`).
+  trägt dieselbe Version wie PyPI/OCI (aktuell `0.14.0`; OCI ab 0.12.1 auch `linux/arm64`).
 
 > **Sandbox-Zugriff:** `registry.modelcontextprotocol.io` steht in der Netzwerk-Allowlist aller
 > Agent-Kits (Issue #340) — die Abfrage funktioniert direkt aus der Sandbox (dort `curl`, nicht
@@ -191,14 +197,14 @@ sbx mcp load docker --sandbox <name>
 
 ### Tool-Aktivierung (Server-seitig, ab 0.12.0)
 
-Der Server registriert standardmäßig alle **37** Tools; seit 0.12.0 lässt sich das schon bei der
+Der Server registriert standardmäßig alle **44** Tools; seit 0.12.0 lässt sich das schon bei der
 Registrierung einschränken. Ein gefiltertes Tool fehlt in `tools/list` und ein Aufruf liefert
 `Unknown tool`:
 
 | Modus | Flag | Tools |
 |-------|------|-------|
-| Default | – | 37 |
-| Keine destruktiven | `--disable-destructive` (Alias `--no-destructive`) | 32 — ohne `docker_remove_container`, `docker_remove_image`, `docker_remove_network`, `docker_remove_volume`, `docker_recreate_container` |
+| Default | – | 44 |
+| Keine destruktiven | `--disable-destructive` (Alias `--no-destructive`) | 33 — ohne `docker_remove_container`, `docker_remove_image`, `docker_remove_network`, `docker_remove_volume`, `docker_recreate_container`, `docker_buildx_build`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`, `docker_system_prune`, `docker_buildx_prune` |
 | Read-only | `--read-only` | 23 — nur Tools mit `readOnlyHint=true` (inkl. `docker_status`) |
 
 - `--read-only` ist strenger und gewinnt, wenn beide Flags gesetzt sind.
@@ -214,11 +220,11 @@ Registrierung einschränken. Ein gefiltertes Tool fehlt in `tools/list` und ein 
 # read-only (23 Tools)
 sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker,--read-only"
 
-# ohne destruktive Tools (32), zusätzlich docker_stop_container gesperrt
+# ohne destruktive Tools (33), zusätzlich docker_stop_container gesperrt
 sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker,--disable-destructive,--disable-tools,docker_stop_container"
 ```
 
-> **Kit-Default bleibt „alle 37“ + Gateway-Whitelist.** Die Write-Tools bleiben so über die `ask`-Regeln
+> **Kit-Default bleibt „alle 44“ + Gateway-Whitelist.** Die Write-Tools bleiben so über die `ask`-Regeln
 > einzeln freigebbar. Der Server-Filter ist eine **harte** Grenze (Tool existiert nicht), die
 > Gateway-Whitelist nur eine Agent-Guardrail (Issue #229); beides ist kombinierbar. `--read-only` im
 > Server nimmt dem Agenten allerdings die `ask`-Freigabe für Write-Tools komplett.
@@ -239,7 +245,7 @@ sbx run ./opencode-v3-agent/ `
 ## 5. Permission-Whitelist (Kit)
 
 Die Tools des Servers erscheinen (wie bei K8s) als `mcp-gateway_<tool>`. Gating (Deny-by-Default,
-letzte passende Regel gewinnt) — die Listen gelten für den Default (37 Tools); ein Server-Filter
+letzte passende Regel gewinnt) — die Listen gelten für den Default (44 Tools); ein Server-Filter
 (Abschnitt 3, Tool-Aktivierung) kann das Set vorher verkleinern:
 
 - **`allow`** (read-only): `docker_list_containers`, `docker_list_images`, `docker_list_networks`,
@@ -249,9 +255,11 @@ letzte passende Regel gewinnt) — die Listen gelten für den Default (37 Tools)
   `docker_container_processes`, `docker_container_stats`, `docker_container_health`, `docker_network_inspect`,
   `docker_volume_inspect`, `docker_events_list`.
 - **`ask`** (schreibend): `docker_create_container`, `docker_run_container`, `docker_recreate_container`,
-  `docker_start_container`, `docker_stop_container`, `docker_remove_container`, `docker_pull_image`,
-  `docker_push_image`, `docker_build_image`, `docker_remove_image`, `docker_create_network`,
-  `docker_remove_network`, `docker_create_volume`, `docker_remove_volume`.
+  `docker_start_container`, `docker_stop_container`, `docker_remove_container`, `docker_container_exec`,
+  `docker_pull_image`, `docker_push_image`, `docker_build_image`, `docker_buildx_build`, `docker_remove_image`,
+  `docker_create_network`, `docker_remove_network`, `docker_create_volume`, `docker_remove_volume`,
+  `docker_system_prune`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`,
+  `docker_buildx_prune`.
 
 > **Namenskollision `events_list` (gelöst in 0.8.0):** Der Kubernetes-MCP-Server bietet ebenfalls ein
 > `events_list`. Der Gateway-Namespace ist flach und **global eindeutig**: bei einem Duplikat lehnt der
