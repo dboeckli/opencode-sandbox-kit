@@ -65,6 +65,7 @@ capabilities:
           - '*.glama.ai:443'
           - api.github.com:443
           - github.com:443
+          - dboeckli.github.io:443
           - '*.github.com:443'
           - codeberg.org:443
           - '*.codeberg.org:443'

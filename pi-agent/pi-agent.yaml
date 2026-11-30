@@ -75,6 +75,7 @@ capabilities:
           - github.com
           - api.github.com
           - '*.github.com'
+          - dboeckli.github.io
           - codeberg.org
           - '*.codeberg.org'
           - maven.pkg.github.com
