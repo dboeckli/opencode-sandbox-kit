@@ -127,8 +127,8 @@ jobs:
       #  - CLAUDE_VERSION: Claude-Code-CLI (npm @anthropic-ai/claude-code); dieselbe Basis (Issue #254).
       #  - Mammouth/Vibe/Pi nutzen dieselbe shell-docker-image-Basis und pinnen ihre CLI (Issue #254).
       OPENCODE_VERSION: 1.19.6
-      OPENCODE2_VERSION: 2.4.2
-      CLAUDE_VERSION: 2.1.332
+      OPENCODE2_VERSION: 2.4.4
+      CLAUDE_VERSION: 2.1.334
     steps:
       - uses: actions/checkout@v7
 
