@@ -27,7 +27,7 @@
 ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:653e3a213670e671d63ff9d9531bea3c0cc0dda80133ed6166f97b0866f1ea97
 FROM ${BASE_IMAGE}
 
-ARG VIBE_VERSION=3.1.5
+ARG VIBE_VERSION=3.2.1
 
 USER root
 

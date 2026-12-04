@@ -173,7 +173,7 @@ WORKFLOW_FILES = (".github/workflows/validate.yml", ".github/workflows/e2e.yml")
 # `docker.io/sbx/shell-docker-image:latest`; die CLI kommt aus npm (`@anthropic-ai/claude-code`,
 # Renovate-managed) statt aus dem frueheren `claude-code-docker`-Template. Drift-Check in
 # check_claude_v3_cli_version(); Update-Hinweis gegen die npm-latest-Version.
-CLAUDE_VERSION = "2.1.332"
+CLAUDE_VERSION = "2.1.336"
 CLAUDE_VERSION_RE = re.compile(r"ARG CLAUDE_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
 CLAUDE_WORKFLOW_VAR = "CLAUDE_VERSION"
 CLAUDE_NPM_LATEST_URL = "https://registry.npmjs.org/@anthropic-ai%2Fclaude-code/latest"
@@ -199,7 +199,7 @@ OPENCODE_NPM_LATEST_URL = "https://registry.npmjs.org/opencode-ai/latest"
 # OpenCode 2 (Issue #266): eigene Image-Linie, CLI aus npm `@opencode/cli` (2.x,
 # Renovate-managed). Gleiche Custom-Workload-Basis; Plugin-/Config-API ist die
 # V2-API (kein V1-Plugin-Code).
-OPENCODE2_VERSION = "2.4.3"
+OPENCODE2_VERSION = "2.4.4"
 OPENCODE2_VERSION_RE = re.compile(r"ARG OPENCODE2_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
 OPENCODE2_BASE_IMAGE_EXPECTED = SHELL_BASE_IMAGE_EXPECTED
 OPENCODE2_WORKFLOW_VAR = "OPENCODE2_VERSION"
