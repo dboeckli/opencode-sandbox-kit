@@ -9,7 +9,7 @@ this list. Prefer whitelisted endpoints: `npx ctx7 docs` for library docs, `gh` 
 for GitHub, `npm` against `registry.npmjs.org`, `docker pull` against `docker.io`.
 
 - **Agent APIs**: `api.deepseek.com`, `*.deepseek.com` (DeepSeek), `mammouth.ai`, `*.mammouth.ai`, `api.mammouth.ai`, `code.mammouth.ai`, `model-explorer.mammouth.ai`, `api.z.ai`, `*.z.ai` (Z.AI/GLM), `api.mistral.ai`, `api.eu.mistral.ai` (Mistral-hosted GLM `zai-glm-5-3`), `openai.com`, `*.openai.com` (OpenAI Platform/API)
-- **GitHub**: `github.com`, `api.github.com`, `*.github.com`, `maven.pkg.github.com` (GitHub Packages Maven), `githubusercontent.com`, `objects.githubusercontent.com`, `*.githubusercontent.com`
+- **GitHub**: `github.com`, `api.github.com`, `*.github.com`, `maven.pkg.github.com` (GitHub Packages Maven), `githubusercontent.com`, `objects.githubusercontent.com`, `*.githubusercontent.com`, `dboeckli.github.io` (GitHub Pages)
 - **Codeberg (Kit-Repo canonical, Forgejo Actions/CI)**: `codeberg.org`, `*.codeberg.org` — Repository/Issues/CI des Sandbox-Kits; GitHub bleibt als **Mirror** erhalten. Kit-Referenzen: `git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git`
 - **Docs / Context7**: `context7.com`, `*.context7.com`, `models.dev`, `registry.modelcontextprotocol.io` (MCP-Registry), `glama.ai`, `*.glama.ai` (Glama MCP-Directory), `docs.camunda.org`, `docs.cibseven.org`, `docs.operaton.org` (Camunda-/Cibseven-/Operaton-Doku)
 - **JetBrains Help + Marketplace + YouTrack**: `jetbrains.com`, `www.jetbrains.com`, `plugins.jetbrains.com`, `youtrack.jetbrains.com` (IntelliJ HTTP-Client Feature-Doku, z. B. `www.jetbrains.com/help/idea/http-response-handler-examples.html`; Plugin-Changelogs, z. B. MCP Server 26071; Issue-Recherche, z. B. IJPL MCP-Server)
