@@ -68,7 +68,7 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 | kubectl | latest stable | `/usr/local/bin/kubectl` (Build: v1.37.2) |
 | Helm | 4.3.2 | `/usr/local/bin/helm` (+ `helm4` Symlink) |
 | Apache Kafka CLI | 4.4.0 (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
-| shfmt | 3.14.1 | `/usr/local/bin/shfmt` |
+| shfmt | 3.15.0 | `/usr/local/bin/shfmt` |
 | ctx7 | latest | npm global (`/usr/local/share/npm-global/bin`) |
 | skills | latest | npm global (vercel-labs) |
 | prettier | latest | npm global |

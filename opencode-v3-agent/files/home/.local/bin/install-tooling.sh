@@ -136,7 +136,7 @@ run_node() {
 
 # --- shfmt ---
 run_shfmt() {
-	SHFMT_VER="3.14.1"
+	SHFMT_VER="3.15.0"
 	# Idempotenz-Guard: vorgebackenes Tooling (Custom-Template-Image) → Download überspringen.
 	if command -v shfmt >/dev/null 2>&1 && shfmt --version 2>/dev/null | grep -qF "v${SHFMT_VER}"; then
 		log_step shfmt
