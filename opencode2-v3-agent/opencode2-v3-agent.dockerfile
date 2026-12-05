@@ -4,7 +4,8 @@
 # issue #254). Bakes the kit tooling + OpenCode 2 config, plugins and guards on
 # top of Docker's official `shell-docker-image`.
 #
-# Base: `docker.io/sbx/shell-docker-image:latest` — the Docker-recommended base for
+# Base: `docker.io/sbx/shell-docker-image`, pinned to the day's dated tag (`:YYYYMMDD-<sha>`,
+# see ARG BASE_IMAGE) — the Docker-recommended base for
 # custom workloads that need Docker Engine (docs: customize/author/base-images.md).
 # Docker rebuilds it nightly (Ubuntu 26.04 + Node/npm, Python, Go, headless JDK,
 # Docker CLI + compose + buildx). We do NOT re-install Node/Docker CLI/compose/buildx
@@ -31,7 +32,7 @@
 # ARG OPENCODE2_VERSION must mirror OPENCODE2_VERSION in local-test-kits.py and
 # validate.yml/e2e.yml (Renovate-managed; 2.x line).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:653e3a213670e671d63ff9d9531bea3c0cc0dda80133ed6166f97b0866f1ea97
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb
 FROM ${BASE_IMAGE}
 
 # OpenCode 2 CLI pin (npm `@opencode/cli`, 2.x). Available to the RUN steps below.

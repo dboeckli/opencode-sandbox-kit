@@ -100,11 +100,11 @@
       ]
     },
     {
-      "description": "Custom-workload base image (sbx/shell-docker-image nightly digest): bündeln + nur wöchentlich aktualisieren, statt taeglich einen Digest-PR (Issue #254)",
+      "description": "Custom-workload base image (sbx/shell-docker-image, datierter Tag + Digest): bündeln + nur wöchentlich aktualisieren, statt taeglich einen Update-PR (Issue #254)",
       "matchDatasources": ["docker"],
       "matchDepNames": ["sbx/shell-docker-image"],
       "schedule": ["before 5am on monday"],
-      "groupName": "shell-docker-image nightly digest"
+      "groupName": "shell-docker-image dated tag + digest"
     }
   ],
   "customManagers": [
@@ -359,21 +359,21 @@
     },
     {
       "customType": "regex",
-      "description": "Custom-workload base image digest pin (docker.io/sbx/shell-docker-image:latest@sha256:<digest>) in den 5 Kit-Dockerfiles — Renovate aktualisiert den Digest, wenn das Nightly :latest weiterzieht (Issue #254)",
+      "description": "Custom-workload base image pin (docker.io/sbx/shell-docker-image:YYYYMMDD-<sha>@sha256:<digest>) in den 6 Kit-Dockerfiles — Renovate aktualisiert den datierten Tag + Digest, wenn das Nightly :latest weiterzieht; der Tag macht das Build-Datum im PR sichtbar (Issue #254)",
       "managerFilePatterns": ["opencode-v3-agent/opencode-v3-agent.dockerfile", "claude-v3-agent/claude-v3-agent.dockerfile", "mammouth-agent/mammouth-agent.dockerfile", "mistral-vibe-agent/mistral-vibe-agent.dockerfile", "pi-agent/pi-agent.dockerfile", "opencode2-v3-agent/opencode2-v3-agent.dockerfile"],
-      "matchStrings": ["ARG BASE_IMAGE=docker\\.io/sbx/shell-docker-image:(?<currentValue>latest)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "matchStrings": ["ARG BASE_IMAGE=docker\\.io/sbx/shell-docker-image:(?<currentValue>[0-9]{8}-[0-9a-f]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
       "depNameTemplate": "sbx/shell-docker-image",
       "datasourceTemplate": "docker",
-      "versioningTemplate": "docker"
+      "versioningTemplate": "regex:^(?<major>[0-9]{8})-[0-9a-f]+$"
     },
     {
       "customType": "regex",
-      "description": "Mirror des Base-Image-Digests außerhalb der Dockerfiles: SHELL_BASE_IMAGE_EXPECTED (local-test-kits.py, sonst schlägt der Validate-Base-Check fehl) + Doku (AGENTS.md, docs/prerequisites.md, docs/manual-image-backup.md). Gleiche depName/datasource wie der Dockerfile-Manager → beide Updates landen per packageRule im selben gruppierten PR (Issue #254).",
-      "managerFilePatterns": ["local-test/local-test-kits.py", "AGENTS.md", "docs/prerequisites.md", "docs/manual-image-backup.md"],
-      "matchStrings": ["docker\\.io/sbx/shell-docker-image:(?<currentValue>latest)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "description": "Mirror des Base-Image-Pins außerhalb der Dockerfiles: nur noch Doku (AGENTS.md, docs/prerequisites.md, docs/manual-image-backup.md). Der fruehere local-test-kits.py-Eintrag entfaellt — SHELL_BASE_IMAGE_EXPECTED wird jetzt direkt aus dem OpenCode-v3-Dockerfile gelesen (Single Source of Truth), ein Sync-Drift ist damit ausgeschlossen. Gleiche depName/datasource/versioning wie der Dockerfile-Manager → Update landet per packageRule im selben gruppierten PR (Issue #254).",
+      "managerFilePatterns": ["AGENTS.md", "docs/prerequisites.md", "docs/manual-image-backup.md"],
+      "matchStrings": ["docker\\.io/sbx/shell-docker-image:(?<currentValue>[0-9]{8}-[0-9a-f]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
       "depNameTemplate": "sbx/shell-docker-image",
       "datasourceTemplate": "docker",
-      "versioningTemplate": "docker"
+      "versioningTemplate": "regex:^(?<major>[0-9]{8})-[0-9a-f]+$"
     }
   ],
   "customDatasources": {

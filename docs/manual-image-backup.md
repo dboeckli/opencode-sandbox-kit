@@ -51,11 +51,11 @@ docker login
 
 | Image | Context | Dockerfile | Build-Args (Default) |
 |-------|---------|-----------|----------------------|
-| opencode-v3 | `opencode-v3-agent` | `opencode-v3-agent/opencode-v3-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:160a9e3f5cd4bafb39bb9db3a839cb5a468a5a3eff394d8c90fbc1f2635abd00`, `OPENCODE_VERSION=1.19.5` |
-| opencode2 | `opencode2-v3-agent` | `opencode2-v3-agent/opencode2-v3-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:160a9e3f5cd4bafb39bb9db3a839cb5a468a5a3eff394d8c90fbc1f2635abd00`, `OPENCODE2_VERSION=2.3.0` |
-| claude-v3 | `claude-v3-agent` | `claude-v3-agent/claude-v3-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:160a9e3f5cd4bafb39bb9db3a839cb5a468a5a3eff394d8c90fbc1f2635abd00`, `CLAUDE_VERSION=2.1.319` |
-| mammouth | `mammouth-agent` | `mammouth-agent/mammouth-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:160a9e3f5cd4bafb39bb9db3a839cb5a468a5a3eff394d8c90fbc1f2635abd00`, `MAMMOUTH_VERSION=1.18.31.2` |
-| mistral-vibe | `mistral-vibe-agent` | `mistral-vibe-agent/mistral-vibe-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:160a9e3f5cd4bafb39bb9db3a839cb5a468a5a3eff394d8c90fbc1f2635abd00`, `VIBE_VERSION=3.0.4` |
+| opencode-v3 | `opencode-v3-agent` | `opencode-v3-agent/opencode-v3-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb`, `OPENCODE_VERSION=1.19.5` |
+| opencode2 | `opencode2-v3-agent` | `opencode2-v3-agent/opencode2-v3-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb`, `OPENCODE2_VERSION=2.3.0` |
+| claude-v3 | `claude-v3-agent` | `claude-v3-agent/claude-v3-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb`, `CLAUDE_VERSION=2.1.319` |
+| mammouth | `mammouth-agent` | `mammouth-agent/mammouth-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb`, `MAMMOUTH_VERSION=1.18.31.2` |
+| mistral-vibe | `mistral-vibe-agent` | `mistral-vibe-agent/mistral-vibe-agent.yaml` (v3) | `BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb`, `VIBE_VERSION=3.0.4` |
 
 ## 1. opencode-v3 — bauen + pushen
 

@@ -272,7 +272,7 @@ CLI — **`OPENCODE_VERSION`** (npm `opencode-ai`, bewusst 1.x), **`OPENCODE2_VE
 Die Pins werden auf Konsistenz geprüft: `OPENCODE_VERSION`/`OPENCODE2_VERSION`/`CLAUDE_VERSION` als Dockerfile-`ARG`, Konstante in
 `local-test/local-test-kits.py` und Variable in `.github/workflows/validate.yml` + `e2e.yml` (Renovate-managed). Die
 Basis aller Custom-Workload-Kits (OpenCode v3, OpenCode 2, Claude v3, Mammouth, Mistral Vibe, Pi) ist bewusst die von Docker
-empfohlene, nightly neu gebaute `docker.io/sbx/shell-docker-image:latest` (Digest-gepinnt — Renovate aktualisiert den Digest, wenn das Nightly weiterzieht).
+empfohlene, nightly neu gebaute `docker.io/sbx/shell-docker-image:latest` (datierter Tag + Digest gepinnt — Renovate aktualisiert beides, wenn das Nightly weiterzieht; der datierte Tag zeigt das Build-Datum im PR).
 `python local-test/local-test-kits.py --validate-only` **warnt** (gelb) bei neueren Docker-Hub-/npm-Versionen und
 schlägt bei Drift fehl.
 
