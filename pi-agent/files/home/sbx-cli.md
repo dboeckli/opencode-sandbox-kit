@@ -1,7 +1,7 @@
 # sbx CLI Reference (offline)
 
 Kompakte Offline-Referenz der **Docker Sandboxes CLI (`sbx`)** — generiert aus den authentischen
-`--help`-Outputs der **v0.54.1**-Release-Binary (`docker/sbx-releases`). Includiert NICHT das
+`--help`-Outputs der **v0.55.0**-Release-Binary (`docker/sbx-releases`). Includiert NICHT das
 interaktive TUI; aktualisieren durch Neugenerierung aus der Binary (`sbx <cmd> --help`).
 Detaillierte Hintergrunddoku (Kits, Policy, Proxy, Troubleshooting): `npx ctx7 docs /docker/docs <query>`
 (deckt Commands/Flags + Manuels ab, indexiert aber den Docs-`main`-Branch statt des Pins;
@@ -107,9 +107,8 @@ Global Flags:
 ```
 Description:
   Either SRC or DST must be a sandbox path, written as SANDBOX:PATH.
-  The other must be a local path. Copying between two sandboxes is not supported. Or — with --cloud — the cloud sandbox
-  ID (sbx_*) or name from "sbx --cloud ls". Cloud transfers go through the Docker
-  Sandboxes Cloud file API instead of the local sandboxd.
+  The other must be a local path. Copying between two sandboxes is not supported. With --cloud, SANDBOX is an ID (sbx_*) or name from "sbx --cloud ls".
+  Cloud transfers use the Docker Sandboxes Cloud file API instead of sandboxd.
 
   Cloud copies transfer files, not symbolic links or empty directories. A symbolic
   link passed as SRC is always followed on upload. Links inside an uploaded
@@ -259,9 +258,10 @@ Flags:
       --kit-args-file stringArray   (Experimental) File of name=value kit arguments, one per line (can be repeated); --kit-arg overrides
   -m, --memory string               Memory limit in binary units (e.g., 512m, 8g). Minimum: 512 MiB. Default: 50% of host memory, clamped to 512 MiB–32 GiB. Maximum: host memory. Warns above 75% of host memory
       --mount stringArray           Bind a host directory to a kit host-mount@1 path (can be repeated): HOST:SANDBOX_PATH. Can only be used when creating a new sandbox.
-      --name string                 Name for the sandbox (default: <agent>-<workdir>; 2–63 ASCII letters, numbers, hyphens or periods; each dot-separated part must start and end with a letter or number; periods are rejected with --cloud; 'default' is reserved)
+      --name string                 Name for the sandbox (default: <agent>-<workdir>; 2–63 ASCII letters, numbers, hyphens or periods; each dot-separated part must start and end with a letter or number; periods are rejected with --cloud; 'default' is reserved; on Windows, device names such as 'con' are also reserved)
       --no-progress                 Suppress progress output
       --on-timeout string           What happens when --ttl lapses: 'stop' stops the sandbox in place so it can be started again later, 'restart' keeps it running by stopping and immediately starting it, or 'delete' removes it. Omit the flag and the server stops the sandbox when it can be started again later, and deletes it otherwise. With 'restart' a supplied --ttl must be at least 1h (cloud only).
+      --page-size string            Guest kernel page size: 4k, 16k or 64k. Default: the host page size when that kernel is installed, else 4k
       --platform string             Target platform: linux/amd64 or linux/arm64 (cloud only). With --image-ref, omitting it lets the server resolve the platform from the image and the CLI sends the local CPU as a hint for multi-platform images. With --template, omitting it inherits the template platform. With a sandbox kit, the kit's template is built for this platform and cached apart from other platforms; omitting it keeps the server's choice.
       --profile string              Governance profile to assign to the sandbox
   -p, --publish stringArray         Publish a sandbox port to the host (can be repeated): [[HOST_IP:]HOST_PORT:]SANDBOX_PORT[/PROTOCOL]
@@ -269,7 +269,7 @@ Flags:
       --skills string               Shared skills store mode for the agent's skills directory (e.g. ~/.claude/skills): off, readonly (store linked in read-only, directory stays writable), or readwrite (store mounted over it, writes are shared). Default: readonly, or the configured skills.defaultMode setting.
       --static-mcp strings          MCP server names that form the sandbox's fixed (static) MCP set. Accepts a comma-separated list (--static-mcp notion,atlassian), repeated flags (--static-mcp notion --static-mcp atlassian), or a mix; all forms accumulate into the same set. Use none for a static set with no servers, local sandboxes only. The set is chosen once at creation time. Local sandboxes take names registered with 'sbx mcp add'. Cloud sandboxes resolve names on the cloud MCP gateway.
   -t, --template string             Container image to use for the sandbox (default: agent-specific image)
-      --ttl duration                Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive; cloud only; default: server-side)
+      --ttl duration                Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive), up to your account's maximum, or 'none' for a sandbox with no deadline. 'none' needs an account that allows it and --on-timeout stop, which it selects when the flag is omitted (cloud only; default: server-side)
   -v, --volume stringArray          (Experimental) Attach an existing persistent volume, NAME:MOUNTPATH (cloud only, experimental; repeatable)
 
 Global Flags:
@@ -282,7 +282,7 @@ Global Flags:
 ```
 Description:
   Execute a command in a sandbox. If the sandbox is stopped, it is started first. Or — with --cloud — the cloud sandbox
-  ID (sbx_*) or name from "sbx --cloud ls". --user is not supported with --cloud.
+  ID (sbx_*) or name from "sbx --cloud ls". --user and --no-progress are not supported with --cloud.
   Exec sessions cannot detach; --detach-keys is not supported.
 
   Exit status is that of the command. sbx exits 125 if it could not run the command,
@@ -308,6 +308,7 @@ Flags:
       --env-file stringArray   Read in a file of environment variables
   -h, --help                   help for exec
   -i, --interactive            Keep STDIN open even if not attached
+      --no-progress            Suppress progress output
   -t, --tty                    Allocate a pseudo-TTY
   -u, --user string            Username or UID (format: <name|uid>[:<group|gid>])
   -w, --workdir string         Working directory inside the container
@@ -407,18 +408,20 @@ Description:
     - The workspace bind mount and other host mounts. Files moved to local
       stay inside the sandbox at the image's working directory; copy them out
       with 'sbx cp'.
-    - Secrets managed by sbx. The destination picks its own secrets, so
-      you may need to sign in again. Credentials saved in copied files
-      still travel.
+    - Secrets managed by sbx. The destination uses its own secrets. If a kit
+      requires Docker login for inference, the Cloud sandbox uses its owner's
+      Docker login for that host. If the kit lock records an inference login,
+      even an optional one, move must verify the original kit. If it can't,
+      it fails before stopping the local sandbox. Credentials saved in copied
+      files still travel.
     - Volumes and environment variables attached to a cloud sandbox, when
       moving to local. A local sandbox's environment is part of its image
       and travels to the cloud.
-    - Network rules you added locally. The sandbox's kit network rules do
-      travel: moving to cloud applies them, as 'sbx create --cloud' does. If
-      the kit can't be resolved, move warns and the account's cloud policy
-      applies. Moving to local starts with the host's default policy. Active
-      local L7 (HTTP) rules prompt before a move to cloud; --force skips the
-      prompt but keeps the warning.
+    - Network rules you added locally. Moving to cloud applies the kit's
+      network rules when possible. If move can't apply them, it warns and
+      uses the account's cloud network policy. Moving to local starts with
+      the host's default policy. Active local L7 (HTTP) rules prompt before
+      a move to cloud; --force skips the prompt but keeps the warning.
     - Cloud URLs and host port bindings. Moving to cloud republishes TCP
       ports under new cloud URLs; a port the cloud refuses is skipped with a
       warning. Moving to local saves the published TCP ports and binds them
@@ -512,14 +515,17 @@ Description:
   A sandbox whose stop time the daemon cannot report is left alone, since how long
   it has been stopped cannot be established.
 
-  Use --dry-run to list what would be removed without removing anything, and
-  --format json or --format yaml with it for machine-readable output.
+  Use --dry-run to list the sandboxes that would be removed without deleting
+  anything. Add --format json or --format yaml for machine-readable output.
 
   Pruning requires confirmation; use --force to skip the confirmation prompt
   (for non-interactive scripts) and to remove a sandbox that is in use (e.g. an
   open SSH connection). This action cannot be undone.
 
-  Secrets scoped to each successfully pruned sandbox are also deleted.
+  When the Runtime backend is off, pruning also removes images from deleted
+  sandboxes if nothing else needs them. Run prune again to retry failed image
+  cleanup. Unrelated images are left alone. Secrets scoped to each deleted
+  sandbox are also removed.
 
   Local-only: cloud sandboxes expire via their TTL.
 
@@ -553,8 +559,7 @@ Global Flags:
 ## sbx rm --help
 ```
 Description:
-  Remove one or more sandboxes. Or — with --cloud — the cloud sandbox
-  ID (sbx_*) or name from "sbx --cloud ls".
+  Remove one or more sandboxes. With --cloud, pass sandbox IDs (sbx_*) or names from "sbx --cloud ls".
 
   For local sandboxes, stops them, removes their containers, removes any Git
   remote added to the host repository for them, deletes sandbox state, and
@@ -597,7 +602,7 @@ Examples:
 
 Flags:
       --all             Remove all sandboxes
-  -f, --force           Skip confirmation prompts and delete even if in use (e.g. an open SSH connection)
+  -f, --force           Skip confirmation prompts and delete a running sandbox or one in use (e.g. an open SSH connection)
       --format string   Output format: table, json or yaml
   -h, --help            help for rm
       --json            Output in JSON format
@@ -740,10 +745,11 @@ Flags:
       --kit-args-file stringArray   (Experimental) File of name=value kit arguments, one per line (can be repeated); --kit-arg overrides
   -m, --memory string               Memory limit in binary units (e.g., 512m, 8g). Minimum: 512 MiB. Default: 50% of host memory, clamped to 512 MiB–32 GiB. Maximum: host memory. Warns above 75% of host memory
       --mount stringArray           Bind a host directory to a kit host-mount@1 path (can be repeated): HOST:SANDBOX_PATH. Can only be used when creating a new sandbox.
-      --name string                 Name for the sandbox (default: <agent>-<workdir>; 2–63 ASCII letters, numbers, hyphens or periods; each dot-separated part must start and end with a letter or number; periods are rejected with --cloud; 'default' is reserved)
+      --name string                 Name for the sandbox (default: <agent>-<workdir>; 2–63 ASCII letters, numbers, hyphens or periods; each dot-separated part must start and end with a letter or number; periods are rejected with --cloud; 'default' is reserved; on Windows, device names such as 'con' are also reserved)
       --new                         Always create a new cloud sandbox instead of prompting to reuse an existing one (cloud only)
       --no-progress                 Suppress progress output
       --on-timeout string           What happens when --ttl lapses: 'stop' stops the sandbox in place so it can be started again later, 'restart' keeps it running by stopping and immediately starting it, or 'delete' removes it. Omit the flag and the server stops the sandbox when it can be started again later, and deletes it otherwise. With 'restart' a supplied --ttl must be at least 1h (cloud only).
+      --page-size string            Guest kernel page size: 4k, 16k or 64k. Default: the host page size when that kernel is installed, else 4k. Must be set at sandbox creation time (no-op when re-attaching to an existing sandbox).
       --platform string             Target platform: linux/amd64 or linux/arm64 (cloud only). With --image-ref, omitting it lets the server resolve the platform from the image and the CLI sends the local CPU as a hint for multi-platform images. With --template, omitting it inherits the template platform. With a sandbox kit, the kit's template is built for this platform and cached apart from other platforms; omitting it keeps the server's choice.
       --profile string              Governance profile to assign to the sandbox
   -p, --publish stringArray         Publish a sandbox port to the host (can be repeated): [[HOST_IP:]HOST_PORT:]SANDBOX_PORT[/PROTOCOL]. Applied when the sandbox is created; ignored when re-attaching (use "sbx port publish")
@@ -752,7 +758,7 @@ Flags:
       --skills string               Shared skills store mode for the agent's skills directory (e.g. ~/.claude/skills): off, readonly (store linked in read-only, directory stays writable), or readwrite (store mounted over it, writes are shared). Default: readonly, or the configured skills.defaultMode setting. Can only be used when creating a new sandbox.
       --static-mcp strings          MCP server names that form the sandbox's fixed (static) MCP set. Accepts a comma-separated list (--static-mcp notion,atlassian), repeated flags (--static-mcp notion --static-mcp atlassian), or a mix; all forms accumulate into the same set. Use none for a static set with no servers, local sandboxes only. The set is chosen once at creation time and cannot be changed when re-attaching to an existing sandbox. Local sandboxes take names registered with 'sbx mcp add'. Cloud sandboxes resolve names on the cloud MCP gateway.
   -t, --template string             Container image to use for the sandbox (default: agent-specific image)
-      --ttl duration                Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive; cloud only; default: server-side)
+      --ttl duration                Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive), up to your account's maximum, or 'none' for a sandbox with no deadline. 'none' needs an account that allows it and --on-timeout stop, which it selects when the flag is omitted (cloud only; default: server-side)
   -v, --volume stringArray          (Experimental) Attach an existing persistent volume, NAME:MOUNTPATH (cloud only, experimental; repeatable)
   -w, --workdir string              Directory to start the agent session in: absolute, or relative to the sandbox workspace. Applies to this session only, so it works on a re-attach too
 
@@ -765,8 +771,7 @@ Global Flags:
 ## sbx stop --help
 ```
 Description:
-  Stop one or more running sandboxes without removing them. Or — with --cloud — the cloud sandbox
-  ID (sbx_*) or name from "sbx --cloud ls".
+  Stop one or more running sandboxes without removing them. With --cloud, pass sandbox IDs (sbx_*) or names from "sbx --cloud ls".
 
   Stopped sandboxes retain their state and can be restarted with "sbx run".
 
@@ -852,6 +857,7 @@ Usage:
 
 Available Commands:
   log-level   Show or change sandboxd's per-category log levels
+  logs        Show the sandboxd daemon log
   restart     Restart the sandboxd daemon
   start       Start the sandboxd daemon
   status      Show sandboxd daemon status
@@ -871,18 +877,20 @@ Use "sbx daemon COMMAND --help" for more information about a command.
 ## sbx df --help
 ```
 Description:
-  Show disk usage for local images, containers, and managed volumes.
+  Show disk usage for local images, containers, managed volumes, and the kit registry cache.
 
   Image totals include stored blobs and snapshots, count shared layers once,
   and include retained data without tags. Active images and volumes are referenced
   by a container, including stopped containers. Active containers are running or
-  paused.
+  paused. The kit registry cache total includes registry metadata. Its reclaimable
+  estimate counts unused blobs and expired uploads, but not registry metadata.
 
   Reclaimable space is an estimate for removing unused resources of each type,
   not the space that "sbx prune" alone removes. Detached writable layers are
   included in the container total. Shared filesystem blocks, leases,
   and concurrent activity can reduce or delay space recovered. Host bind mounts,
-  logs, and caches are excluded. Unavailable measurements show as unknown.
+  logs, and other caches (including Docker build caches) are excluded. Unavailable
+  measurements show as unknown.
   Cloud disk usage is not supported.
 
 Usage:
@@ -892,7 +900,7 @@ Examples:
   # Show a disk usage summary
   sbx df
 
-  # Show individual images, containers, and volumes
+  # Show individual images, containers, and volumes, plus the cache summary
   sbx df --verbose
 
   # Output in JSON format
@@ -902,7 +910,7 @@ Flags:
       --format string   Output format: table, json or yaml
   -h, --help            help for df
       --json            Output in JSON format
-  -v, --verbose         Show individual images, containers, and volumes
+  -v, --verbose         Show individual images, containers, and volumes, plus the cache summary, in table output. JSON and YAML always include details.
 
 Global Flags:
       --cloud      Dispatch to Docker Cloud Sandboxes API instead of local sandboxd (supported by a growing set of verbs — run 'sbx --cloud --help' for the current list)
@@ -931,7 +939,7 @@ Flags:
       --format string   Output format: table, json, yaml or github-issue
   -h, --help            help for diagnose
       --json            Output in JSON format
-      --upload          Upload diagnostics to Docker support (table format only)
+      --upload          Save a bundle that includes available local diagnostics, even with --cloud, then ask to upload it to Docker support (table format only)
 
 Global Flags:
       --cloud      Dispatch to Docker Cloud Sandboxes API instead of local sandboxd (supported by a growing set of verbs — run 'sbx --cloud --help' for the current list)
@@ -1157,6 +1165,7 @@ Available Commands:
   inspect     Show template details
   load        Load an image from a tar file into the sandbox runtime
   ls          List template images
+  prune       Remove unused template images
   rm          Remove a template image
   save        Save a snapshot of the sandbox as a template
 
