@@ -36,17 +36,6 @@ Hooks + `statusLine` gehören in die **`managed-settings.json`** unter `/etc/cla
     "command": "bash ~/.claude/statusline.sh"
   },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "mcp__mcp-gateway__execute_run_configuration",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/sandbox-kit/intellij-run-config-guard.sh"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "matcher": "*",
@@ -68,8 +57,8 @@ Hooks + `statusLine` gehören in die **`managed-settings.json`** unter `/etc/cla
   `hooks`/`statusLine` mehr — sie liegen ausschließlich in der `/etc/claude-code/managed-settings.json`.
 - **SessionStart-Hook**: `~/.config/sandbox-kit/run-checks-hook.sh` — führt die
   Sandbox-Checks aus und übergibt den Report als System-Message.
-- **PreToolUse-Guard**: `~/.config/sandbox-kit/intellij-run-config-guard.sh` — erlaubt
-  `mcp__mcp-gateway__execute_run_configuration` nur für `local-test-kits-validate-only`.
+- **Kein PreToolUse-Guard mehr**: Der frühere Run-Config-Guard ist entfallen; `execute_run_configuration` ist
+  kanonisch `ask` (siehe `permissions.yaml`).
 - **statusLine**: `bash ~/.claude/statusline.sh` — zeigt Modell, Kontext-Tokens, Kosten,
   geänderte Zeilen und Session-Dauer.
 

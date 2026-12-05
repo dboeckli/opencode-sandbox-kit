@@ -12,7 +12,7 @@ const runInfra = (): Promise<string> =>
   new Promise((resolve) => {
     exec(`bash ${INFRA_SCRIPT}`, { timeout: 15000 }, (err, stdout) => {
       const line = (stdout || "").trim()
-      if (err || !line) resolve("mcp-gateway:FAIL mcp-idea:FAIL mcp-k8s:FAIL\ndocker-host:FAIL")
+      if (err || !line) resolve("mcp-gateway:FAIL mcp-idea:FAIL mcp-k8s:FAIL mcp-docker:FAIL mcp-client:FAIL")
       else resolve(line)
     })
   })
@@ -189,9 +189,15 @@ const tui: TuiPlugin = async (api) => {
                   .split(/\s+/)
                   .filter(Boolean)
                   .map((t) => {
-                    const status = t.split(":")[1]
+                    const parts = t.split(":")
+                    const name = parts[0]
+                    const status = parts[1]
                     const fg = status === "OK" ? "#5faf5f" : status === "FAIL" ? "#ff5f5f" : skin.muted
-                    return <text fg={fg}>{t}</text>
+                    const label =
+                      parts.length >= 5
+                        ? `${name}: ${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]}`
+                        : `${name}: ${status}`
+                    return <text fg={fg}>{label}</text>
                   })}
               </box>
             )}
