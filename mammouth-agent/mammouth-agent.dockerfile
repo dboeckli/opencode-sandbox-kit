@@ -18,11 +18,11 @@
 #   docker buildx build ./mammouth-agent -f ./mammouth-agent/mammouth-agent.yaml \
 #     -t <IMAGE_PREFIX>/sbx-mammouth:local --load
 #
-# ARG BASE_IMAGE is Docker's official custom-workload base (`:latest`, nightly) —
-# Node/npm, Docker CLI/compose/buildx, Python and Go come from it (Issue #254).
+# ARG BASE_IMAGE is Docker's official custom-workload base, pinned to its dated `:YYYYMMDD-<sha>` tag
+# (nightly rebuilds) — Node/npm, Docker CLI/compose/buildx, Python and Go come from it (Issue #254).
 # ARG MAMMOUTH_VERSION is the Mammouth CLI pin (Renovate, mammouth-ai/code).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:latest@sha256:653e3a213670e671d63ff9d9531bea3c0cc0dda80133ed6166f97b0866f1ea97
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb
 FROM ${BASE_IMAGE}
 
 ARG MAMMOUTH_VERSION=1.18.31.2

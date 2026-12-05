@@ -178,15 +178,30 @@ CLAUDE_VERSION_RE = re.compile(r"ARG CLAUDE_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+
 CLAUDE_WORKFLOW_VAR = "CLAUDE_VERSION"
 CLAUDE_NPM_LATEST_URL = "https://registry.npmjs.org/@anthropic-ai%2Fclaude-code/latest"
 
-# Docker-verwaltete Custom-Workload-Basis (Issue #254): `:latest`, nightly, kein Semver-Pin.
-# Alle Custom-Workload-Kits (OpenCode v3 / Claude Code v3 / Mammouth / Mistral Vibe / Pi)
-# nutzen sie; Renovate
-# trackt die jeweilige CLI-Version, nicht die driftende Basis. Node/npm, Python, Go, uv und
+# Docker-verwaltete Custom-Workload-Basis (Issue #254): `docker.io/sbx/shell-docker-image`,
+# nightly neu gebaut, gepinnt auf den jeweiligen datierten Tag
+# (`:YYYYMMDD-<sbx-sha>@sha256:…`) — der Tag macht das Build-Datum im Renovate-PR sichtbar.
+# Alle Custom-Workload-Kits (OpenCode v3 / OpenCode 2 / Claude Code v3 / Mammouth / Mistral Vibe / Pi)
+# nutzen exakt dieselbe Basis. Single Source of Truth ist `ARG BASE_IMAGE=` im
+# OpenCode-v3-Dockerfile; die uebrigen Kits werden dagegen geprueft, damit ein vergessener Sync
+# sofort auffaellt (kein driftender Digest mehr in dieser Datei). Renovate aktualisiert Tag + Digest
+# und zieht die Doku per packageRule im selben PR mit. Node/npm, Python, Go, uv und
 # Docker CLI/compose/buildx kommen aus der Basis (nicht mehr separat installiert).
-SHELL_BASE_IMAGE_EXPECTED = "docker.io/sbx/shell-docker-image:latest@sha256:160a9e3f5cd4bafb39bb9db3a839cb5a468a5a3eff394d8c90fbc1f2635abd00"
-
-# Eigenstaendiger, im Code erwarteter BASE_IMAGE-Wert (ARG BASE_IMAGE=...) eines Kit-Dockerfiles.
 BASE_IMAGE_RE = re.compile(r"ARG BASE_IMAGE=(?P<img>\S+)")
+
+
+def _canonical_shell_base_image():
+    """Erwarteter BASE_IMAGE-Wert, gelesen aus dem OpenCode-v3-Dockerfile (Single Source of Truth)."""
+    path = os.path.join(ROOT, "opencode-v3-agent/opencode-v3-agent.dockerfile")
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = BASE_IMAGE_RE.search(f.read())
+    except OSError:
+        return ""
+    return m.group("img") if m else ""
+
+
+SHELL_BASE_IMAGE_EXPECTED = _canonical_shell_base_image()
 
 # OpenCode-v3 (Issue #254): Custom-Workload-Basis + OpenCode-CLI-Pin (npm `opencode-ai`,
 # bewusst 1.x-Linie). Renovate trackt die CLI-Version (nicht die driftende Basis).
