@@ -392,61 +392,14 @@ Die Config liegt je Agent-Location vor:
   `pre_tool`-Hook (`~/.vibe/hooks.toml` → `~/.config/sandbox-kit/vibe-mcp-guard.py`), weil das Image Vibe mit
   `--agent auto-approve` startet (approvt alle Tool-Calls, umgeht das Permission-System). Der Hook matcht
   `mcp-gateway_*` und erlaubt dieselbe Read-only-Liste; `strict = true` (fail closed).
-- **Erlaubt (nur lesend, OpenCode/Mammouth/Vibe-Pattern)**: `mcp-gateway_get_*`, `mcp-gateway_list_*`,
-  `mcp-gateway_search_*`, `mcp-gateway_read*`, `mcp-gateway_generate_*`, `mcp-gateway_xdebug_get_*`,
-  `mcp-gateway_xdebug_list_*` sowie einzeln `mcp-gateway_analyze_calls`, `mcp-gateway_git_status`,
-  `mcp-gateway_lint_files`, `mcp-gateway_fetch_query_result`, `mcp-gateway_preview_table_data`,
-  `mcp-gateway_test_database_connection`, `mcp-gateway_introspect_schema`, `mcp-gateway_run_inspection_kts`,
-  `mcp-gateway_validate_inspection_kts`, `mcp-gateway_build_project` (kompiliert das Projekt im IntelliJ —
-  bewusst erlaubt, ohne ask), `mcp-gateway_open_file_in_editor` (öffnet Dateien im IntelliJ-Editor —
-  bewusst erlaubt, ohne ask) sowie die **K8s-Read-only-Tools** des host-seitigen Kubernetes-MCP-Servers
-  (`docs/mcp/kubernetes-mcp-server.md`, Issue #40): `mcp-gateway_api_resources_list`,
-  `mcp-gateway_events_list`, `mcp-gateway_helm_list`,
-  `mcp-gateway_namespaces_list`, `mcp-gateway_nodes_log`, `mcp-gateway_nodes_stats_summary`,
-  `mcp-gateway_nodes_top`, `mcp-gateway_pods_get`, `mcp-gateway_pods_list`,
-  `mcp-gateway_pods_list_in_namespace`, `mcp-gateway_pods_log`, `mcp-gateway_pods_top`,
-  `mcp-gateway_projects_list`, `mcp-gateway_resources_get`, `mcp-gateway_resources_list`
-  (`configuration_view` bewusst gesperrt — würde die kubeconfig inkl. Client-Cert/Key in die Sandbox liefern)
-  sowie die **Docker-MCP-Read-only-Tools** des lokalen Docker-MCP-Servers (`docs/mcp/docker-mcp-server.md`,
-  Issue #165/#250): `mcp-gateway_docker_list_containers` (per Glob `mcp-gateway_docker_list_*`),
-  `mcp-gateway_docker_fetch_container_logs`, `mcp-gateway_docker_buildx_list`,
-  `mcp-gateway_docker_buildx_history`, `mcp-gateway_docker_buildx_logs`, `mcp-gateway_docker_buildx_du`,
-  `mcp-gateway_docker_buildx_inspect`, `mcp-gateway_docker_system_df`, `mcp-gateway_docker_system_info`,
-  `mcp-gateway_docker_version`, `mcp-gateway_docker_status`, `mcp-gateway_docker_image_inspect`,
-  `mcp-gateway_docker_image_history`,
-  `mcp-gateway_docker_container_inspect`, `mcp-gateway_docker_container_processes`,
-  `mcp-gateway_docker_container_stats`, `mcp-gateway_docker_container_health`,
-  `mcp-gateway_docker_network_inspect`, `mcp-gateway_docker_volume_inspect`,
-  `mcp-gateway_docker_events_list` (separat von `mcp-gateway_events_list` des Kubernetes-MCP).
-  Seit mcp-server-docker 0.8.0 tragen **alle** Tools das Präfix `docker_` — der Gateway-Namespace ist
-  flach und global eindeutig, unpräfixierte Namen (`events_list`) lehnt er mit `502 … collides` ab.
-  Der Server selbst läuft im **vollen Umfang** (`read_only = false`, Standard-Toolsets
-  `core`/`config`/`helm`); diese Whitelist begrenzt den Agenten trotzdem. Die dokumentierten Read-only-Tools bleiben `allow`; alle übrigen
-  K8s-/Docker-Write-Tools (`pods_delete`, `pods_exec`, `pods_run`, `resources_create_or_update`,
-  `resources_delete`, `helm_install`, `vm_*`, `tekton_*`, `docker_run_container`, `docker_remove_container`,
-  `docker_build_image`, `docker_create_volume`, …) sind bei OpenCode/Mammouth/Claude **`ask`** (On-the-fly-Freigabe pro Aufruf).
-  `configuration_view` bleibt `deny`.
-  Claude listet die erlaubten Tools einzeln als `mcp__mcp-gateway__<tool>` in `permissions.allow`, die
-  K8s-Schreib-/Exec-Tools in `permissions.ask`.
+- **Erlaubt / `ask` / `deny`**: die vollständige Tool-Liste ist **nicht** hier dupliziert. Kanonisch ist
+  `permissions.yaml` (generiert via `tools/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in
+  `docs/mcp/permissions-report.md`. Kurz: Read-only-Tools = `allow`, K8s-/Docker-/IDE-Schreib-/Exec-Tools =
+  `ask` (Vibe/Pi: `deny`, weil sie nicht prompten können); `configuration_view` = `deny`. Der
+  K8s-/Docker-MCP-Server läuft im vollen Umfang (`read_only = false`) — die Policy begrenzt den Agenten.
   > **Produktions-No-Go:** `denied_resources` für `Secret` ist in der Host-Config bewusst deaktiviert
-  > (sonst bricht das `helm`-Toolset — Helm speichert Releases als Secrets). Dadurch können
-  > `resources_get`/`resources_list` **Cluster-Secrets inkl. `.data` lesen**. Nur für Entwicklungs-Cluster
-  > (Docker Desktop): `docs/mcp/kubernetes-mcp-server.md#sicherheit-kurz`.
-- **`ask`**: `mcp-gateway_execute_run_configuration` (Claude: `mcp__mcp-gateway__execute_run_configuration`) —
-  braucht Bestätigung (ask); es gibt **keine** Run-Config-Einschränkung mehr.
-- **On-the-fly-Freigabe (`ask`) bei OpenCode/Mammouth/Claude**: `ask` erzeugt einen interaktiven Prompt pro
-  Tool-Aufruf (das Gegenstück zur URL-Allow-Schaltung im sbx-GUI). OpenCode/Mammouth via `permission`,
-  Claude via `permissions.ask` + `defaultMode: default` (dadurch prompten auch nicht-gelistete Built-in-Tools
-  wie `Bash`/`Edit`/`Write`). **Mistral Vibe** startet mit `--agent auto-approve`, dessen `pre_tool`-Hook nur
-  `allow`/`deny` kennt (kein `ask`) — dort bleiben die K8s-Schreib-/Exec-Tools hart deny; On-the-fly ist bei
-  Vibe nur durch Ändern des Approval-Modells möglich.
-- **Versteckt (deny)**: alle schreibenden/ausführenden Tools (`apply_patch`, `execute_terminal_command`,
-  `execute_tool`, `reformat_file`, `rename_refactoring`,
-  Notebook-Schreibzugriffe, `xdebug_set_*`, `xdebug_run_to_line`,
-  `xdebug_control_session`, `xdebug_start_debugger_session`, DB-Connection-Änderungen, ...) sowie die
-  Gateway-Meta-Tools (`code-mode`, `mcp-exec`, `mcp-find`, `mcp-add`, `mcp-config-set`) — via `visibleTools()`
-  nicht einmal sichtbar (OpenCode) bzw. in `permissions.deny` (Claude).
-
+  > (sonst bricht das `helm`-Toolset). Dadurch können `resources_get`/`resources_list` Cluster-Secrets
+  > inkl. `.data` lesen — nur Entwicklungs-Cluster: `docs/mcp/kubernetes-mcp-server.md#sicherheit-kurz`.
 **MCP-Permission-Policy (eine Quelle)**: Die Rechte aller sechs Kits werden aus der kanonischen
 `permissions.yaml` (Repo-Root) generiert — agent-neutrale Tool-Globs, `default: deny`, letzte passende Regel
 gewinnt. `tools/gen-mcp-permissions.py --generate` schreibt daraus die sechs Agent-Configs; `--check`

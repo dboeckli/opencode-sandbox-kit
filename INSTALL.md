@@ -140,47 +140,14 @@ sbx run ./opencode-v3-agent/ `
 
 ### IntelliJ MCP Zugriff einschränken (kanonisch: `permissions.yaml`)
 
-Für **OpenCode v3, Claude Code v3, Mammouth Code, Mistral Vibe und Pi (Agent-Kits)** ist der Zugriff auf die
-über den Gateway gelieferten IntelliJ-Tools per **Whitelist** geregelt (Deny-by-Default, nur lesende Operationen
-erlaubt). Die Tools kommen durch den Gateway-Namespace: `mcp-gateway_<tool>` (OpenCode/Mammouth/Mistral Vibe) bzw. `mcp__mcp-gateway__<tool>` (Claude Code)
-bzw. `mcp__mcp_gateway__<tool>` (Pi). Die Config liegt je Agent-Location vor:
-
-**OpenCode / Mammouth** (Mammouth ist ein OpenCode-Fork und nutzt dieselben `permission`-Regeln und
-Plugin-Hooks) — unter `~/.config/opencode/opencode.jsonc` und `~/.config/mammouth/opencode.jsonc`
-(nur Agent-Kit):
-
-- `"mcp-gateway_*": "deny"` zuerst, danach gezielte `allow`-Regeln. **Reihenfolge zählt**: opencode wertet die letzte
-  passende Rule aus (`findLast`), deshalb Deny vor Allows.
-- **Erlaubt (nur lesend)**: `mcp-gateway_get_*`, `mcp-gateway_list_*`, `mcp-gateway_search_*`, `mcp-gateway_read*`,
-  `mcp-gateway_generate_*`, `mcp-gateway_xdebug_get_*`, `mcp-gateway_xdebug_list_*` sowie einzeln
-  `mcp-gateway_analyze_calls`, `mcp-gateway_git_status`, `mcp-gateway_lint_files`,
-  `mcp-gateway_fetch_query_result`, `mcp-gateway_preview_table_data`, `mcp-gateway_test_database_connection`,
-  `mcp-gateway_introspect_schema`, `mcp-gateway_run_inspection_kts`, `mcp-gateway_validate_inspection_kts`,
-  `mcp-gateway_build_project` (kompiliert das Projekt im IntelliJ — bewusst erlaubt, ohne ask),
-  `mcp-gateway_open_file_in_editor` (öffnet Dateien im IntelliJ-Editor — bewusst erlaubt, ohne ask).
-- **`ask`**: `mcp-gateway_execute_run_configuration` — nur mit Bestätigung (keine Run-Config-Einschränkung mehr).
-- **Versteckt (deny)**: alle schreibenden/ausführenden Tools (`mcp-gateway_apply_patch`,
-  `mcp-gateway_execute_terminal_command`, `mcp-gateway_execute_tool`,
-  `mcp-gateway_reformat_file`, `mcp-gateway_rename_refactoring`,
-  Notebook-Schreibzugriffe, `mcp-gateway_xdebug_set_*`, `mcp-gateway_xdebug_run_to_line`,
-  `mcp-gateway_xdebug_control_session`, `mcp-gateway_xdebug_start_debugger_session`,
-  DB-Connection-Änderungen, ...) sowie die Gateway-Meta-Tools (`mcp-gateway_code-mode`, `mcp-gateway_mcp-exec`,
-  `mcp-gateway_mcp-find`, `mcp-gateway_mcp-add`, `mcp-gateway_mcp-config-set`) — sie
-  tauchen gar nicht erst in der Tool-Liste auf.
-
-**Claude Code** — `~/.claude/settings.json` (`permissions`-Block): kein Deny-by-Default-Wildcard wie bei
-OpenCode (Claude wertet `deny` vor `allow` aus, ein breites `mcp__mcp-gateway__*`-Deny würde alle Allows
-überdecken). Stattdessen eine explizite **`allow`-Whitelist** der nur-lesenden MCP-Tools als
-`mcp__mcp-gateway__<tool>` (analog zur OpenCode-Allowlist), eine **`deny`-Blocklist** für die
-schreibenden/ausführenden Tools. Nicht gelistete MCP-Tools fallen auf den Standard-Prompt zurück.
-`mcp__mcp-gateway__execute_run_configuration` ist nicht in `allow` — der PreToolUse-Guard trifft die Entscheidung.
-
-**Eine Quelle (fail-closed Hooks bei Vibe/Pi)**: Die Rechte werden aus der kanonischen `permissions.yaml`
-(Repo-Root) generiert (`tools/gen-mcp-permissions.py --generate`); `--check` (in
-`local-test-kits.py --validate-only`) schlägt bei Drift fehl, und `docs/mcp/permissions-report.md` listet die
-effektiv `deny`-Tools (neue Gateway-Tools erscheinen dort). **Keine** per-Agent-Abweichung, **keine**
-Run-Config-Einschränkung: `mcp-gateway_execute_run_configuration` ist überall `ask` (Vibe/Pi: `deny`, weil sie
-nicht prompten können; die `pre_tool`-/`tool_call`-Hooks bleiben `strict`/fail-closed).
+Die Rechte **aller sechs Kits** werden aus der kanonischen **`permissions.yaml`** generiert
+(`tools/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in `docs/mcp/permissions-report.md`.
+**Keine** Duplizierung der Tool-Listen hier. Deny-by-default, letzte passende Regel gewinnt:
+Read-only-Tools = `allow`, K8s-/Docker-/IDE-Schreib-/Exec-Tools = `ask` (Vibe/Pi: `deny`, kein Prompt),
+`configuration_view` = `deny`. `execute_run_configuration` ist überall `ask` (keine Run-Config-Einschränkung).
+Die Agent-Configs werden daraus erzeugt: OpenCode/Mammouth `permission`, OpenCode 2 `permissions[]`,
+Claude `settings.json`/`settings.kit.json`, Vibe/Pi Guard-Hooks (fail-closed). Drift prüft
+`local-test-kits.py --validate-only`.
 
 > Config und Plugins/Hooks werden beim Start geladen (kein Hot-Reload) — nach Änderungen opencode/mammouth/claude/vibe neu starten.
 

@@ -248,34 +248,16 @@ Namespace default", „Zeig die Logs von Pod X", „Welche Helm-Releases laufen?
 
 ## 5. Sandbox-Permission-Whitelist (Kit)
 
-Die Kit-Whitelist ist **deny-by-default**. Die bestehenden Muster (`mcp-gateway_get_*`,
-`mcp-gateway_list_*`, `mcp-gateway_read*`, …) decken die K8s-Toolnamen **nicht** ab (die Tools
-enden auf `_list`/`_get`/`_log`/`_top`). Die **K8s-Read-only-Tools** sind daher explizit
-freigegeben (in allen vier Agent-Configs):
+Die Kit-Whitelist ist **deny-by-default**. **Kanonisch ist `permissions.yaml`** (generiert via
+`tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/mcp/permissions-report.md`) — die
+Tool-Listen sind hier bewusst **nicht** dupliziert. Kurz: K8s-Read-only-Tools = `allow`, die übrigen
+K8s-Tools = `ask` (OpenCode/Mammouth/OpenCode 2/Claude; Vibe/Pi: `deny`, kein Prompt). Voraussetzung ist
+der volle Server-Umfang (`read_only = false`) — sonst existieren die Tools gar nicht. Der TUI-Block
+„MCP & Host Systems" zeigt zusätzlich je Server `allow/ask/Total` (`mcp-tool-counts.py`).
 
-- OpenCode/Mammouth: `permission` in `opencode.jsonc`
-- Claude Code: `permissions.allow` + `permissions.ask` in `settings.json` (+ `settings.kit.json`, `defaultMode: default`)
-- Mistral Vibe: `pre_tool`-Guard (`vibe-mcp-guard.py`)
-
-Freigegeben (nur lesend, aus den Toolsets `core`/`config`/`helm`): `api_resources_list`, `events_list`,
-`helm_list`, `namespaces_list`, `nodes_log`, `nodes_stats_summary`, `nodes_top`, `pods_get`, `pods_list`,
-`pods_list_in_namespace`, `pods_log`, `pods_top`, `projects_list`, `resources_get`,
-`resources_list`.
-
-**On-the-fly-Freigabe (OpenCode/Mammouth/Claude):** Die übrigen K8s-Tools sind dort **`ask`** statt `deny`.
-Der `permission`-Block listet vor den Read-only-`allow`-Regeln Toolset-Gruppen
-(`mcp-gateway_pods_*`, `mcp-gateway_resources_*`, `mcp-gateway_helm_*`, `mcp-gateway_kiali_*`,
-`mcp-gateway_vm_*`, `mcp-gateway_tekton_*`, `mcp-gateway_netobserv_*`, `mcp-gateway_kcp_*`). Wegen der
-Auswertung „letzte passende Rule gewinnt" (`findLast`) bleiben die explizit gelisteten Read-only-Tools
-`allow`, während z. B. `mcp-gateway_pods_delete` oder `mcp-gateway_helm_install` einen interaktiven
-Prompt pro Aufruf auslösen (nicht dauerhaft freigegeben). Voraussetzung ist der volle Server-Umfang
-(`read_only = false`) — sonst existieren die Tools gar nicht. **Claude Code** nutzt dieselbe Logik über
-`permissions.ask`; damit `ask` greift, läuft Claude mit `defaultMode: default` (nicht mehr
-`bypassPermissions`) — dadurch prompten auch nicht-gelistete Built-in-Tools (`Bash`/`Edit`/`Write`).
-
-> **Mistral Vibe:** kein `ask` möglich — `--agent auto-approve`, dessen `pre_tool`-Hook nur `allow`/`deny`
-> kennt. Dort bleiben die K8s-Schreib-/Exec-Tools hart `deny`. `configuration_view` bleibt in allen Agenten
-> gesperrt.
+> **Mistral Vibe / Pi:** kein `ask` möglich (Vibe: `--agent auto-approve`, `pre_tool`-Hook nur
+> `allow`/`deny`; Pi: `tool_call`-Guard). Dort bleiben die K8s-Schreib-/Exec-Tools hart `deny`;
+> effektiv sind nur die `allow`-Tools nutzbar. `configuration_view` bleibt in allen Agenten gesperrt.
 
 > Die Whitelist regelt nur, **welche Tools** der Sandbox-Agent aufrufen darf — sie sagt nichts
 > über die gelesenen Ressourcen. `resources_get`/`resources_list` sind Teil der Whitelist und

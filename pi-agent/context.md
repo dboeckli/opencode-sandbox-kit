@@ -41,7 +41,8 @@ falling back.
 allowed (`get_*`, `list_*`, `search_*`, `read*`, `git_status`,
 `build_project`, `open_file_in_editor`, Kubernetes read-only tools, Docker
 read-only tools). `mcp__mcp_gateway__execute_run_configuration` is canonical `ask`,
-which Pi renders as `deny` (Pi cannot prompt). Everything else is blocked.
+which Pi renders as `deny` (Pi cannot prompt). **Every** canonical `ask` tool is denied
+here, so effectively only the `allow` (read-only) tools are usable. Everything else is blocked.
 
 ## Git rules (mandatory)
 

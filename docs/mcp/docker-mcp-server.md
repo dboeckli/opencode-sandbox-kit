@@ -244,22 +244,11 @@ sbx run ./opencode-v3-agent/ `
 
 ## 5. Permission-Whitelist (Kit)
 
-Die Tools des Servers erscheinen (wie bei K8s) als `mcp-gateway_<tool>`. Gating (Deny-by-Default,
-letzte passende Regel gewinnt) — die Listen gelten für den Default (44 Tools); ein Server-Filter
-(Abschnitt 3, Tool-Aktivierung) kann das Set vorher verkleinern:
-
-- **`allow`** (read-only): `docker_list_containers`, `docker_list_images`, `docker_list_networks`,
-  `docker_list_volumes`, `docker_fetch_container_logs`, `docker_buildx_list`, `docker_buildx_history`,
-  `docker_buildx_logs`, `docker_buildx_du`, `docker_buildx_inspect`, `docker_system_df`, `docker_system_info`,
-  `docker_version`, `docker_status`, `docker_image_inspect`, `docker_image_history`, `docker_container_inspect`,
-  `docker_container_processes`, `docker_container_stats`, `docker_container_health`, `docker_network_inspect`,
-  `docker_volume_inspect`, `docker_events_list`.
-- **`ask`** (schreibend): `docker_create_container`, `docker_run_container`, `docker_recreate_container`,
-  `docker_start_container`, `docker_stop_container`, `docker_remove_container`, `docker_container_exec`,
-  `docker_pull_image`, `docker_push_image`, `docker_build_image`, `docker_buildx_build`, `docker_remove_image`,
-  `docker_create_network`, `docker_remove_network`, `docker_create_volume`, `docker_remove_volume`,
-  `docker_system_prune`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`,
-  `docker_buildx_prune`.
+Die Tools des Servers erscheinen (wie bei K8s) als `mcp-gateway_<tool>`. **Kanonisch ist `permissions.yaml`**
+(generiert via `tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/mcp/permissions-report.md`) —
+die Tool-Listen sind hier bewusst **nicht** dupliziert. Deny-by-default, letzte passende Regel gewinnt:
+Read-only-Docker-Tools = `allow`, Write/Exec = `ask` (Vibe/Pi: `deny`, kein Prompt). Ein Server-Filter
+(Abschnitt 3) kann das Set vorher verkleinern.
 
 > **Namenskollision `events_list` (gelöst in 0.8.0):** Der Kubernetes-MCP-Server bietet ebenfalls ein
 > `events_list`. Der Gateway-Namespace ist flach und **global eindeutig**: bei einem Duplikat lehnt der

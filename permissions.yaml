@@ -1,17 +1,17 @@
-# Kanonische MCP-Permission-Policy (Single Source of Truth) — Step 1
+# Kanonische MCP-Permission-Policy (Single Source of Truth)
 #
 # Zweck: EINE agent-neutrale Quelle für die MCP-Rechte der sechs Kits
 # (OpenCode v3, OpenCode 2, Claude Code v3, Mammouth, Mistral Vibe, Pi).
-# Die Policy gilt fuer ALLE sechs Kits identisch — keine per-Agent-Abweichungen;
-# der Generator (Step 2) muss fuer jeden Agenten exakt dieselben Effekte erzeugen.
-# Die Agent-Emitter/der Generator (Step 2, noch nicht vorhanden) setzen den
+# Die Policy gilt fuer ALLE sechs Kits identisch — keine per-Agent-Abweichungen.
+# Der Generator `tools/gen-mcp-permissions.py` (`--generate`, `--check`) erzeugt
+# daraus alle Agent-Configs und den Deny-Report. Die Agent-Emitter setzen den
 # jeweiligen Namensraum davor: `mcp-gateway_` (OpenCode/Mammouth/Vibe),
 # `mcp__mcp-gateway__` (Claude), `mcp__mcp_gateway__` (Pi).
 #
 # Semantik: `default: deny` (fail-closed); Regeln in Reihenfolge, LETZTE passende
 # Regel gewinnt (wie OpenCode `permission`). `effect: allow | ask | deny`.
 # `ask` (interaktive Freigabe) wird auf Agenten ohne ask-Support (Vibe/Pi) zu
-# `deny` degradiert (fail-closed).
+# `deny` degradiert (fail-closed) → dort sind effektiv nur die `allow`-Tools nutzbar.
 #
 # Aufbau: Die Regeln sind nach MCP-Server gruppiert (Kubernetes / Docker /
 # IntelliJ-IDE). Innerhalb eines Servers stehen die `ask`-Regeln vor den
