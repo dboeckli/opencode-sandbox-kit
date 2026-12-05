@@ -1,0 +1,124 @@
+# MCP-Permission-Report (generiert)
+
+Quelle: `permissions.yaml` + `tools/mcp-tools.json` (Gateway-Tool-Inventar).
+Generiert von `tools/gen-mcp-permissions.py` — **nicht** manuell editieren.
+Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.
+
+## Zusammenfassung
+
+- Tools im Inventar: **183**
+- `allow`: **87**
+- `ask`: **46** (auf Vibe/Pi ohne Prompt -> `deny`)
+- `deny`: **50**
+
+> Neue Tools, die im Inventar auftauchen und auf keine `allow`/`ask`-Regel
+> passen, landen hier unter `deny` — das ist die Drift-Anzeige.
+
+## Effektiv `deny` — Kubernetes (1)
+
+- `configuration_view`
+
+## Effektiv `deny` — Docker (0)
+
+_keine_
+
+## Effektiv `deny` — IntelliJ/IDE (49)
+
+- `air_set_session_title`
+- `apply_patch`
+- `compile_inspection_kts`
+- `configure_python_interpreter`
+- `convert_java_to_kotlin`
+- `coverage_get_file`
+- `coverage_get_stats`
+- `coverage_get_status`
+- `coverage_run_configuration`
+- `create_changelist`
+- `create_new_file`
+- `create_notebook`
+- `delete_changelist`
+- `edit_notebook`
+- `execute_code_on_kernel`
+- `import_data`
+- `inspect_import_file`
+- `inspect_import_query`
+- `interrupt_notebook`
+- `jvm_debug_get_thread_dump`
+- `jvm_debug_list_exception_breakpoints`
+- `jvm_debug_list_method_breakpoints`
+- `jvm_debug_memory_class_snapshot`
+- `jvm_debug_memory_closest_gc_roots`
+- `jvm_debug_memory_get_instances`
+- `jvm_debug_memory_read_fields`
+- `jvm_debug_set_exception_breakpoint`
+- `jvm_debug_set_method_breakpoint`
+- `kill_notebook`
+- `mcp-exec`
+- `move_changes_to_changelist`
+- `optimize_imports`
+- `prepare_chrome_auto_connect`
+- `profile_call_paths`
+- `profile_source_lines`
+- `profile_summary`
+- `profile_top_frames`
+- `reformat_file`
+- `rename_refactoring`
+- `run_inspection_kts_examples`
+- `run_inspection_kts_project`
+- `run_notebook_cell`
+- `run_with_profiler`
+- `set_active_changelist`
+- `start_cpu_recording`
+- `stop_cpu_recording`
+- `stop_profiled_run`
+- `take_profile`
+- `wait_cell_execution`
+
+## `ask`-Tools (kein Prompt auf Vibe/Pi)
+
+- `cancel_sql_query`
+- `code-mode`
+- `docker_build_image`
+- `docker_buildx_build`
+- `docker_buildx_prune`
+- `docker_container_exec`
+- `docker_container_prune`
+- `docker_create_container`
+- `docker_create_network`
+- `docker_create_volume`
+- `docker_image_prune`
+- `docker_pull_image`
+- `docker_push_image`
+- `docker_recreate_container`
+- `docker_remove_container`
+- `docker_remove_image`
+- `docker_remove_network`
+- `docker_remove_volume`
+- `docker_run_container`
+- `docker_start_container`
+- `docker_stop_container`
+- `docker_system_prune`
+- `docker_volume_prune`
+- `execute_cross_db_query`
+- `execute_run_configuration`
+- `execute_sql_query`
+- `execute_terminal_command`
+- `execute_tool`
+- `export_query_result`
+- `helm_install`
+- `helm_uninstall`
+- `pods_delete`
+- `pods_exec`
+- `pods_run`
+- `resources_create_or_update`
+- `resources_delete`
+- `resources_scale`
+- `xdebug_attach_to_process`
+- `xdebug_control_session`
+- `xdebug_evaluate_expression`
+- `xdebug_remove_breakpoints`
+- `xdebug_run_to_line`
+- `xdebug_set_breakpoints`
+- `xdebug_set_breakpoints_muted`
+- `xdebug_set_variable`
+- `xdebug_start_debugger_session`

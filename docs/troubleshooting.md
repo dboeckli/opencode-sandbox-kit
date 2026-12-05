@@ -194,7 +194,7 @@ sbx run ./opencode-v3-agent/ `
 
 > **Wichtig (seit Issue #163):** Die Sandbox erreicht den IntelliJ-MCP **ausschließlich über den Gateway**.
 > `host.docker.internal:64615`/`:64342` sind bewusst **nicht** allow-listed (Proxy → HTTP 403), damit kein
-> Sandbox-Prozess die `mcp-gateway_*`-Whitelist und den Run-Config-Guard per `curl` umgehen kann. Der frühere
+> Sandbox-Prozess die `mcp-gateway_*`-Whitelist per `curl` umgehen kann. Der frühere
 > direkte Health-Check (`intellij-mcp`) ist durch den Gateway-Check (`mcp-idea`) ersetzt.
 
 **Manuelle Verifikation** (sbx CLI auf dem Host; prüft die volle Kette Sandbox → Gateway → IntelliJ):

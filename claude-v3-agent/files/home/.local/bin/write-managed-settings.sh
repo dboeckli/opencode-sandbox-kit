@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Write Claude Code managed-settings.json to /etc/claude-code (root). Highest-precedence
-# settings the template does not overwrite at session start: statusLine + PreToolUse
-# (run-config guard) + SessionStart (run-checks) hooks, so they are always configured.
+# settings the template does not overwrite at session start: statusLine + SessionStart
+# (run-checks) hooks, so they are always configured.
 #
 # Baked into the claude-v3-agent image (executed at image build as root);
 # bundled via files/home/.local/bin/.
@@ -16,17 +16,6 @@ cat > /etc/claude-code/managed-settings.json <<'EOF'
     "command": "bash ~/.claude/statusline.sh"
   },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "mcp__mcp-gateway__execute_run_configuration",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/sandbox-kit/intellij-run-config-guard.sh"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "matcher": "*",

@@ -138,7 +138,7 @@ sbx run ./opencode-v3-agent/ `
 > beobachtete Werte. Dauerlösung = offener Feature-Request **IJPL-207839** (konfigurierbarer Port) — beobachten.
 > Details + Analyse: `docs/mcp/intellij-mcp-port.md`.
 
-### IntelliJ MCP Zugriff einschränken (Whitelist + Run-Config-Guard)
+### IntelliJ MCP Zugriff einschränken (kanonisch: `permissions.yaml`)
 
 Für **OpenCode v3, Claude Code v3, Mammouth Code, Mistral Vibe und Pi (Agent-Kits)** ist der Zugriff auf die
 über den Gateway gelieferten IntelliJ-Tools per **Whitelist** geregelt (Deny-by-Default, nur lesende Operationen
@@ -158,8 +158,7 @@ Plugin-Hooks) — unter `~/.config/opencode/opencode.jsonc` und `~/.config/mammo
   `mcp-gateway_introspect_schema`, `mcp-gateway_run_inspection_kts`, `mcp-gateway_validate_inspection_kts`,
   `mcp-gateway_build_project` (kompiliert das Projekt im IntelliJ — bewusst erlaubt, ohne ask),
   `mcp-gateway_open_file_in_editor` (öffnet Dateien im IntelliJ-Editor — bewusst erlaubt, ohne ask).
-- **`ask`**: `mcp-gateway_execute_run_configuration` — nur mit Bestätigung und nur für die im Run-Config-Guard
-  erlaubte Config.
+- **`ask`**: `mcp-gateway_execute_run_configuration` — nur mit Bestätigung (keine Run-Config-Einschränkung mehr).
 - **Versteckt (deny)**: alle schreibenden/ausführenden Tools (`mcp-gateway_apply_patch`,
   `mcp-gateway_execute_terminal_command`, `mcp-gateway_execute_tool`,
   `mcp-gateway_reformat_file`, `mcp-gateway_rename_refactoring`,
@@ -176,24 +175,12 @@ OpenCode (Claude wertet `deny` vor `allow` aus, ein breites `mcp__mcp-gateway__*
 schreibenden/ausführenden Tools. Nicht gelistete MCP-Tools fallen auf den Standard-Prompt zurück.
 `mcp__mcp-gateway__execute_run_configuration` ist nicht in `allow` — der PreToolUse-Guard trifft die Entscheidung.
 
-**Run-Config-Guard**: MCP-Tools reporten dem Permission-System immer
-`resource: "*"` (nie die Tool-Inputs), deshalb kann `mcp-gateway_execute_run_configuration` nicht per reiner
-`permission`-Config auf einzelne Run-Configs begrenzt werden.
-- OpenCode/Mammouth (`~/.config/opencode/plugins/intellij-run-config-guard.js` und
-  `~/.config/mammouth/plugins/intellij-run-config-guard.js` im Agent-Kit): Plugin-Hook `tool.execute.before`
-  auf Tool `mcp-gateway_execute_run_configuration` liest `configurationName` und erlaubt ausschließlich
-  `local-test-kits-validate-only` — jede andere Config wirft einen Fehler.
-- Claude Code (`~/.config/sandbox-kit/intellij-run-config-guard.sh`): PreToolUse-Hook gematcht auf
-  `mcp__mcp-gateway__execute_run_configuration`. Liest `tool_input.configurationName`; erlaubt
-  `local-test-kits-validate-only` (exit 0), blockt alles andere (`permissionDecision: deny`, exit 2). Andere
-  MCP-Tools passieren den Hook unverändert.
-- Pi (`~/.pi/agent/extensions/mcp-guard.ts`): `tool_call`-Hook, Read-only-Whitelist + Run-Config-Guard;
-  Pi kennt kein `ask`, daher werden Write-/Exec-Tools hart geblockt.
-- Mistral Vibe (`~/.config/sandbox-kit/vibe-mcp-guard.py`, verdrahtet über `~/.vibe/hooks.toml`): `pre_tool`-Hook
-  gematcht auf `mcp-gateway_*`. Das Image startet Vibe mit `--agent auto-approve`, das alle Tool-Calls ohne
-  Rückfrage approvt — deshalb ist der Hook (nicht das Permission-System) der eigentliche Guard: Er erlaubt
-  dieselbe Read-only-Allowlist wie OpenCode/Mammouth und erlaubt `mcp-gateway_execute_run_configuration` nur für
-  `local-test-kits-validate-only`. `strict = true` → ein Hook-Fehler verweigert den Call (fail closed).
+**Eine Quelle (fail-closed Hooks bei Vibe/Pi)**: Die Rechte werden aus der kanonischen `permissions.yaml`
+(Repo-Root) generiert (`tools/gen-mcp-permissions.py --generate`); `--check` (in
+`local-test-kits.py --validate-only`) schlägt bei Drift fehl, und `docs/mcp/permissions-report.md` listet die
+effektiv `deny`-Tools (neue Gateway-Tools erscheinen dort). **Keine** per-Agent-Abweichung, **keine**
+Run-Config-Einschränkung: `mcp-gateway_execute_run_configuration` ist überall `ask` (Vibe/Pi: `deny`, weil sie
+nicht prompten können; die `pre_tool`-/`tool_call`-Hooks bleiben `strict`/fail-closed).
 
 > Config und Plugins/Hooks werden beim Start geladen (kein Hot-Reload) — nach Änderungen opencode/mammouth/claude/vibe neu starten.
 

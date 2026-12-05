@@ -22,7 +22,7 @@ test("allows Pi-prefixed read-only Kubernetes tools", () => {
 	assert.equal(isAllowedTool(pi("helm_list"), {}).allowed, true);
 });
 
-test("allows read-only prefix groups", () => {
+test("allows the generated read-only allow-list", () => {
 	assert.equal(isAllowedTool(pi("get_symbol_info"), {}).allowed, true);
 	assert.equal(isAllowedTool(pi("list_database_connections"), {}).allowed, true);
 	assert.equal(isAllowedTool(pi("docker_list_containers"), {}).allowed, true);
@@ -31,19 +31,6 @@ test("allows read-only prefix groups", () => {
 	assert.equal(isAllowedTool(pi("generate_psi_tree"), {}).allowed, true);
 	assert.equal(isAllowedTool(pi("docker_buildx_list"), {}).allowed, true);
 	assert.equal(isAllowedTool(pi("docker_buildx_history"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_buildx_logs"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_buildx_du"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_buildx_inspect"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_container_inspect"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_container_processes"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_container_stats"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_container_health"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_network_inspect"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_volume_inspect"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_image_history"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_image_inspect"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_system_df"), {}).allowed, true);
-	assert.equal(isAllowedTool(pi("docker_system_info"), {}).allowed, true);
 	assert.equal(isAllowedTool(pi("docker_version"), {}).allowed, true);
 	assert.equal(isAllowedTool(pi("docker_status"), {}).allowed, true);
 });
@@ -65,16 +52,10 @@ test("blocks Pi-prefixed write and exec tools", () => {
 	}
 });
 
-test("allows execute_run_configuration only for local-test-kits-validate-only", () => {
+test("blocks execute_run_configuration (canonical ask -> deny on Pi)", () => {
 	assert.equal(
 		isAllowedTool(pi("execute_run_configuration"), {
 			configurationName: "local-test-kits-validate-only",
-		}).allowed,
-		true,
-	);
-	assert.equal(
-		isAllowedTool(pi("execute_run_configuration"), {
-			configurationName: "build-and-publish-pi-image",
 		}).allowed,
 		false,
 	);

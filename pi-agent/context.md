@@ -40,8 +40,8 @@ falling back.
 `mcp__mcp_gateway__*` calls are restricted by a Pi extension: read-only tools are
 allowed (`get_*`, `list_*`, `search_*`, `read*`, `git_status`,
 `build_project`, `open_file_in_editor`, Kubernetes read-only tools, Docker
-read-only tools). `mcp__mcp_gateway__execute_run_configuration` is limited to
-`local-test-kits-validate-only`. Everything else is blocked.
+read-only tools). `mcp__mcp_gateway__execute_run_configuration` is canonical `ask`,
+which Pi renders as `deny` (Pi cannot prompt). Everything else is blocked.
 
 ## Git rules (mandatory)
 

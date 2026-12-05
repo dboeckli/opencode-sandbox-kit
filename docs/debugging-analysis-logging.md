@@ -196,12 +196,10 @@ OpenCode/Mammouth: `"mcp-gateway_*": "deny"` zuerst, danach gezielte `allow`-Reg
 (`~/.vibe/hooks.toml` → `vibe-mcp-guard.py`), da `--agent auto-approve` das Permission-System umgeht.
 Schreibende/ausführende Tools und die Gateway-Meta-Tools (`code-mode`, `mcp-exec`, …) sind nicht erlaubt.
 
-### Run-Config-Guard & `mcp-gateway_execute_run_configuration`
+### `mcp-gateway_execute_run_configuration`
 
-`mcp-gateway_execute_run_configuration` (Claude: `mcp__mcp-gateway__execute_run_configuration`) braucht
-Bestätigung und ist per Guard auf die Run-Config
-`local-test-kits-validate-only` begrenzt (OpenCode-Plugin, Claude PreToolUse-Hook bzw. Vibe-`pre_tool`-Hook). Andere
-Run-Configs werden mit einem Fehler geblockt.
+`mcp-gateway_execute_run_configuration` (Claude: `mcp__mcp-gateway__execute_run_configuration`) ist kanonisch
+`ask` — mit Bestätigung, ohne Run-Config-Einschränkung (Vibe/Pi: `deny`, kein Prompt).
 
 > **Timeout-Verhalten**: `mcp-gateway_execute_run_configuration` mit `waitForExit=true` timeout't nach
 > **15 min**, obwohl der Test (~8 min) evtl. noch läuft — dann den Prozessstatus via

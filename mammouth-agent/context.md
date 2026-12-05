@@ -124,9 +124,8 @@ Write-Tools (`mcp-gateway_docker_run_container`, `mcp-gateway_docker_remove_cont
 Schreibende/ausführende Tools (`mcp-gateway_apply_patch`,
 `mcp-gateway_execute_terminal_command`, `mcp-gateway_execute_tool`,
 `mcp-gateway_execute_sql_query`, Debugger-Steuerung, Gateway-Builtins wie `mcp-gateway_code-mode`/`mcp-gateway_mcp-exec`,
-...) sind versteckt und nicht aufrufbar. `mcp-gateway_execute_run_configuration` ist nur mit Bestätigung und nur für
-die im Run-Config-Guard (`~/.config/mammouth/plugins/intellij-run-config-guard.js`) erlaubte Config
-(`local-test-kits-validate-only`) möglich. Use them to interact with the IntelliJ IDE on the Windows host:
+...) sind versteckt und nicht aufrufbar. `mcp-gateway_execute_run_configuration` ist nur mit Bestätigung (`ask`)
+möglich; es gibt keine Run-Config-Einschränkung mehr. Use them to interact with the IntelliJ IDE on the Windows host:
 navigate code, run inspections, and query the database. These tools require IntelliJ IDEA to be running on the
 host with the MCP server plugin enabled.
 Docs: `npx ctx7 docs /websites/jetbrains_help <query>` (JetBrains product docs, general); `/jetbrains/intellij-sdk-docs` (plugin SDK), `/jetbrains/intellij-community` (platform/MCP).

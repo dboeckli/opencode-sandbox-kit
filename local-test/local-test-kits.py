@@ -765,6 +765,27 @@ def check_install_scripts_sync():
                 pass_(f"install script synced ({file_a})")
 
 
+def check_mcp_permissions_sync():
+    """Drift-Check: die 6 Agent-Configs + der Deny-Report muessen exakt das
+    ergeben, was `permissions.yaml` + `tools/mcp-tools.json` beschreiben."""
+    script = os.path.join(ROOT, "tools", "gen-mcp-permissions.py")
+    if not os.path.isfile(script):
+        fail("MCP permissions sync (tools/gen-mcp-permissions.py fehlt)")
+        return
+    if not os.path.isfile(os.path.join(ROOT, "tools", "mcp-tools.json")):
+        fail("MCP permissions sync (tools/mcp-tools.json fehlt)",
+             "python tools/gen-mcp-permissions.py --snapshot")
+        return
+    run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
+    out = (run.stdout + run.stderr).strip()
+    if run.returncode == 0:
+        pass_("MCP permissions in sync (permissions.yaml -> 6 Agent-Configs + Report)")
+    else:
+        fail("MCP permissions drift",
+             out if out else "python tools/gen-mcp-permissions.py --check")
+
+
 def _http_get(url):
     """Text eines HTTP-GET mit TLS-Fallback abrufen (kein API-Key noetig)."""
     try:
@@ -1300,8 +1321,8 @@ def check_pi_cli_update():
 
 def check_pi_mcp_guard():
     """Fuehrt die Unit-Tests der Pi-MCP-Guard-Policy aus (Node type-stripping).
-    Die Policy spiegelt die OpenCode-Whitelist; der Test haelt Allow-/Deny-Listen
-    und den Run-Config-Guard synchron. Uebersprungen, wenn Node fehlt."""
+    Die Policy wird aus `permissions.yaml` generiert; der Test haelt die Allow-/Deny-Listen
+    synchron. Uebersprungen, wenn Node fehlt."""
     if which("node") is None:
         print("  " + _color("33", "[SKIP] pi mcp guard policy — node nicht im PATH"))
         return
@@ -1604,6 +1625,9 @@ def main():
         info("==> Install-Skripte (Single Source of Truth) sync check")
         check_install_scripts_sync()
         print()
+        info("==> MCP permissions sync (permissions.yaml -> 6 Agent-Configs + Deny-Report)")
+        check_mcp_permissions_sync()
+        print()
         info("==> e2e.yml Workflow-Referenzen (needs/uses)")
         check_workflow_job_references()
         print()
@@ -1699,8 +1723,8 @@ def main():
             "agent": "opencode-v3",
             "kit": os.path.join(ROOT, "opencode-v3-agent"),
             "model": "deepseek/deepseek-flash",
-            "config_label": "opencode-v3 config (default model, gateway, guard, CLI)",
-            "config": 'test -f ~/.config/opencode/opencode.jsonc && grep -q "deepseek/deepseek-flash" ~/.config/opencode/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/opencode/opencode.jsonc && test -f ~/.config/opencode/plugins/intellij-run-config-guard.js && opencode --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c deepseek/deepseek-flash ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "GUARD=$(test -f ~/.config/opencode/plugins/intellij-run-config-guard.js && echo 1 || echo 0)"; echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }',
+            "config_label": "opencode-v3 config (default model, gateway, permissions, CLI)",
+            "config": 'test -f ~/.config/opencode/opencode.jsonc && grep -q "deepseek/deepseek-flash" ~/.config/opencode/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/opencode/opencode.jsonc && opencode --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c deepseek/deepseek-flash ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }',
         },
         {
             "name": "kit-test-opencode2",
@@ -1715,8 +1739,6 @@ def main():
                 '&& grep -q "mcp-gateway_analyze_calls" ~/.config/opencode/opencode.jsonc '
                 '&& grep -q "servers" ~/.config/opencode/opencode.jsonc '
                 '&& grep -q "codemode.*false" ~/.config/opencode/opencode.jsonc '
-                '&& test -f ~/.config/opencode/plugins/intellij-run-config-guard/index.js '
-                '&& grep -q "Plugin.define" ~/.config/opencode/plugins/intellij-run-config-guard/index.js '
                 '&& test -f ~/.config/opencode/plugins/startup-checks/index.js '
                 '&& test -f ~/.config/opencode/cli.json '
                 '&& test -f ~/.config/opencode/tui-plugins/startup-checks-tui/tui.tsx '
@@ -1727,7 +1749,6 @@ def main():
                 'echo "PERM=$(grep -c permissions ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; '
                 'echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; '
                 'echo "CODEMODE=$(grep -c codemode ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; '
-                'echo "GUARD=$(test -f ~/.config/opencode/plugins/intellij-run-config-guard/index.js && echo 1 || echo 0)"; '
                 'echo "CLIJSON=$(test -f ~/.config/opencode/cli.json && echo 1 || echo 0)"; '
                 'echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }'
             ),
@@ -1737,8 +1758,8 @@ def main():
             "agent": "claude-v3",
             "kit": os.path.join(ROOT, "claude-v3-agent"),
             "model": "claude-sonnet-4-6",
-            "config_label": "claude-v3 config (default model, gateway, guard, managed settings, CLI)",
-            "config": 'test -f ~/.claude/settings.json && grep -q "claude-sonnet-4-6" ~/.claude/settings.json && grep -q "mcp__mcp-gateway__" ~/.claude/settings.json && grep -q "mcp-gateway" ~/.claude.json && grep -q "intellij-run-config-guard.sh" /etc/claude-code/managed-settings.json && claude --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c claude-sonnet-4-6 ~/.claude/settings.json 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway ~/.claude.json 2>/dev/null || echo 0)"; echo "GUARD=$(grep -c intellij-run-config-guard.sh /etc/claude-code/managed-settings.json 2>/dev/null || echo 0)"; echo "CLI=$(claude --version 2>/dev/null || echo MISSING)"; exit 1; }',
+            "config_label": "claude-v3 config (default model, gateway, permissions, managed settings, CLI)",
+            "config": 'test -f ~/.claude/settings.json && grep -q "claude-sonnet-4-6" ~/.claude/settings.json && grep -q "mcp__mcp-gateway__" ~/.claude/settings.json && grep -q "mcp-gateway" ~/.claude.json && claude --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c claude-sonnet-4-6 ~/.claude/settings.json 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway ~/.claude.json 2>/dev/null || echo 0)"; echo "CLI=$(claude --version 2>/dev/null || echo MISSING)"; exit 1; }',
         },
         {
             "name": "kit-test-mammouth",

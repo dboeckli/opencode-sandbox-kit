@@ -1,0 +1,143 @@
+# Kanonische MCP-Permission-Policy (Single Source of Truth) — Step 1
+#
+# Zweck: EINE agent-neutrale Quelle für die MCP-Rechte der sechs Kits
+# (OpenCode v3, OpenCode 2, Claude Code v3, Mammouth, Mistral Vibe, Pi).
+# Die Policy gilt fuer ALLE sechs Kits identisch — keine per-Agent-Abweichungen;
+# der Generator (Step 2) muss fuer jeden Agenten exakt dieselben Effekte erzeugen.
+# Die Agent-Emitter/der Generator (Step 2, noch nicht vorhanden) setzen den
+# jeweiligen Namensraum davor: `mcp-gateway_` (OpenCode/Mammouth/Vibe),
+# `mcp__mcp-gateway__` (Claude), `mcp__mcp_gateway__` (Pi).
+#
+# Semantik: `default: deny` (fail-closed); Regeln in Reihenfolge, LETZTE passende
+# Regel gewinnt (wie OpenCode `permission`). `effect: allow | ask | deny`.
+# `ask` (interaktive Freigabe) wird auf Agenten ohne ask-Support (Vibe/Pi) zu
+# `deny` degradiert (fail-closed).
+#
+# Aufbau: Die Regeln sind nach MCP-Server gruppiert (Kubernetes / Docker /
+# IntelliJ-IDE). Innerhalb eines Servers stehen die `ask`-Regeln vor den
+# `allow`-Regeln, damit spezifische allow-Tools breitere ask-Globs
+# ueberschreiben (z. B. `pods_*` ask vs. `pods_list` allow).
+#
+# Scope: Heutige Policy (abgeleitet aus dem OpenCode-v3-`permission`-Block),
+# mit einer bewussten Abweichung: `execute_run_configuration` ist immer `ask`
+# (kein Run-Config-Allowlist-Guard mehr). Kein Generator, keine geaenderten Agent-Configs.
+#
+# Story: #375
+
+version: 1
+default: deny
+
+rules:
+  # ===================================================================
+  # GLOBAL: alles verbieten, dann gezielt freigeben (last match wins).
+  # ===================================================================
+  - { match: "*", effect: deny }
+
+  # ===================================================================
+  # MCP-Server: Kubernetes (kubernetes-mcp-server)
+  # ===================================================================
+  # ask: Schreib-/Exec-Tools (On-the-fly-Freigabe; Vibe/Pi -> deny)
+  - { match: "pods_*", effect: ask }
+  - { match: "resources_*", effect: ask }
+  - { match: "helm_*", effect: ask }
+  - { match: "kiali_*", effect: ask }
+  - { match: "vm_*", effect: ask }
+  - { match: "tekton_*", effect: ask }
+  - { match: "netobserv_*", effect: ask }
+  - { match: "kcp_*", effect: ask }
+  # allow: Read-only
+  - { match: "api_resources_list", effect: allow }
+  - { match: "events_list", effect: allow }
+  - { match: "helm_list", effect: allow }
+  - { match: "namespaces_list", effect: allow }
+  - { match: "nodes_log", effect: allow }
+  - { match: "nodes_stats_summary", effect: allow }
+  - { match: "nodes_top", effect: allow }
+  - { match: "pods_get", effect: allow }
+  - { match: "pods_list", effect: allow }
+  - { match: "pods_list_in_namespace", effect: allow }
+  - { match: "pods_log", effect: allow }
+  - { match: "pods_top", effect: allow }
+  - { match: "projects_list", effect: allow }
+  - { match: "resources_get", effect: allow }
+  - { match: "resources_list", effect: allow }
+
+  # ===================================================================
+  # MCP-Server: Docker (mcp-server-docker, host-seitig)
+  # ===================================================================
+  # ask: Schreib-/Exec-Tools (On-the-fly-Freigabe; Vibe/Pi -> deny)
+  - { match: "docker_create_container", effect: ask }
+  - { match: "docker_run_container", effect: ask }
+  - { match: "docker_recreate_container", effect: ask }
+  - { match: "docker_start_container", effect: ask }
+  - { match: "docker_stop_container", effect: ask }
+  - { match: "docker_remove_container", effect: ask }
+  - { match: "docker_pull_image", effect: ask }
+  - { match: "docker_push_image", effect: ask }
+  - { match: "docker_build_image", effect: ask }
+  - { match: "docker_remove_image", effect: ask }
+  - { match: "docker_create_network", effect: ask }
+  - { match: "docker_remove_network", effect: ask }
+  - { match: "docker_create_volume", effect: ask }
+  - { match: "docker_remove_volume", effect: ask }
+  - { match: "docker_container_exec", effect: ask }
+  - { match: "docker_buildx_build", effect: ask }
+  - { match: "docker_system_prune", effect: ask }
+  - { match: "docker_container_prune", effect: ask }
+  - { match: "docker_image_prune", effect: ask }
+  - { match: "docker_volume_prune", effect: ask }
+  - { match: "docker_buildx_prune", effect: ask }
+  # allow: Read-only
+  - { match: "docker_buildx_list", effect: allow }
+  - { match: "docker_buildx_history", effect: allow }
+  - { match: "docker_buildx_logs", effect: allow }
+  - { match: "docker_buildx_du", effect: allow }
+  - { match: "docker_buildx_inspect", effect: allow }
+  - { match: "docker_container_inspect", effect: allow }
+  - { match: "docker_container_processes", effect: allow }
+  - { match: "docker_container_stats", effect: allow }
+  - { match: "docker_container_health", effect: allow }
+  - { match: "docker_network_inspect", effect: allow }
+  - { match: "docker_volume_inspect", effect: allow }
+  - { match: "docker_image_history", effect: allow }
+  - { match: "docker_image_inspect", effect: allow }
+  - { match: "docker_system_df", effect: allow }
+  - { match: "docker_system_info", effect: allow }
+  - { match: "docker_version", effect: allow }
+  - { match: "docker_fetch_container_logs", effect: allow }
+  - { match: "docker_events_list", effect: allow }
+  - { match: "docker_status", effect: allow }
+  - { match: "docker_list_*", effect: allow }
+
+  # ===================================================================
+  # MCP-Server: IntelliJ / IDE (JetBrains MCP)
+  # ===================================================================
+  # ask: Schreib-/Exec-Tools (On-the-fly-Freigabe; Vibe/Pi -> deny)
+  - { match: "execute_run_configuration", effect: ask }
+  - { match: "execute_terminal_command", effect: ask }
+  - { match: "execute_tool", effect: ask }
+  - { match: "code-mode", effect: ask }
+  - { match: "execute_sql_query", effect: ask }
+  - { match: "execute_cross_db_query", effect: ask }
+  - { match: "cancel_sql_query", effect: ask }
+  - { match: "export_query_result", effect: ask }
+  - { match: "xdebug_*", effect: ask }
+  # allow: Read-only / sichere Tools
+  - { match: "analyze_calls", effect: allow }
+  - { match: "build_project", effect: allow }
+  - { match: "fetch_query_result", effect: allow }
+  - { match: "generate_*", effect: allow }
+  - { match: "get_*", effect: allow }
+  - { match: "git_status", effect: allow }
+  - { match: "introspect_schema", effect: allow }
+  - { match: "lint_files", effect: allow }
+  - { match: "list_*", effect: allow }
+  - { match: "open_file_in_editor", effect: allow }
+  - { match: "preview_table_data", effect: allow }
+  - { match: "read*", effect: allow }
+  - { match: "run_inspection_kts", effect: allow }
+  - { match: "search_*", effect: allow }
+  - { match: "test_database_connection", effect: allow }
+  - { match: "validate_inspection_kts", effect: allow }
+  - { match: "xdebug_get_*", effect: allow }
+  - { match: "xdebug_list_*", effect: allow }
