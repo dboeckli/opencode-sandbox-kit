@@ -5,5 +5,4 @@
 # kit defaults and the MCP gateway wiring first (idempotent), then exec the CLI.
 set -e
 python3 /usr/local/bin/claude-config.py || true
-sh /home/agent/.local/bin/sbx-mcp-curator-start.sh claude || true
-exec claude "$@"
+exec sh /home/agent/.local/bin/sbx-mcp-curator-start.sh claude claude "$@"

@@ -6,5 +6,4 @@
 # model.json at startup and later writes its in-memory state back).
 set -e
 python3 /usr/local/bin/seed-opencode-model-favorites.py || true
-sh /home/agent/.local/bin/sbx-mcp-curator-start.sh opencode || true
-exec opencode "$@"
+exec sh /home/agent/.local/bin/sbx-mcp-curator-start.sh opencode opencode "$@"
