@@ -112,7 +112,18 @@ Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss | ForEach-Obj
 - Neuere Docker-Desktop-Versionen: `...\Docker\wsl\disk\docker_data.vhdx`
 - Ältere (`docker-desktop-data`): `...\Docker\wsl\data\ext4.vhdx`
 
-## 3. WSL stoppen
+## 3. TRIM ausführen, Docker Desktop beenden, WSL stoppen
+
+Vor dem Compacten müssen die freigegebenen Blöcke im Gast-Dateisystem **getrimmt** werden.
+Sonst erkennt `compact vdisk` sie nicht als frei an und das VHDX schrumpft nur teilweise
+(beobachtet nach dem Cache-Pruning: 132 GB → 106 GB statt → 15 GB):
+
+```powershell
+wsl -d docker-desktop -e sh -c "fstrim -av"
+```
+
+Danach **Docker Desktop vollständig beenden** (Tray-Icon → "Quit Docker Desktop"; nicht nur
+das Fenster schließen) und die WSL2-Distros stoppen:
 
 ```powershell
 wsl --shutdown
@@ -120,12 +131,16 @@ wsl --shutdown
 
 > `wsl --shutdown` beendet nur die WSL2-Distros (`docker-desktop`, `Ubuntu`, …). Die
 > Agent-Sandbox läuft als eigene MicroVM (sbx/`sandboxd`) und wird davon **nicht** beendet —
-> dafür `sbx stop <name>` bzw. `sbx rm <name>` verwenden. Docker Desktop muss für das Compact
-> vollständig beendet sein, sonst ist die VHDX gesperrt.
+> dafür `sbx stop <name>` bzw. `sbx rm <name>` verwenden.
+>
+> **Wichtig:** Docker Desktop **muss** für das Compact vollständig beendet sein. `wsl --shutdown`
+> allein reicht nicht, solange der Docker-Desktop-Dienst die Distro wieder startet; sonst ist die
+> VHDX gesperrt und `compact vdisk` bringt nichts (oder schlägt fehl).
 
 ## 4. VHDX kompaktieren (diskpart, als Administrator)
 
-Docker Desktop vollständig beenden, `wsl --shutdown`, dann den **Daten-Disk** (Images/Container/Volumes) kompaktieren:
+Voraussetzungen aus Schritt 3 müssen erfüllt sein (TRIM gelaufen, Docker Desktop vollständig
+beendet, `wsl --shutdown`). Dann den **Daten-Disk** (Images/Container/Volumes) kompaktieren:
 
 ```text
 diskpart
@@ -144,13 +159,19 @@ Optional auch die Systemdisk (`...\Docker\wsl\main\ext4.vhdx`) — gleiche Seque
 
 ```powershell
 (Get-Item "<vhd-pfad>").Length / 1GB
+Get-PSDrive C | Select-Object @{n='C_FreeGB';e={[math]::Round($_.Free/1GB,2)}}
 ```
 
-Danach Docker Desktop wieder starten.
+Danach Docker Desktop wieder starten. Nach korrektem TRIM + Compact fällt das VHDX auf die
+tatsächliche Docker-Belegung (hier ~15 GB statt 132 GB); ohne TRIM bleibt es bei einem Großteil
+der alten Größe stehen.
 
 ## Alternativen
 
 - `Optimize-VHD -Path "<vhd>" -Mode Full` — nur mit aktivem Hyper-V-Feature; VHDX darf vorher nicht attached sein.
+- `wsl --manage docker-desktop --set-sparse true` — aktiviert ein Sparse-VHD, sodass künftige
+  Freigaben automatisch an `C:` zurückgegeben werden (kein manuelles Compact mehr). Für bereits
+  belegten, nicht getrimmten Platz ist trotzdem einmalig TRIM + Compact (Schritt 3/4) nötig.
 - Docker Desktop → Troubleshoot → „Clean / Purge data" (destruktiv: löscht Images/Container/Volumes).
 
 ## Manueller Weg (Alternative)
