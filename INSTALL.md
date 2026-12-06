@@ -180,16 +180,12 @@ sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\
 | Google | Google AI Studio API-Key | `sbx secret set google` | OpenCode (optional, `GOOGLE_GENERATIVE_AI_API_KEY`), Pi (optional, `GEMINI_API_KEY`) |
 | Context7 | Context7 API-Key (optional) | `sbx secret set context7` | ctx7 (höheres Rate-Limit) |
 | Stack Overflow | Stack Overflow API-Key (optional) | `sbx secret set stackoverflow` | Fallback-Quelle bei Fehlermeldungen |
-| Cloudsmith | Cloudsmith API-Key (optional) | `sbx secret set cloudsmith` | Artifact-Hosting API |
 | SonarCloud | SonarCloud API-Token (optional) | `sbx secret set sonarcloud` | Web-API für CI-Ergebnis-Abfragen (Quality Gate/Issues/Measures) |
 
 Für den e2e-Test in GitHub Actions werden benötigt: `DOCKER_USERNAME` (Repo-Variable) +
 `DOCKER_PAT` (Secret) für den **`sbx login`** (Docker-Account-Session — sbx verlangt sie zum
 Erzeugen von Sandboxes). Für die Images wird eine **Repo-Variable `IMAGE_PREFIX`** (voller
 Registry-Prefix ohne Image-Namen) gelesen — Default `docker.io/domboeckli`
-(Docker Hub), für Cloudsmith `docker.cloudsmith.io/dboeckli/sbx`. Nur im Cloudsmith-Modus
-zusätzlich `CLOUDSMITH_USERNAME` (Repo-Variable) + `CLOUDSMITH_API_KEY` (Secret) für das
-**Cloudsmith-Registry-Credential** (Image-Pulls); im Docker-Hub-Modus entfällt das.
 
 ### API-Keys & Billing: Konsolen-URLs
 
@@ -202,7 +198,6 @@ zusätzlich `CLOUDSMITH_USERNAME` (Repo-Variable) + `CLOUDSMITH_API_KEY` (Secret
 | DeepSeek | https://platform.deepseek.com/api_keys | https://platform.deepseek.com/top_up |
 | GitHub | https://github.com/settings/tokens | — || Context7 | https://context7.com/dashboard | https://context7.com/dashboard |
 | Stack Overflow | https://stackapps.com/applications | — |
-| Cloudsmith | https://cloudsmith.io/user/settings/api-keys/ | https://cloudsmith.io/user/settings/billing/ |
 
 > **Hinweis:** OpenCode Zen und Direkt-Provider (Google, Anthropic, ...) sind **getrennte Abrechnung**.
 > Die Kosten-Anzeige in OpenCode (`$ x.xx spent`) ist eine **lokale Schätzung** aus
@@ -533,32 +528,6 @@ Nutzungsregeln (SO-1…SO-4):
 - Die KI fragt den Benutzer **vor jedem API-Call explizit um Erlaubnis**.
 - **Nie** über `websearch`/`webfetch`, nur als direkter API-Call gegen `api.stackexchange.com`.
 - Calls ohne registriertes Secret oder ohne Zustimmung werden nicht ausgeführt (Netzwerk-Policy blockt).
-
-#### Cloudsmith Authentication
-
-Cloudsmith ist eine Artifact-Hosting-Plattform (Maven/NuGet/Npm/PyPI/Docker/etc.). Doku ist via
-Context7 verfügbar (`npx ctx7 docs /websites/cloudsmith <query>` bzw.
-`/cloudsmith-io/cloudsmith-api` für die API-Bindings, z. B. Uploads über FilesApi).
-Den API-Key anlegen unter
-https://cloudsmith.io/user/settings/api-keys/. Das Kit deklariert den Service `cloudsmith`
-(`credentials[].apiKey` mit `name: CLOUDSMITH_API_KEY`, `proxyManaged: true`). Den Key als
-Secret registrieren – der Key liegt nie im Sandbox-Filesystem:
-
-```powershell
-sbx secret set cloudsmith
-```
-
-In der Sandbox ist `CLOUDSMITH_API_KEY=proxy-managed` gesetzt (Platzhalter); der Agent sendet
-`X-Api-Key: proxy-managed`, der Proxy ersetzt den Platzhalter transparent bei Requests an
-`api.cloudsmith.io` (REST-API) und `upload.cloudsmith.io` (Package-Upload).
-`echo $CLOUDSMITH_API_KEY` zeigt nie den echten Key.
-
-> **Helm-OCI-Pull aus Cloudsmith:** `helm.oci.cloudsmith.io` + `docker.cloudsmith.io` + `dl.cloudsmith.io` sind in der
-> Netzwerk-Allowlist (`permissions.network.allow`) enthalten — Helm-Pull von
-> `oci://docker.cloudsmith.io/…` (z. B. rest-mvc-Subcharts) funktioniert in der Sandbox
-> (Blob-Download via `dl.cloudsmith.io`). Ein `helm registry login`
-> für `docker.cloudsmith.io` ist in der Sandbox nicht möglich (Credential-Injection
-> nur für die API-Domains); für lokale Helm-Pull-Tests den `CLOUDSMITH_API_KEY` direkt verwenden.
 
 #### SonarCloud API-Token (optional)
 

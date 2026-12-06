@@ -43,7 +43,6 @@ DESCRIPTOR = os.path.join(CONTEXT, "opencode2-v3-agent.yaml")
 TARGET = os.path.join(ROOT, "target")
 LOG_FILE = os.path.join(TARGET, "build-and-publish-opencode2-image.log")
 NAME = os.environ.get("OPENCODE2_IMAGE_NAME", "sbx-opencode2")
-# Zentraler Registry-Umschalter (siehe local-test-kits.py): Docker Hub (Default) oder Cloudsmith.
 IMAGE_PREFIX = os.environ.get("IMAGE_PREFIX", "docker.io/domboeckli")
 IMAGE = f"{IMAGE_PREFIX}/{NAME}"
 BUILDER = os.environ.get("OPENCODE2_BUILDX_BUILDER", "sbx-kits")

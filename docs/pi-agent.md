@@ -11,7 +11,6 @@ Gateway direkt über Pis eingebautes MCP (`~/.pi/agent/mcp.json`) — kein `pi-m
 - Host-MCP registriert: `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
   (optional `k8s`, `docker`); Sandbox mit `--static-mcp idea,k8s,docker` erzeugen.
 - Secrets: `sbx secret set deepseek` (Default-Modell), optional `zai`, `mistral`, `openrouter`,
-  `google`, `context7`, `stackoverflow`, `cloudsmith`, `github-maven`, `sonarcloud`.
 
 ## Aufbau
 
@@ -99,7 +98,6 @@ ihn bei Requests an die jeweilige API-Domain. Pi liest die Env-Namen:
 | Google Gemini | `GEMINI_API_KEY` | `sbx secret set google` |
 | Context7 | `CONTEXT7_API_KEY` | `sbx secret set context7` |
 | Stack Overflow | `STACKOVERFLOW_API_KEY` | `sbx secret set stackoverflow` |
-| Cloudsmith | `CLOUDSMITH_API_KEY` | `sbx secret set cloudsmith` |
 | GitHub Packages Maven | `GITHUB_MAVEN_TOKEN` | `sbx secret set github-maven` |
 | SonarCloud | `SONAR_TOKEN` | `sbx secret set sonarcloud` |
 

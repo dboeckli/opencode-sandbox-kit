@@ -2,7 +2,6 @@
 
 Kurzreferenz: `sbx run`-Kommandos für die **5 Szenarien**, die die Images aus **Docker Hub**
 (`docker.io/domboeckli/sbx-…`) ziehen — dem Default-Registry. Hintergrund und Umschalter:
-README → „Registry umschalten (Docker Hub ↔ Cloudsmith)".
 
 Es gibt **lokale** Kommandos (Tag `:local`, zuvor lokal gebaut/gepusht) und **remote**
 Kommandos (publizierte Images, Tag `:latest`).
@@ -203,4 +202,3 @@ sbx run docker.io/domboeckli/sbx-pi-agent:local `
   (Docker Hub = Default-Registry); hier bewusst mit `docker.io/`-Präfix (= Wert von `IMAGE_PREFIX`).
 - Kein Host-Registry-Login nötig (öffentliche Images); bei Docker-Hub-Rate-Limit ggf.
   `docker login` / `sbx login` (Konto `domboeckli`, 200 Pulls/h).
-- Cloudsmith statt Docker Hub: README → „Registry umschalten → Nach Cloudsmith wechseln (Prozedur)".

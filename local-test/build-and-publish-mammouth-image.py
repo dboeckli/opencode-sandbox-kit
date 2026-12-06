@@ -43,7 +43,6 @@ DESCRIPTOR = os.path.join(CONTEXT, "mammouth-agent.yaml")
 TARGET = os.path.join(ROOT, "target")
 LOG_FILE = os.path.join(TARGET, "build-and-publish-mammouth-image.log")
 NAME = os.environ.get("MAMMOUTH_IMAGE_NAME", "sbx-mammouth")
-# Zentraler Registry-Umschalter (siehe local-test-kits.py): Docker Hub (Default) oder Cloudsmith.
 IMAGE_PREFIX = os.environ.get("IMAGE_PREFIX", "docker.io/domboeckli")
 IMAGE = f"{IMAGE_PREFIX}/{NAME}"
 BUILDER = os.environ.get("MAMMOUTH_BUILDX_BUILDER", "sbx-kits")

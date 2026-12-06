@@ -43,7 +43,6 @@ DESCRIPTOR = os.path.join(CONTEXT, "claude-v3-agent.yaml")
 TARGET = os.path.join(ROOT, "target")
 LOG_FILE = os.path.join(TARGET, "build-and-publish-claude-v3-image.log")
 NAME = os.environ.get("CLAUDE_V3_IMAGE_NAME", "sbx-claude")
-# Zentraler Registry-Umschalter (siehe local-test-kits.py): Docker Hub (Default) oder Cloudsmith.
 IMAGE_PREFIX = os.environ.get("IMAGE_PREFIX", "docker.io/domboeckli")
 IMAGE = f"{IMAGE_PREFIX}/{NAME}"
 BUILDER = os.environ.get("CLAUDE_V3_BUILDX_BUILDER", "sbx-kits")

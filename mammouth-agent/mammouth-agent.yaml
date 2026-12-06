@@ -125,14 +125,6 @@ capabilities:
           - artifacts.cibseven.org:443
           - artifacts.camunda.com:443
           - packages.scm-manager.org:443
-          - api.cloudsmith.io:443
-          - upload.cloudsmith.io:443
-          - docker.cloudsmith.io:443
-          - helm.oci.cloudsmith.io:443
-          - dl.cloudsmith.io:443
-          - docs.cloudsmith.com:443
-          - cloudsmith.com:443
-          - www.cloudsmith.com:443
           - '**/*.r2.cloudflarestorage.com:443'
           - api.bell-sw.com:443
           - archive.ubuntu.com
@@ -234,19 +226,6 @@ capabilities:
         proxyManaged: true
         inject:
           - {domain: api.stackexchange.com, header: Authorization, format: "Bearer %s"}
-
-  - type: com.docker.sandbox/credential@1
-    optional: true
-    description: Cloudsmith API-Key (https://cloudsmith.io/user/settings/api-keys/)
-    config:
-      service: cloudsmith
-      phase: runtime
-      apiKey:
-        name: CLOUDSMITH_API_KEY
-        proxyManaged: true
-        inject:
-          - {domain: api.cloudsmith.io, header: X-Api-Key, format: "%s"}
-          - {domain: upload.cloudsmith.io, header: X-Api-Key, format: "%s"}
 
   - type: com.docker.sandbox/credential@1
     optional: true

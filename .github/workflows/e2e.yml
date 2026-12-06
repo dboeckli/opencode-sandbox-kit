@@ -2,20 +2,16 @@ name: Kit e2e
 
 # End-to-end test: install a real `sbx` CLI, sign in to Docker via `sbx login`
 # (repo variable DOCKER_USERNAME / secret DOCKER_PAT — sbx needs a Docker account
-# session), store the Cloudsmith registry credential when IMAGE_PREFIX points at
-# Cloudsmith (variables CLOUDSMITH_USERNAME + secret CLOUDSMITH_API_KEY; skipped for Docker Hub),
 # register fake API-key secrets for github/github-maven/anthropic/mammouth/mistral/deepseek/context7/openrouter/google,
 # and run the 5 agent scenarios (OpenCode / Claude / Mammouth / Mistral Vibe / Pi)
 # from local-test/local-test-kits.py with `--ci` (no real
 # mammouth/mistral/context7 API calls — fake keys only prove proxy wiring).
 #
 # The 6 scenarios run as PARALLEL matrix jobs (`e2e-scenario`, one job per scenario),
-# each on its own runner with the full setup (sbx, secrets, Cloudsmith registry credential).
 # Modeled on docker/sbx-kits-contrib/.github/workflows/e2e.yml, adapted to
 # this repo: no Go TCK, the Python scenario runner instead.
 #
 # The images are served from the configured registry prefix (`IMAGE_PREFIX`, default
-# Cloudsmith `docker.cloudsmith.io/dboeckli/sbx/…`; `docker.io/<user>` for Docker Hub):
 # the `mistral-vibe` scenario pulls `sbx-mistral-vibe`; `opencode`/`opencode2`/`claude` pull
 # `sbx-opencode`/`sbx-opencode2`/`sbx-claude` (v3 workload images), `mammouth` pulls `sbx-mammouth` (v3 image ref), and `pi` uses the
 # v3 kit directory (branches) or the published `sbx-pi-agent` image (master/schedule)
@@ -36,9 +32,7 @@ permissions:
   contents: read
 
 # Zentraler Registry-Umschalter (muss zu den build-and-publish-*-image.yml passen):
-# Repo-Variable IMAGE_PREFIX. Cloudsmith (Default): docker.cloudsmith.io/dboeckli/sbx.
 # Docker Hub: docker.io/<dockerhub-user>. Bestimmt, welche Images die Szenarien ziehen
-# und ob das Cloudsmith-Registry-Credential gesetzt wird.
 env:
   IMAGE_PREFIX: ${{ vars.IMAGE_PREFIX || 'docker.io/domboeckli' }}
 
@@ -216,7 +210,6 @@ jobs:
       - name: Sign in to Docker via sbx
         # sbx requires a Docker account session to create/manage sandboxes
         # ("user is not authenticated to Docker") — independent of which registry
-        # the images come from. Separate from the Cloudsmith registry credential below.
         env:
           DOCKER_USERNAME: ${{ vars.DOCKER_USERNAME }}
           DOCKER_PAT: ${{ secrets.DOCKER_PAT }}
@@ -229,27 +222,6 @@ jobs:
           USER_CLEAN=$(printf '%s' "$DOCKER_USERNAME" | tr -d '[:space:]')
           TOKEN_CLEAN=$(printf '%s' "$DOCKER_PAT"    | tr -d '[:space:]')
           printf '%s' "$TOKEN_CLEAN" | sbx login --username "$USER_CLEAN" --password-stdin
-
-      - name: Store Cloudsmith registry credential (authenticated image pulls)
-        # Only when the images are served from Cloudsmith (IMAGE_PREFIX starts with
-        # docker.cloudsmith.io); for Docker Hub the images are public and `sbx login`
-        # above already authenticates the account. The sandbox pulls the tooling/agent
-        # image from the configured registry. Docs: REGISTRY SECRETS can't combine with --token/--oauth/--ref.
-        if: ${{ startsWith(env.IMAGE_PREFIX, 'docker.cloudsmith.io') }}
-        env:
-          CLOUDSMITH_USERNAME: ${{ vars.CLOUDSMITH_USERNAME }}
-          CLOUDSMITH_API_KEY: ${{ secrets.CLOUDSMITH_API_KEY }}
-        run: |
-          set -euo pipefail
-          if [ -z "${CLOUDSMITH_USERNAME}" ] || [ -z "${CLOUDSMITH_API_KEY}" ]; then
-            echo "CLOUDSMITH_USERNAME / CLOUDSMITH_API_KEY not configured; cannot run e2e."
-            exit 1
-          fi
-          # Defensive trim: GH preserves any whitespace pasted into the secret editor.
-          USER_CLEAN=$(printf '%s' "$CLOUDSMITH_USERNAME" | tr -d '[:space:]')
-          TOKEN_CLEAN=$(printf '%s' "$CLOUDSMITH_API_KEY"  | tr -d '[:space:]')
-          printf '%s' "$TOKEN_CLEAN" | sbx secret set --registry docker.cloudsmith.io \
-            --username "$USER_CLEAN" --password-stdin
 
       - name: Register sandbox secrets (github real, github-maven/anthropic/mammouth/mistral/deepseek/zai/context7/openrouter/google fake)
         # local-test/local-test-kits.py asserts these global services exist
@@ -274,7 +246,6 @@ jobs:
           printf '%s' 'openrouter-fake-ci-key' | sbx secret set openrouter -f
           printf '%s' 'google-fake-ci-key' | sbx secret set google -f
           printf '%s' 'stackoverflow-fake-ci-key' | sbx secret set stackoverflow -f
-          printf '%s' 'cloudsmith-fake-ci-key' | sbx secret set cloudsmith -f
           printf '%s' 'sonar-fake-ci-key' | sbx secret set sonarcloud -f
 
       - name: Pre-create credential bindings (third-party v2 kit)
@@ -304,9 +275,6 @@ jobs:
             stackoverflow:
               apiKey:
                 domains: [api.stackexchange.com]
-            cloudsmith:
-              apiKey:
-                domains: [api.cloudsmith.io, upload.cloudsmith.io]
             sonarcloud:
               apiKey:
                 domains: [sonarcloud.io]
@@ -367,12 +335,3 @@ jobs:
         if: always()
         run: sbx logout --yes || true
 
-  cleanup:
-    # Cleanup NACH dem Build/den Szenarien (deterministisch statt reiner `schedule`,
-    # da GitHub schedule-Runs stark verzögert). Nur bei push(master)/schedule relevant
-    # UND nur für Cloudsmith (IMAGE_PREFIX) — Docker Hub hat keinen Feature-Image-Cleanup;
-    # läuft auch, wenn die Szenarien fehlschlagen (always), damit Storage frei wird.
-    needs: [build-and-publish-mistral-vibe-image, build-and-publish-opencode-v3-image, build-and-publish-opencode2-image, build-and-publish-claude-v3-image, build-and-publish-mammouth-image, build-and-publish-pi-image, e2e-scenario]
-    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master')) && startsWith(vars.IMAGE_PREFIX || 'docker.io/domboeckli', 'docker.cloudsmith.io') }}
-    uses: ./.github/workflows/cleanup-cloudsmith.yml
-    secrets: inherit
