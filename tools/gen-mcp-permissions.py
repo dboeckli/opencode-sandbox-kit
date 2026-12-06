@@ -35,6 +35,14 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POLICY = os.path.join(REPO, "permissions.yaml")
 INVENTORY = os.path.join(REPO, "tools", "mcp-tools.json")
 REPORT = os.path.join(REPO, "docs", "mcp", "permissions-report.md")
+CATALOG = os.path.join(REPO, "tools", "mcp-policy.json")
+CURATOR_SRC = os.path.join(REPO, "tools", "mcp-curator", "curator.mjs")
+START_SRC = os.path.join(REPO, "tools", "mcp-curator", "start.sh")
+KITS = ("opencode-v3-agent", "opencode2-v3-agent", "claude-v3-agent",
+        "mammouth-agent", "mistral-vibe-agent", "pi-agent")
+KIT_CURATOR = "files/home/.local/bin/sbx-mcp-curator.mjs"
+KIT_START = "files/home/.local/bin/sbx-mcp-curator-start.sh"
+KIT_POLICY = "files/home/.config/sandbox-kit/mcp-policy.json"
 
 OPENCODE_V3 = os.path.join(REPO, "opencode-v3-agent", "files", "home", ".config", "opencode", "opencode.jsonc")
 MAMMOUTH = os.path.join(REPO, "mammouth-agent", "files", "home", ".config", "mammouth", "opencode.jsonc")
@@ -92,6 +100,97 @@ def prefix_rule(policy: dict, prefix: str) -> list[tuple[str, str]]:
     for rule in policy["rules"]:
         rules.append((prefix + rule["match"], rule["effect"]))
     return rules
+
+
+# --------------------------------------------------------------------------- #
+# Curation catalog (proxy runtime policy; Issue #378)
+# --------------------------------------------------------------------------- #
+# Visibility is resolved in this order so that the broad `core` globs
+# (get_*/list_*) never steal a tool that belongs to a narrower group. An
+# effective `deny` is forced to `never`: a tool we refuse to run must not cost
+# schema tokens either.
+VIS_ORDER = ("never", "lazy", "default")
+
+
+def group_of(tool: str, policy: dict) -> tuple[str | None, str]:
+    for vis in VIS_ORDER:
+        for name, group in policy.get("groups", {}).items():
+            if group.get("visibility") != vis:
+                continue
+            if any(fnmatch.fnmatchcase(tool, pat) for pat in group.get("match", [])):
+                return name, vis
+    return None, "never"
+
+
+def server_key(tool: str) -> str:
+    """Map a tool to the TUI counter server bucket (idea/k8s/docker)."""
+    return {"Docker": "docker", "Kubernetes": "k8s"}.get(server_of(tool), "idea")
+
+
+def build_counts(resolved: dict) -> dict:
+    """Per-server curation counts for the TUI (Issue #378).
+
+    Visibility is the effective one (deny already folded to `never`):
+    `default` = advertised now, `lazy` = available via enable_group,
+    `never` = hidden. `gateway` is the sum over all servers.
+    """
+    vis = ("default", "lazy", "never")
+    servers = {k: {v: {"allow": 0, "ask": 0, "deny": 0, "total": 0} for v in vis}
+               for k in ("idea", "k8s", "docker")}
+    gateway = {v: {"allow": 0, "ask": 0, "deny": 0, "total": 0} for v in vis}
+    for group in resolved.values():
+        for tool in group["tools"]:
+            bucket_vis = tool["visibility"]
+            eff = tool["effect"]
+            for bucket in (servers[server_key(tool["name"])][bucket_vis], gateway[bucket_vis]):
+                bucket["total"] += 1
+                if eff in bucket:
+                    bucket[eff] += 1
+    return {"servers": servers, "gateway": gateway}
+
+
+def build_catalog(policy: dict, inventory: list[str]) -> dict:
+    effects = effect_map(policy, inventory)
+    # `groups`/`rules` are the raw matchers the proxy evaluates against the live
+    # gateway tools/list (so brand-new gateway tools are classified too).
+    # `resolved` is the expanded form used by the report / drift check.
+    raw_groups = {name: {"visibility": group["visibility"],
+                         "match": list(group.get("match", []))}
+                  for name, group in policy.get("groups", {}).items()}
+    resolved = {name: {"visibility": group["visibility"], "tools": []}
+                for name, group in policy.get("groups", {}).items()}
+    uncategorized = []
+    for tool in inventory:
+        name, vis = group_of(tool, policy)
+        eff = effects[tool]
+        eff_vis = "never" if eff == "deny" else vis
+        if name is None:
+            uncategorized.append(tool)
+            continue
+        resolved[name]["tools"].append({"name": tool, "effect": eff, "visibility": eff_vis})
+    return {
+        "version": policy.get("version", 1),
+        "default": policy.get("default", "deny"),
+        "ask_mode": policy.get("proxy", {}).get("ask_mode", {"default": "passthrough"}),
+        "groups": raw_groups,
+        "rules": [{"match": r["match"], "effect": r["effect"]} for r in policy.get("rules", [])],
+        "resolved": resolved,
+        "counts": build_counts(resolved),
+        "uncategorized": sorted(uncategorized),
+    }
+
+
+def render_catalog(policy: dict, inventory: list[str]) -> str:
+    return json.dumps(build_catalog(policy, inventory), indent=2, ensure_ascii=False) + "\n"
+
+
+def render_runtime_policy(policy: dict, inventory: list[str]) -> str:
+    # Shipped into every kit image. The proxy classifies the live gateway
+    # tools/list against `groups`/`rules`, so the expanded `resolved` block is
+    # only needed for the repo report and is dropped here.
+    data = build_catalog(policy, inventory)
+    data.pop("resolved", None)
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
 # --------------------------------------------------------------------------- #
@@ -203,7 +302,7 @@ def render_pi(path: str, effects: dict[str, str]) -> str:
     return _replace_markers(text, PI_BEGIN, PI_END, "\n".join(lines))
 
 
-def render_report(policy: dict, effects: dict[str, str]) -> str:
+def render_report(policy: dict, effects: dict[str, str], catalog: dict) -> str:
     deny = [t for t, e in effects.items() if e == "deny"]
     ask = [t for t, e in effects.items() if e == "ask"]
     allow = [t for t, e in effects.items() if e == "allow"]
@@ -237,6 +336,38 @@ def render_report(policy: dict, effects: dict[str, str]) -> str:
     lines.append("## `ask`-Tools (kein Prompt auf Vibe/Pi)")
     lines.append("")
     lines.extend(f"- `{t}`" for t in sorted(ask))
+    lines.append("")
+
+    # Curation catalog (Issue #378)
+    default_advertised = sum(
+        1 for group in catalog["resolved"].values() if group["visibility"] == "default"
+        for tool in group["tools"] if tool["visibility"] == "default"
+    )
+    lines.append("## Katalog (Proxy-Curation)")
+    lines.append("")
+    lines.append("Quelle: `groups` in `permissions.yaml` + `tools/mcp-tools.json`; "
+                 "gerendert nach `tools/mcp-policy.json`.")
+    lines.append("Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.")
+    ask_mode = catalog.get("ask_mode", {})
+    extra = "".join(f", {k}=`{v}`" for k, v in ask_mode.items() if k != "default")
+    lines.append(f"`ask`-Mode: default=`{ask_mode.get('default')}`{extra} "
+                 "(Vibe/Pi bleiben via lokalem Guard fail-closed).")
+    lines.append("")
+    lines.append("| Gruppe | Sichtbarkeit | Tools | default beworben |")
+    lines.append("|---|---:|---:|---:|")
+    for name, group in catalog["resolved"].items():
+        advertised = sum(1 for tool in group["tools"] if tool["visibility"] == "default")
+        lines.append(f"| `{name}` | {group['visibility']} | {len(group['tools'])} | {advertised} |")
+    lines.append("")
+    lines.append(f"**Default beworbene Tools insgesamt: {default_advertised}.** "
+                 "`lazy`-Gruppen via `enable_group`; `never`/`deny` werden nie beworben.")
+    lines.append("")
+    lines.append("## Unkategorisiert (fail-closed -> `never`, bitte zuordnen)")
+    lines.append("")
+    if catalog["uncategorized"]:
+        lines.extend(f"- `{t}`" for t in catalog["uncategorized"])
+    else:
+        lines.append("_keine_")
     lines.append("")
     return "\n".join(lines)
 
@@ -279,7 +410,8 @@ def outputs() -> dict[str, str]:
     policy = load_policy()
     inventory = load_inventory()
     effects = effect_map(policy, inventory)
-    return {
+    catalog = build_catalog(policy, inventory)
+    rendered = {
         OPENCODE_V3: render_opencode(OPENCODE_V3, policy),
         MAMMOUTH: render_opencode(MAMMOUTH, policy),
         OPENCODE2: render_opencode2(OPENCODE2, policy),
@@ -287,8 +419,19 @@ def outputs() -> dict[str, str]:
         CLAUDE_KIT: render_claude(CLAUDE_KIT, effects),
         VIBE_GUARD: render_vibe(VIBE_GUARD, effects),
         PI_POLICY: render_pi(PI_POLICY, effects),
-        REPORT: render_report(policy, effects),
+        REPORT: render_report(policy, effects, catalog),
+        CATALOG: render_catalog(policy, inventory),
     }
+    # Ship the curation proxy + its runtime policy into every kit image.
+    runtime_policy = render_runtime_policy(policy, inventory)
+    curator = open(CURATOR_SRC, encoding="utf-8").read()
+    starter = open(START_SRC, encoding="utf-8").read()
+    for kit in KITS:
+        base = os.path.join(REPO, kit)
+        rendered[os.path.join(base, KIT_CURATOR)] = curator
+        rendered[os.path.join(base, KIT_START)] = starter
+        rendered[os.path.join(base, KIT_POLICY)] = runtime_policy
+    return rendered
 
 
 def main() -> int:
@@ -310,6 +453,7 @@ def main() -> int:
         if args.generate:
             old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
             if old != content:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w", encoding="utf-8", newline="\n") as f:
                     f.write(content)
                 print(f"updated {rel}")

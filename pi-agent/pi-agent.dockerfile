@@ -131,7 +131,13 @@ COPY --chown=agent:agent files/home/.local/bin/mcp-check.sh /home/agent/.local/b
 COPY --chown=agent:agent files/home/.pi/agent/ /home/agent/.pi/agent/
 COPY --chown=agent:agent files/home/sbx-cli.md files/home/stackexchange-api.md \
     files/home/stackexchange-api-detail.md /home/agent/
-RUN chmod +x /home/agent/.local/bin/pi-startup-*.sh /home/agent/.local/bin/mcp-check.sh
+# sbx MCP curation proxy (#378): runtime policy + proxy + start helper + wrapper.
+RUN mkdir -p /home/agent/.config/sandbox-kit && chown agent:agent /home/agent/.config/sandbox-kit
+COPY --chown=agent:agent files/home/.config/sandbox-kit/mcp-policy.json /home/agent/.config/sandbox-kit/mcp-policy.json
+COPY --chown=agent:agent files/home/.local/bin/sbx-mcp-curator.mjs /home/agent/.local/bin/sbx-mcp-curator.mjs
+COPY --chown=agent:agent files/home/.local/bin/sbx-mcp-curator-start.sh /home/agent/.local/bin/sbx-mcp-curator-start.sh
+COPY files/home/.local/bin/pi-entrypoint.sh /usr/local/bin/pi-entrypoint
+RUN chmod +x /home/agent/.local/bin/pi-startup-*.sh /home/agent/.local/bin/mcp-check.sh /usr/local/bin/pi-entrypoint
 
 RUN rm -rf /tmp/kit
 
@@ -141,7 +147,6 @@ ENV npm_config_bin_links=false
 
 USER agent
 
-# Launch Pi. The kit descriptor owns the agent lifecycle; this CMD is kept for
-# plain `docker run`.
-ENTRYPOINT ["pi"]
+# The entrypoint starts the curated MCP proxy (#378), then launches Pi.
+ENTRYPOINT ["pi-entrypoint"]
 CMD []

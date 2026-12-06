@@ -22,6 +22,51 @@ Enthält zusätzlich dedizierte Agent-Kits:
 
 > **Troubleshooting & Caveats:** [`docs/troubleshooting.md`](docs/troubleshooting.md) — KVM/WSL2, IntelliJ-MCP, Mistral-Rate-Limits, Kit-Spec v3, Skills.
 
+## Architektur (Überblick)
+
+Der Agent spricht **nicht** direkt mit dem sbx MCP Gateway, sondern mit dem
+**Curation-Proxy** in der Sandbox. Der Proxy bewirbt nur die kuratierten
+Tool-Schemas, lädt Gruppen on demand (`enable_group`) und erzwingt
+`permissions.yaml` (allow/ask/deny). Details: [Architektur](#architektur) weiter unten.
+
+```mermaid
+flowchart LR
+    subgraph SB["Sandbox (MicroVM)"]
+        Agent["🤖 Agent\nOpenCode · OpenCode 2 · Claude\nMammouth · Vibe · Pi"]
+        Curator["🧭 MCP Curation Proxy\n127.0.0.1:7337\n• default / lazy / never\n• allow / ask / deny"]
+        Policy["📜 mcp-policy.json"]
+        Agent -->|"MCP (Streamable HTTP)"| Curator
+        Policy -.->|"Katalog + Policy"| Curator
+    end
+
+    subgraph HW["Host (Windows, via sbx MCP Gateway)"]
+        GW["🚪 sbx MCP Gateway\nmcp-gateway.docker.internal/mcp"]
+        IDEA["🧠 IntelliJ MCP"]
+        K8S["☸️ Kubernetes MCP"]
+        DOCK["🐳 Docker MCP"]
+        GW --> IDEA
+        GW --> K8S
+        GW --> DOCK
+    end
+
+    Curator -->|"tools/list · tools/call"| GW
+
+    Src["📜 permissions.yaml\n(Single Source of Truth)"] -->|"gen-mcp-permissions.py"| Policy
+    Src -->|"generiert"| Agent
+```
+
+| Profil | Tools | Verhalten |
+|--------|------:|-----------|
+| **default** (immer an) | core/nav ≈ 22 | direkt im Tool-Menü des Agenten |
+| **lazy** | debugger, db, inspections, k8s, docker | erst nach `enable_group(name)` (via `notifications/tools/list_changed`) |
+| **never** | notebook, coverage, chrome, profiler, gateway-meta | werden nie angeboten |
+
+`permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt
+daraus die Agent-Configs **und** `tools/mcp-policy.json` (Proxy-Katalog/Policy) —
+ein Choke-Point, drift-geprüft mit `--check`. Der Proxy ist eine
+**Agent-Guardrail, keine Netz-/Sandbox-Grenze** (Issue #229): das Gateway bleibt
+direkt erreichbar.
+
 ## Quickstart
 
 ### Lokale Entwicklung (opencode-sandbox-kit)

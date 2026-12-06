@@ -88,6 +88,8 @@
   },
   "permission": {
     "mcp-gateway_*": "deny",
+    "mcp-gateway_search_tools": "allow",
+    "mcp-gateway_enable_group": "allow",
     "mcp-gateway_pods_*": "ask",
     "mcp-gateway_resources_*": "ask",
     "mcp-gateway_helm_*": "ask",

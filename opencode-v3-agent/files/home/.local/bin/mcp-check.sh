@@ -62,7 +62,8 @@ client_clis=""
 for cfg in "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/opencode.jsonc" \
            "$HOME/.config/mammouth/opencode.jsonc" "$HOME/.vibe/config.toml" "$HOME/.claude.json"; do
   [ -f "$cfg" ] || continue
-  if grep -Eq 'url"?[[:space:]]*[:=][[:space:]]*"http://mcp-gateway\.docker\.internal/mcp' "$cfg" 2>/dev/null; then
+  # mcp-client: the agent config declares the gateway OR the curated proxy (#378).
+  if grep -Eq 'url"?[[:space:]]*[:=][[:space:]]*"http://(mcp-gateway\.docker\.internal|127\.0\.0\.1:7337)/mcp' "$cfg" 2>/dev/null; then
     client="mcp-client:OK"
     rel="${cfg#"$HOME"/}"
     case "$rel" in

@@ -194,9 +194,11 @@ const tui: TuiPlugin = async (api) => {
                     const status = parts[1]
                     const fg = status === "OK" ? "#5faf5f" : status === "FAIL" ? "#ff5f5f" : skin.muted
                     const label =
-                      parts.length >= 5
-                        ? `${name}: ${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]}`
-                        : `${name}: ${status}`
+                      parts.length >= 6
+                        ? `${name}: ${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]} (+${parts[5]} on demand)`
+                        : parts.length >= 5
+                          ? `${name}: ${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]}`
+                          : `${name}: ${status}`
                     return <text fg={fg}>{label}</text>
                   })}
               </box>
