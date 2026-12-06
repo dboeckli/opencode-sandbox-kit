@@ -1,8 +1,6 @@
 name: Backup images to Docker Hub
 
 # Manueller (workflow_dispatch) Build/Publish der Kit-Images nach Docker Hub.
-# Dient als Backup/Mirror, wenn die Cloudsmith-Quote (HTTP 402) klemmt. Kein
-# Cloudsmith-Zugriff: gebaut wird aus den Docker-Hub-Basis-Images
 # (`docker/sandbox-templates:*`) + den Kit-Dockerfiles.
 #
 # Auswahl beim Start:

@@ -45,9 +45,7 @@ Die Settings gelten sofort für laufende Sandboxes (kein Recreate). Verifikation
 | `openrouter` | OpenCode, Pi | Built-in-Service des opencode-Templates; Pi deklariert ihn im v3-Kit (`OPENROUTER_API_KEY`) |
 | `google` | OpenCode, Pi | https://aistudio.google.com/apikey (OpenCode: Built-in-Service; Pi: `GEMINI_API_KEY`) |
 | `stackoverflow` | alle | https://stackapps.com/applications (Fallback-Quelle) |
-| `cloudsmith` | alle | https://cloudsmith.io/user/settings/api-keys/ |
 | `sonarcloud` | alle | SonarCloud API-Token (Web-API) — https://sonarcloud.io/account/security |
-| `codeberg` | alle | Codeberg API-Token (Forgejo-API) — https://codeberg.org/user/settings/applications |
 
 ## Sandbox (im Kit-Image eingebacken)
 

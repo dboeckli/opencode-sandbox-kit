@@ -16,7 +16,7 @@ Abgrenzung zu den anderen Skript-Orten:
 
 | Skript | Zweck |
 |--------|-------|
-| `install-kubernetes-mcp-server.ps1` | [`containers/kubernetes-mcp-server`](https://github.com/containers/kubernetes-mcp-server) als native Windows-Binary installieren (Issue [#40](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/40)) |
+| `install-kubernetes-mcp-server.ps1` | [`containers/kubernetes-mcp-server`](https://github.com/containers/kubernetes-mcp-server) als native Windows-Binary installieren (Issue #40) |
 | `configure-kubernetes-mcp-server.ps1` | `config.toml` im **stdio-Modus** schreiben (Default voller Umfang: read-write, Toolsets `core,config,helm`; Host-kubeconfig, `log_file=stderr`), für `sbx mcp add --command`; setzt eine bestehende Installation voraus |
 
 ## Nutzung

@@ -47,7 +47,6 @@ capabilities:
           - status.python.org
           - cloudflarestatus.com
           - www.cloudflarestatus.com
-          - status.codeberg.org
           - context7.com
           - '*.context7.com'
           - registry.modelcontextprotocol.io
@@ -76,8 +75,6 @@ capabilities:
           - api.github.com
           - '*.github.com'
           - dboeckli.github.io
-          - codeberg.org
-          - '*.codeberg.org'
           - maven.pkg.github.com
           - githubusercontent.com
           - objects.githubusercontent.com
@@ -131,14 +128,6 @@ capabilities:
           - artifacts.cibseven.org
           - artifacts.camunda.com
           - packages.scm-manager.org
-          - api.cloudsmith.io
-          - upload.cloudsmith.io
-          - docker.cloudsmith.io
-          - helm.oci.cloudsmith.io
-          - dl.cloudsmith.io
-          - docs.cloudsmith.com
-          - cloudsmith.com
-          - www.cloudsmith.com
           - '**/*.r2.cloudflarestorage.com'
           - api.bell-sw.com
           - archive.ubuntu.com
@@ -257,19 +246,6 @@ capabilities:
 
   - type: com.docker.sandbox/credential@1
     optional: true
-    description: Cloudsmith API-Key (https://cloudsmith.io/user/settings/api-keys/)
-    config:
-      service: cloudsmith
-      phase: runtime
-      apiKey:
-        name: CLOUDSMITH_API_KEY
-        proxyManaged: true
-        inject:
-          - {domain: api.cloudsmith.io, header: X-Api-Key, format: "%s"}
-          - {domain: upload.cloudsmith.io, header: X-Api-Key, format: "%s"}
-
-  - type: com.docker.sandbox/credential@1
-    optional: true
     description: GitHub Packages Maven — klassisches PAT (nur read:packages)
     config:
       service: github-maven
@@ -291,18 +267,6 @@ capabilities:
         proxyManaged: true
         inject:
           - {domain: sonarcloud.io, header: Authorization, format: "Bearer %s"}
-
-  - type: com.docker.sandbox/credential@1
-    optional: true
-    description: Codeberg API-Token (https://codeberg.org/user/settings/applications)
-    config:
-      service: codeberg
-      phase: runtime
-      apiKey:
-        name: CODEBERG_TOKEN
-        proxyManaged: true
-        inject:
-          - {domain: codeberg.org, header: Authorization, format: "token %s"}
 
   - type: com.docker.sandbox/agent-context@1
     optional: true

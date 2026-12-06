@@ -2,7 +2,6 @@
 
 Kurzreferenz: `sbx run`-Kommandos für die **5 Szenarien**, die die Images aus **Docker Hub**
 (`docker.io/domboeckli/sbx-…`) ziehen — dem Default-Registry. Hintergrund und Umschalter:
-README → „Registry umschalten (Docker Hub ↔ Cloudsmith)".
 
 Es gibt **lokale** Kommandos (Tag `:local`, zuvor lokal gebaut/gepusht) und **remote**
 Kommandos (publizierte Images, Tag `:latest`).
@@ -196,11 +195,10 @@ sbx run docker.io/domboeckli/sbx-pi-agent:local `
 ## Hinweise
 
 - Die **Remote**-Kommandos beziehen das Kit per Git-Quelle
-  (`git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=…`) und laufen daher aus **jedem**
+  (`git+https://github.com/dboeckli/opencode-sandbox-kit.git#dir=…`) und laufen daher aus **jedem**
   Verzeichnis; der Maven-Cache-Mount (`"C:\development\maven-repo:ro"`) ist optional/das Beispiel —
   Projektpfad bzw. Workspace wie gewohnt mitgeben.
 - Die Registry-Kurzform `domboeckli/sbx-…` ist gleichwertig zu `docker.io/domboeckli/sbx-…`
   (Docker Hub = Default-Registry); hier bewusst mit `docker.io/`-Präfix (= Wert von `IMAGE_PREFIX`).
 - Kein Host-Registry-Login nötig (öffentliche Images); bei Docker-Hub-Rate-Limit ggf.
   `docker login` / `sbx login` (Konto `domboeckli`, 200 Pulls/h).
-- Cloudsmith statt Docker Hub: README → „Registry umschalten → Nach Cloudsmith wechseln (Prozedur)".

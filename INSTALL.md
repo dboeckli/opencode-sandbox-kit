@@ -65,11 +65,11 @@ in der Sandbox `printf test | wl-copy` → Exit 0. Details: [`docs/troubleshooti
    `uvx` installieren und den Server host-seitig registrieren
    (`sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"`), dann Sandbox mit `--static-mcp idea,k8s,docker`.
    Details: [`docs/mcp/docker-mcp-server.md`](docs/mcp/docker-mcp-server.md) (Issue
-   [#165](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/165)). Ohne diesen Schritt hat die Sandbox nur
+   #165). Ohne diesen Schritt hat die Sandbox nur
    ihren **isolierten Docker-Daemon** (eigene MicroVM) — Host-Container sind dann nicht sichtbar.
 2. **Kubernetes** (optional): Docker Desktop → **Settings → Kubernetes → "Enable Kubernetes"**. Zugriff aus der
    Sandbox über den host-seitigen Kubernetes-MCP-Server (`docs/mcp/kubernetes-mcp-server.md`, Issue
-   [#40](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/40)) — `sbx mcp add k8s …`, dann
+   #40) — `sbx mcp add k8s …`, dann
    `--static-mcp idea,k8s,docker`. **Kein** kubeconfig-Mount und **kein** offener `2375`-Port mehr nötig.
 
 ## 3. IntelliJ MCP Server aktivieren und Gateway-Registrierung
@@ -153,11 +153,11 @@ Claude `settings.json`/`settings.kit.json`, Vibe/Pi Guard-Hooks (fail-closed). D
 
 ## 4. Kit-Quellen freigeben (Remote-Git-Kits)
 
-Einmalig nötig, bevor Kits direkt aus Codeberg (kanonisch; GitHub-Mirror ebenfalls erlaubt) bezogen werden
+Einmalig nötig, bevor Kits direkt aus GitHub (kanonisch) bezogen werden
 (z. B. `sbx run docker.io/domboeckli/sbx-opencode:latest` bzw. `…/sbx-opencode2:latest` — die v3-Workloads kommen aus der Registry):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"
 ```
 
 ## 5. Secrets registrieren
@@ -180,17 +180,12 @@ sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\
 | Google | Google AI Studio API-Key | `sbx secret set google` | OpenCode (optional, `GOOGLE_GENERATIVE_AI_API_KEY`), Pi (optional, `GEMINI_API_KEY`) |
 | Context7 | Context7 API-Key (optional) | `sbx secret set context7` | ctx7 (höheres Rate-Limit) |
 | Stack Overflow | Stack Overflow API-Key (optional) | `sbx secret set stackoverflow` | Fallback-Quelle bei Fehlermeldungen |
-| Cloudsmith | Cloudsmith API-Key (optional) | `sbx secret set cloudsmith` | Artifact-Hosting API |
 | SonarCloud | SonarCloud API-Token (optional) | `sbx secret set sonarcloud` | Web-API für CI-Ergebnis-Abfragen (Quality Gate/Issues/Measures) |
-| Codeberg | Codeberg API-Token (optional) | `sbx secret set codeberg` | Forgejo-API (Repo/Issues/PRs) |
 
 Für den e2e-Test in GitHub Actions werden benötigt: `DOCKER_USERNAME` (Repo-Variable) +
 `DOCKER_PAT` (Secret) für den **`sbx login`** (Docker-Account-Session — sbx verlangt sie zum
 Erzeugen von Sandboxes). Für die Images wird eine **Repo-Variable `IMAGE_PREFIX`** (voller
 Registry-Prefix ohne Image-Namen) gelesen — Default `docker.io/domboeckli`
-(Docker Hub), für Cloudsmith `docker.cloudsmith.io/dboeckli/sbx`. Nur im Cloudsmith-Modus
-zusätzlich `CLOUDSMITH_USERNAME` (Repo-Variable) + `CLOUDSMITH_API_KEY` (Secret) für das
-**Cloudsmith-Registry-Credential** (Image-Pulls); im Docker-Hub-Modus entfällt das.
 
 ### API-Keys & Billing: Konsolen-URLs
 
@@ -203,8 +198,6 @@ zusätzlich `CLOUDSMITH_USERNAME` (Repo-Variable) + `CLOUDSMITH_API_KEY` (Secret
 | DeepSeek | https://platform.deepseek.com/api_keys | https://platform.deepseek.com/top_up |
 | GitHub | https://github.com/settings/tokens | — || Context7 | https://context7.com/dashboard | https://context7.com/dashboard |
 | Stack Overflow | https://stackapps.com/applications | — |
-| Cloudsmith | https://cloudsmith.io/user/settings/api-keys/ | https://cloudsmith.io/user/settings/billing/ |
-| Codeberg | https://codeberg.org/user/settings/applications | — |
 
 > **Hinweis:** OpenCode Zen und Direkt-Provider (Google, Anthropic, ...) sind **getrennte Abrechnung**.
 > Die Kosten-Anzeige in OpenCode (`$ x.xx spent`) ist eine **lokale Schätzung** aus
@@ -536,32 +529,6 @@ Nutzungsregeln (SO-1…SO-4):
 - **Nie** über `websearch`/`webfetch`, nur als direkter API-Call gegen `api.stackexchange.com`.
 - Calls ohne registriertes Secret oder ohne Zustimmung werden nicht ausgeführt (Netzwerk-Policy blockt).
 
-#### Cloudsmith Authentication
-
-Cloudsmith ist eine Artifact-Hosting-Plattform (Maven/NuGet/Npm/PyPI/Docker/etc.). Doku ist via
-Context7 verfügbar (`npx ctx7 docs /websites/cloudsmith <query>` bzw.
-`/cloudsmith-io/cloudsmith-api` für die API-Bindings, z. B. Uploads über FilesApi).
-Den API-Key anlegen unter
-https://cloudsmith.io/user/settings/api-keys/. Das Kit deklariert den Service `cloudsmith`
-(`credentials[].apiKey` mit `name: CLOUDSMITH_API_KEY`, `proxyManaged: true`). Den Key als
-Secret registrieren – der Key liegt nie im Sandbox-Filesystem:
-
-```powershell
-sbx secret set cloudsmith
-```
-
-In der Sandbox ist `CLOUDSMITH_API_KEY=proxy-managed` gesetzt (Platzhalter); der Agent sendet
-`X-Api-Key: proxy-managed`, der Proxy ersetzt den Platzhalter transparent bei Requests an
-`api.cloudsmith.io` (REST-API) und `upload.cloudsmith.io` (Package-Upload).
-`echo $CLOUDSMITH_API_KEY` zeigt nie den echten Key.
-
-> **Helm-OCI-Pull aus Cloudsmith:** `helm.oci.cloudsmith.io` + `docker.cloudsmith.io` + `dl.cloudsmith.io` sind in der
-> Netzwerk-Allowlist (`permissions.network.allow`) enthalten — Helm-Pull von
-> `oci://docker.cloudsmith.io/…` (z. B. rest-mvc-Subcharts) funktioniert in der Sandbox
-> (Blob-Download via `dl.cloudsmith.io`). Ein `helm registry login`
-> für `docker.cloudsmith.io` ist in der Sandbox nicht möglich (Credential-Injection
-> nur für die API-Domains); für lokale Helm-Pull-Tests den `CLOUDSMITH_API_KEY` direkt verwenden.
-
 #### SonarCloud API-Token (optional)
 
 SonarCloud (`https://sonarcloud.io`) stellt die Ergebnisse der CI-Analyse (Quality Gate, Issues,
@@ -586,32 +553,6 @@ curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
 ```
 
 Es läuft **kein** `sonar-scanner` in der Sandbox — nur Ergebnis-Abfrage; Scans bleiben in der CI.
-
-#### Codeberg API-Token (optional)
-
-Codeberg (`https://codeberg.org`) ist die **kanonische Kit-Quelle** (Forgejo; GitHub bleibt Mirror)
-und bietet eine **Forgejo-REST-API** (`https://codeberg.org/api/v1/`). Das Kit deklariert den Service
-`codeberg` (`credentials[].apiKey` mit `name: CODEBERG_TOKEN`, `proxyManaged: true`, Header
-`Authorization: token <TOKEN>`) — `codeberg.org`/`*.codeberg.org` sind in der Netzwerk-Allowlist.
-Token anlegen unter **https://codeberg.org/user/settings/applications** (Scopes z. B.
-`write:repository`, `write:issue`) und als Secret registrieren:
-
-```powershell
-sbx secret set codeberg
-```
-
-> **Wichtig:** `CODEBERG_TOKEN` ist in der Sandbox auf den Platzhalter `proxy-managed` gesetzt.
-> Der Agent sendet `Authorization: token proxy-managed`; der Proxy ersetzt den Platzhalter
-> transparent bei Outbound-Requests an `codeberg.org`. `echo $CODEBERG_TOKEN` zeigt nie den echten Key.
-
-```bash
-curl -s -H "Authorization: token $CODEBERG_TOKEN" https://codeberg.org/api/v1/user
-```
-
-> **Git über HTTPS** (Clone/Push) funktioniert **direkt aus der Sandbox**: Der Proxy überschreibt den
-> `Authorization`-Header bei Requests an `codeberg.org` unabhängig davon, was Git sendet (auch anonyme
-> bzw. Basic-Auth-Requests werden zum Token-Owner authentifiziert). Kein Credential-Helper nötig
-> (verifiziert: `git ls-remote` + Push aus der Sandbox). `CODEBERG_TOKEN=proxy-managed` genügt.
 
 ## 6. Sandbox starten
 

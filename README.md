@@ -4,10 +4,8 @@
 [![Kit e2e](https://github.com/dboeckli/opencode-sandbox-kit/actions/workflows/e2e.yml/badge.svg)](https://github.com/dboeckli/opencode-sandbox-kit/actions/workflows/e2e.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Canonical repository: [Codeberg](https://codeberg.org/dboeckli/opencode-sandbox-kit).** The
-> [GitHub repo](https://github.com/dboeckli/opencode-sandbox-kit) is a **read-only mirror** — direct
-> pushes/PRs there are ignored and overwritten on the next sync. Please use **Codeberg** for issues,
-> pull requests and releases.
+> **Canonical repository: [GitHub](https://github.com/dboeckli/opencode-sandbox-kit).** Please use
+> GitHub for issues, pull requests and releases.
 
 Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
 
@@ -290,53 +288,6 @@ Die Images müssen vor dem ersten Start **publiziert** sein — CI via `.github/
 (`workflow_dispatch`/Push auf `master`), lokal via Run-Config `build-and-publish-<name>-image`. Für die **lokale
 Entwicklung** daher `:local` verwenden (siehe „Lokale Entwicklung"); für Remote-Bezug `:latest`. Details: `AGENTS.md`
 → "Image-Versionierung (Tooling-/Agent-Images)".
-
-### Registry umschalten (Docker Hub ↔ Cloudsmith)
-
-Der Image-Prefix (Registry + Namespace [+ Repo]) ist **zentral** über `IMAGE_PREFIX` steuerbar
-(`<IMAGE_PREFIX>/sbx-<name>:<tag>`):
-
-| Registry | `IMAGE_PREFIX` |
-|----------|----------------|
-| Docker Hub (**Default**) | `docker.io/domboeckli` |
-| Cloudsmith (Ausweich) | `docker.cloudsmith.io/dboeckli/sbx` |
-
-Gesetzt wird er an drei Stellen (identischer Wert, Pfad-Komposition ist registry-unabhängig):
-
-1. **CI** — GitHub-**Repo-Variable** `IMAGE_PREFIX` (`.github/workflows/build-and-publish-*-image.yml` + `e2e.yml`
-   lesen `vars.IMAGE_PREFIX || 'docker.io/domboeckli'`). Fehlt sie → Docker-Hub-Default.
-2. **Lokal/e2e-Runner** — Env `IMAGE_PREFIX` (`local-test/local-test-kits.py`, `local-test/build-and-publish-*.py`;
-   zusätzlich in allen IntelliJ-Run-Configs gesetzt).
-3. **Agent-Kits** — Mammouth/Mistral Vibe (v3) per Image-Ref
-   → `args.imagePrefix`, Default Docker Hub); CI/e2e/local-test übergeben ihn automatisch.
-
-Fertige `sbx run`-Kommandos für die Docker-Hub-Images (4 lokal + 4 remote): [`docs/dockerhub-images.md`](docs/dockerhub-images.md).
-
-**Wechsel zu Cloudsmith** = Repo-Variable/Env explizit auf `docker.cloudsmith.io/dboeckli/sbx` setzen — die
-Defaults in Workflows/Specs bleiben Docker Hub. `cleanup-cloudsmith.yml` läuft nur im Cloudsmith-Modus.
-Der Cloudsmith-**API**-Service (`api.cloudsmith.io`, Helm-OCI) ist davon unberührt.
-
-#### Nach Cloudsmith wechseln (Prozedur)
-
-Cloudsmith nur als Ausweich nutzen, wenn die OSS-Quote frei ist (Bandwidth = 100 % ⇒ Downloads liefern `HTTP 402`).
-
-```bash
-# 1. Quota prüfen (RESET des 30-Tage-Fensters abwarten; angezeigt unter /v1/quota/oss/dboeckli/)
-curl -s -H "X-Api-Key: $CLOUDSMITH_API_KEY" https://api.cloudsmith.io/v1/quota/oss/dboeckli/
-#    -> bandwidth percentage_used < 100 (inkl. Puffer für den nächsten e2e-Lauf)
-
-# 2. Umschalter umstellen (explizit auf Cloudsmith; Löschen der Variable -> Docker-Hub-Default)
-gh variable set IMAGE_PREFIX --body "docker.cloudsmith.io/dboeckli/sbx" --repo dboeckli/opencode-sandbox-kit
-```
-
-3. **Cloudsmith-Images auffrischen** — Merge/`workflow_dispatch` auf `master`: die 4 `build-and-publish-*` pushen
-   `<pin>` + `latest` nach Cloudsmith (die alten Cloudsmith-Images sind vom Stand vor dem Switch).
-4. **Lokal/Ad-hoc:** `IMAGE_PREFIX=docker.cloudsmith.io/dboeckli/sbx` setzen (unset → Docker-Hub-Default);
-   manuelle `sbx run --template docker.cloudsmith.io/dboeckli/sbx/sbx-...`.
-5. **Docker-Hub-Images:** können liegen bleiben (kein Cleanup-Workflow; optional manuell löschen).
-
-Automatisch wieder aktiv: Cloudsmith-Registry-Credential im e2e (`CLOUDSMITH_USERNAME`/`CLOUDSMITH_API_KEY`) und
-`cleanup-cloudsmith.yml`.
 
 ### Ubuntu-WSL
 
@@ -656,7 +607,6 @@ v3 benötigt `sbx` ≥ v0.45 (Repo-Pin: v0.55.0). **v3-Kits lassen sich nicht mi
   `~/.pi/agent/extensions/mcp-guard.ts` + `lib/mcp-guard-policy.ts` (Read-only-Guard, generierte Allow-Liste)
   und `~/.pi/agent/AGENTS.md` (Sandbox-Regeln via `agent-context`-Capability).
 - **Auth**: `credential@1`-Capabilities für `deepseek`, `zai`, `mistral`, `openrouter`, `google` (`GEMINI_API_KEY`),
-  `context7`, `stackoverflow`, `cloudsmith`, `github-maven`, `sonarcloud`, `codeberg` — alle `proxyManaged`
   (Sentinel `proxy-managed`). Secret-Registrierung: `sbx secret set deepseek` (Default-Modell), optional
   `sbx secret set zai`/`mistral`/`openrouter`/`google`.
 - **Startup**: Lifecycle-Capability importiert die Proxy-CA in die JDK-`cacerts` und schreibt `~/.m2/settings.xml`
@@ -758,24 +708,20 @@ Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows
   `args.version.default` im Descriptor zum `ARG VIBE_VERSION` im Dockerfile passt.
 - **`e2e.yml`** — bei jedem Push/PR + wöchentlich Montag (03:05 UTC, nach `validate.yml`): baut echte Sandboxes für
   alle 5 Szenarien (`local-test-kits.py opencode-v3|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) mit KVM-Zugriff,
-  `sbx login` (`DOCKER_USERNAME`/`DOCKER_PAT`) + Cloudsmith-Registry-Credential (`CLOUDSMITH_USERNAME`/`CLOUDSMITH_API_KEY`, nur wenn `IMAGE_PREFIX` auf Cloudsmith zeigt) und Fake-API-Keys (nur Proxy-Wiring, keine echten Calls).
   Fork-PRs laufen nicht (keine Secrets-Exposition).
 - **`build-and-publish-mistral-vibe-image.yml`** — baut/publiziert das gepinnte Vibe-Image (multi-arch amd64+arm64 über native Runner + `imagetools create`)
-  unter `<IMAGE_PREFIX>` (Repo-Variable `IMAGE_PREFIX`, Default `docker.io/domboeckli` — siehe „Registry umschalten"). Wird vom `e2e`-Workflow als `publish-image`-Job vor der Matrix aufgerufen; zusätzlich manuell
+  unter `<IMAGE_PREFIX>` (Repo-Variable `IMAGE_PREFIX`, Default `docker.io/domboeckli`). Wird vom `e2e`-Workflow als `publish-image`-Job vor der Matrix aufgerufen; zusätzlich manuell
   via `workflow_dispatch` (Build-only möglich über den `push`-Input). Bei `push: false` (Branch/PR) lädt der Build das Image (`load`) und ein Verify-Step prüft die eingebackene Vibe-Version gegen `ARG VIBE_VERSION`
   (`docker run --entrypoint vibe <img> --version`); analog prüft `build-and-publish-mammouth-image.yml` die Mammouth-CLI-Version gegen `ARG MAMMOUTH_VERSION`.
-- **`cleanup-cloudsmith.yml`** — **nur Cloudsmith-Modus** (`IMAGE_PREFIX` startet mit `docker.cloudsmith.io`); löscht Feature-Branch-Image-Snapshots aus `dboeckli/sbx`
   (Tag-Muster `<basever>-<branch-slug>.<YYYYMMDDHHMMSS>` + Moving-Tag `<slug>`; Master-Images
   `<basever>`/`latest` bleiben). Auslöser: **push auf `master`** (Feature-Images nach dem Merge
   obsolet → alle löschen), **nightly 04:25 UTC** (verwaiste Snapshots älter als `max-age-days`) und
   `workflow_dispatch` mit `dry-run` (Default an). Skript:
-  `.github/workflows/scripts/cleanup-cloudsmith.py` (analog zu `spring-6-rest-mvc`).
   Zusätzlich werden **untagged Kind-Manifeste** (Plattform/Attestation) gelöscht, die von **keinem**
   verbleibenden Index mehr referenziert werden (echte Orphans); Live-Images (`<basever>`/`latest`)
   bleiben unangetastet (Referenz-Check via Registry-API, fail-safe).
   In den Image-Builds ist `provenance`/`sbom` **deaktiviert** (keine Attestation-Manifeste → weniger
   Package-Bloat).
-  Zusätzlich leert die Pipeline den **Recycle Bin** (`purge-cloudsmith-recycle-bin.py`, hard delete):
   soft-gelöschte Packages zählen 7 Tage weiter gegen das Storage-Kontingent; endgültiges Löschen gibt
   Speicher sofort frei (via `purge-recycle-bin` steuerbar, Default an).
 
@@ -903,8 +849,7 @@ Skills landen in `~/.agents/skills/` (werden als `user: "1000"` installiert).
 - [IntelliJ MCP Port-Analyse](docs/mcp/intellij-mcp-port.md)
 - [Session-Start-Hook-Fix (Claude)](docs/session-start-hook-fix.md)
 - [sbx CLI Offline-Referenz](opencode-v3-agent/files/home/sbx-cli.md) (`~/sbx-cli.md` in der Sandbox, v0.55.0 — generiert aus der Release-Binary)
-- [Codeberg Repo](https://codeberg.org/dboeckli/opencode-sandbox-kit) (kanonisch) — GitHub-Mirror: <https://github.com/dboeckli/opencode-sandbox-kit>
-- [Codeberg/Forgejo-Betriebshinweise](docs/codeberg-forgejo.md)
+- [GitHub Repo](https://github.com/dboeckli/opencode-sandbox-kit) (kanonisch)
 - [Docker Sandbox Kits](https://docs.docker.com/ai/sandboxes/customize/kits/)
 - [Kit Spec Reference](https://docs.docker.com/ai/sandboxes/customize/kit-reference/)
 - [Docker Blog — AI Coding Agent Horror Stories: Security Risks](https://www.docker.com/blog/ai-coding-agent-horror-stories-security-risks/)

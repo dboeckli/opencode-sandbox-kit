@@ -1,7 +1,7 @@
 # opencode-sandbox-kit
 
 Sandbox Kit (mixin) for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi with ctx7 and IntelliJ MCP; OpenCode v3 workload as migration pilot.
-Repo: https://codeberg.org/dboeckli/opencode-sandbox-kit (kanonisch) — GitHub-Mirror: https://github.com/dboeckli/opencode-sandbox-kit
+Repo: https://github.com/dboeckli/opencode-sandbox-kit (kanonisch)
 
 ## Harte Regeln (immer befolgen)
 
@@ -71,7 +71,7 @@ Diffs wird gepusht.
 ### Lokaler Schutz (pre-push-Hook)
 
 Zusätzlich zum Server-seitigen Schutz blockiert der versionierte Hook `.githooks/pre-push` versehentliche
-Pushes nach **GitHub** (read-only Mirror), direkte Pushes auf `master`/`main` **und** ausgehende Commit-Messages
+direkte Pushes auf `master`/`main` **und** ausgehende Commit-Messages
 mit Co-Authoring-/AI-Attribution-Trailern (`Co-authored-by:`, `Assisted-by:`, „Generated with …"-Footer, 🤖).
 Einmalig pro Clone aktivieren:
 
@@ -200,7 +200,7 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
       . `
       "C:\development\maven-repo:ro"
   ```
-- `sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"` — allow GitHub and Codeberg as kit source (required once before remote Git)
+- `sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"` — allow GitHub as kit source (required once before remote Git)
 - `--skills=off` gehört in **jedes** `sbx run`/`sbx create`: der Host-Shared-Skills-Store wird nicht gemountet (Trust Boundary); die Kit-Skills kommen aus `dboeckli/ai-agent-skills`, nicht vom Host. Nur bei Sandbox-Erstellung wirksam — bestehende Sandbox neu erstellen. Doku: https://docs.docker.com/ai/sandboxes/workflows/agent-skills/
 - ctx7 ist im Kit-Image eingebacken (`npm install -g ctx7` im Dockerfile); `npx ctx7 setup --opencode` konfiguriert nur ctx7 für OpenCode (nicht Teil des Kits)
 - `npx ctx7 docs /docker/docs <query>` — sbx CLI / sandbox documentation (ctx7 library ID: `/docker/docs`; deckt Commands/Flags + Manuels ab — inkl. generierter CLI-Referenz `data/sbx_cli/*.yaml` —, indexiert aber den Docs-`main`-Branch statt unseres Pins; `/docker/sbx-releases` liefert nur Installation/Releases. Exakte `--help`-Dumps der gepinnten Version: `~/sbx-cli.md`)
@@ -208,9 +208,7 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
 - `python local-test/local-test-kits.py --ci` — CI mode (used by GitHub Actions `.github/workflows/e2e.yml`): fake API keys, no real mammouth/mistral API call (only proxy env wiring)
 - `python local-test/local-test-kits.py --validate-only` — only `sbx kit validate` (all kits), no secrets check; v3 kits are always validated through the kit builder (also in full runs; `--skip-v3-builder` falls back to the offline probe for CI scenario runs) (`sbx kit validate ./<kit>/` without `--offline`, builder sandbox `sbx-kit-builder`; falls back to the offline probe with a warning when Docker/KVM is unavailable). No sandbox start (default is starting the sandboxes); includes the Stack Exchange + sbx CLI offline-doc update checks, the install-script sync check, die **Pin-Checks** (`OPENCODE_VERSION` [OpenCode-CLI, npm `opencode-ai`, 1.x] und `CLAUDE_VERSION` [Claude-CLI, npm `@anthropic-ai/claude-code`] in `local-test-kits.py` gegen `validate.yml`/`e2e.yml` + Dockerfile-Pins; Basis aller Custom-Workload-Kits = Docker-verwaltete `docker.io/sbx/shell-docker-image:latest`, Issue #254), den **Mammouth-CLI-Versions-Check** (Pin vs. latest GitHub-Release `mammouth-ai/code`), den **Mistral-Vibe-Versions-Check** (Dockerfile-Pin + spec-Image-Tag + gemeinsame Custom-Workload-Basis vs. latest PyPI `mistral-vibe`), den **Docker-MCP-Server-Versions-Check** (Pin PyPI `mcp-server-docker-dboeckli==<v>` in `docs/mcp/docker-mcp-server.md` + README vs. latest PyPI-Version, Issue #250/#286), den **Bruno-CLI-Versions-Check** (Pin `@usebruno/cli@<v>` in allen vier Kit-Specs + Tooling-Dockerfiles, Drift-Check + latest npm), den **MCP-Inspector-Versions-Check** (`@modelcontextprotocol/inspector@<v>`, Issue #231, gleiches Muster), den **Pi-Versions-Check** (Descriptor/Dockerfile-Pin + gemeinsame Custom-Workload-Basis vs. latest npm `@earendil-works/pi-coding-agent`) und den **Node-Baseline-Check** (Issue #138: prüft per Docker best-effort die Node-Version der Basis `docker.io/sbx/shell-docker-image:latest`; warnt, sobald sie ≥ 24 sind → dann `install-tooling.sh node` + `nodejs.org`-Allowlist entfernen)
 - `python local-test/regenerate-sbx-doc.py [<version>]` — regenerate `opencode-v3-agent/files/home/sbx-cli.md` (all `--help` outputs) from the pinned `docker/sbx-releases` release binary and sync all six kit copies (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi) (default: `SBX_VERSION` from `.github/workflows/validate.yml`; pass an explicit version like `v0.39.0` to override). `local-test-kits.py --validate-only` fails when the documented version diverges from the (Renovate-managed) pin and tells you to run this script
-- GitHub Actions `.github/workflows/validate.yml` + `.github/workflows/e2e.yml` + `.github/workflows/build-and-publish-mistral-vibe-image.yml` + `.github/workflows/build-and-publish-opencode-v3-image.yml` + `.github/workflows/build-and-publish-opencode2-image.yml` + `.github/workflows/build-and-publish-claude-v3-image.yml` + `.github/workflows/build-and-publish-mammouth-image.yml` + `.github/workflows/build-and-publish-pi-image.yml` — install a **pinned sbx** (env `SBX_VERSION`, currently `v0.55.0`, mantained via Renovate customManager `docker/sbx-releases`); **Pins** (env `OPENCODE_VERSION`/`OPENCODE2_VERSION`/`CLAUDE_VERSION` in beiden Workflows + explizite Konstanten in `local-test-kits.py`: `OPENCODE_VERSION` per npm-Datasource `opencode-ai` [1.x], `OPENCODE2_VERSION` per npm `@opencode/cli` [2.x], `CLAUDE_VERSION` per npm `@anthropic-ai/claude-code`; Basis aller Custom-Workload-Kits ist die Docker-verwaltete `docker.io/sbx/shell-docker-image:latest`, Issue #254); e2e **und validate** signs in to Docker via `sbx login` (variable `DOCKER_USERNAME` + secret `DOCKER_PAT`; sbx >= v0.47.0 braucht eine Docker-Session für `sbx kit validate`, Secret-Service-Setup wie im e2e) and stores the Cloudsmith registry credential **only when `IMAGE_PREFIX` starts with `docker.cloudsmith.io`** (variable `CLOUDSMITH_USERNAME` + secret `CLOUDSMITH_API_KEY`; im Docker-Hub-Modus entfällt das Registry-Secret, `sbx login` genügt), registers fake sandbox secrets, runs `local-test-kits.py --ci`. **Registry zentral via Repo-Variable `IMAGE_PREFIX`** (Default `docker.io/domboeckli`; Cloudsmith `docker.cloudsmith.io/dboeckli/sbx`), gelesen von allen `build-and-publish-*-image.yml` + `e2e.yml` (`vars.IMAGE_PREFIX || 'docker.io/domboeckli'`). `build-and-publish-mistral-vibe-image.yml` baut/pusht das Vibe-Image; `build-and-publish-pi-image.yml` das Pi-v3-Image (multi-arch amd64+arm64 über native Runner `ubuntu-latest`/`ubuntu-24.04-arm`; Per-Arch-Image unter `<name>-amd64`/`<name>-arm64`, Merge zum Index unter `<name>` via `imagetools create`) — reusable (`workflow_call`), wird vom e2e vor der Matrix aufgerufen; zusätzlich manuell via `workflow_dispatch`. Tags: master `<pin>` + `latest`, Feature-Branch `<pin>-<branch-slug>.<timestamp>` (semver) + `<branch-slug>`; das e2e übergibt Tag + Registry je Kit (`--template`, Image-Ref für v3-Workloads, `--kit-arg` für Mistral Vibe)
 
-- **Cleanup (Cloudsmith-only):** `.github/workflows/cleanup-cloudsmith.yml` löscht Feature-Branch-Image-Snapshots aus `dboeckli/sbx` (Tag-Muster `<basever>-<slug>.<YYYYMMDDHHMMSS>` + Moving-Tag `<slug>`; Master-Images `<basever>`/`latest` bleiben). Läuft nur im Cloudsmith-Modus (`IMAGE_PREFIX` startet mit `docker.cloudsmith.io`); im Docker-Hub-Modus übersprungen. Auslöser: **push auf `master`** (alle Feature-Images, da nach Merge obsolet), **nightly 04:25 UTC** (verwaiste Snapshot älter als `max-age-days`) und `workflow_dispatch` (`dry-run` Default an). Skript: `.github/workflows/scripts/cleanup-cloudsmith.py` (optional `SLUG`; child-aware: löscht auch untagged Orphans, die von keinem verbleibenden Index referenziert werden, fail-safe). Zusätzlich leert die Pipeline den **Recycle Bin** (hard delete, `purge-cloudsmith-recycle-bin.py`), da soft-gelöschte Packages 7 Tage weiter gegen das Storage-Kontingent zählen (`purge-recycle-bin`, Default an).
 
 ## Image-Versionierung (Agent-Images)
 
@@ -229,17 +227,10 @@ und `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`op
 
 **Registry (zentraler Umschalter):** Alle Images liegen unter dem Prefix `IMAGE_PREFIX` (Registry + Namespace
 [+ Repo] ohne Image-Namen; Image = `<IMAGE_PREFIX>/sbx-<name>:<tag>`). Default Docker Hub
-`docker.io/domboeckli` (in CI über die Repo-Variable, lokal über Env/Run-Config gesetzt); Cloudsmith
-`docker.cloudsmith.io/dboeckli/sbx` ist der Ausweich-Registry. Quelle: GitHub-Repo-Variable
 `vars.IMAGE_PREFIX` (CI, Fallback im Workflow = Docker Hub), Env `IMAGE_PREFIX` (`local-test-kits.py` + `local-test/build-and-publish-*.py`),
 `args.imagePrefix` (`mammouth-agent`/`mistral-vibe-agent` spec, via `--kit-arg imagePrefix=…`). Umschalten =
-Repo-Variable/Env setzen; **zurück** = Default (Variable löschen). Der Cloudsmith-Login/-Registry-Secret sowie
-`cleanup-cloudsmith.yml` greifen nur im Cloudsmith-Modus (`IMAGE_PREFIX` startet mit `docker.cloudsmith.io`).
 
-**Wechsel nach Cloudsmith** (Details/Commands: README → „Registry umschalten → Nach Cloudsmith wechseln"):
-erst Cloudsmith-Quote prüfen (`curl -H "X-Api-Key: $CLOUDSMITH_API_KEY" https://api.cloudsmith.io/v1/quota/oss/dboeckli/`
 → bandwidth `percentage_used` < 100, sonst `HTTP 402`), dann `IMAGE_PREFIX` (Repo-Variable/Env) explizit auf
-`docker.cloudsmith.io/dboeckli/sbx` setzen, danach master-Publish zum Auffrischen der Cloudsmith-Images.
 
 | Kontext | Auslöser | Tag(s) |
 |---------|----------|--------|
@@ -591,32 +582,6 @@ Nutzungsregeln (siehe `opencode-v3-agent/context.md` bzw. `claude-v3-agent/conte
 - **Vor jedem API-Call** fragt die KI den Benutzer explizit um Erlaubnis.
 - **Nie** über `websearch`/`webfetch`, nur als direkter API-Call gegen `api.stackexchange.com`.
 
-## Cloudsmith Authentication
-
-Cloudsmith ist eine Artifact-Hosting-Plattform (Maven/NuGet/Npm/PyPI/Docker/etc.). Doku ist via
-Context7 verfügbar (`npx ctx7 docs /websites/cloudsmith <query>` bzw.
-`/cloudsmith-io/cloudsmith-api` für die API-Bindings, z. B. Uploads über FilesApi).
-Den API-Key anlegen unter
-https://cloudsmith.io/user/settings/api-keys/. Das Kit deklariert den Service `cloudsmith`
-(`credentials[].apiKey` mit `name: CLOUDSMITH_API_KEY`, `proxyManaged: true`). Den Key als
-Secret registrieren – der Key liegt nie im Sandbox-Filesystem:
-
-```powershell
-sbx secret set cloudsmith
-```
-
-In der Sandbox ist `CLOUDSMITH_API_KEY=proxy-managed` gesetzt (Platzhalter); der Agent sendet
-`X-Api-Key: proxy-managed`, der Proxy ersetzt den Platzhalter transparent bei Requests an
-`api.cloudsmith.io` (REST-API) und `upload.cloudsmith.io` (Package-Upload).
-`echo $CLOUDSMITH_API_KEY` zeigt nie den echten Key.
-
-> **Helm-OCI-Pull aus Cloudsmith:** `helm.oci.cloudsmith.io` + `docker.cloudsmith.io` + `dl.cloudsmith.io` sind in der
-> Netzwerk-Allowlist (`permissions.network.allow`) enthalten — Helm-Pull von
-> `oci://docker.cloudsmith.io/…` (z. B. rest-mvc-Subcharts) funktioniert in der Sandbox
-> (Blob-Download via `dl.cloudsmith.io`). Ein `helm registry login`
-> für `docker.cloudsmith.io` ist in der Sandbox nicht möglich (Credential-Injection
-> nur für die API-Domains); für lokale Helm-Pull-Tests den `CLOUDSMITH_API_KEY` direkt verwenden.
-
 ## SonarCloud Authentication
 
 SonarCloud (`https://sonarcloud.io`) stellt die CI-Analyse-Ergebnisse (Quality Gate, Issues,
@@ -641,35 +606,6 @@ Beispiel (Quality Gate; `<key>` = SonarCloud-Projekt-Key):
 curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
   "https://sonarcloud.io/api/qualitygates/project_status?projectKey=<key>"
 ```
-
-## Codeberg Authentication
-
-Codeberg (`https://codeberg.org`) ist die **kanonische Kit-Quelle** (Forgejo; GitHub bleibt Mirror)
-und bietet eine **Forgejo-REST-API** (`https://codeberg.org/api/v1/`). Das Kit deklariert den Service
-`codeberg` (`credentials[].apiKey` mit `name: CODEBERG_TOKEN`, `proxyManaged: true`, Header
-`Authorization: token <TOKEN>`); `codeberg.org` + `*.codeberg.org` stehen in
-`permissions.network.allow`. Token anlegen unter https://codeberg.org/user/settings/applications
-(Scopes z. B. `write:repository`, `write:issue`) und als Secret registrieren — der Key liegt nie im
-Sandbox-Filesystem:
-
-```powershell
-sbx secret set codeberg
-```
-
-In der Sandbox ist `CODEBERG_TOKEN=proxy-managed` gesetzt (Platzhalter); der Agent sendet
-`Authorization: token proxy-managed`, der Proxy ersetzt den Platzhalter transparent bei Requests
-an `codeberg.org` (Forgejo-API). `echo $CODEBERG_TOKEN` zeigt nie den echten Key.
-
-Beispiel:
-
-```bash
-curl -s -H "Authorization: token $CODEBERG_TOKEN" https://codeberg.org/api/v1/user
-```
-
-> **Git über HTTPS** (Clone/Push) funktioniert **direkt aus der Sandbox**: Der Proxy überschreibt den
-> `Authorization`-Header bei Requests an `codeberg.org` unabhängig davon, was Git sendet (auch anonyme
-> bzw. Basic-Auth-Requests werden zum Token-Owner authentifiziert). Kein Credential-Helper nötig
-> (verifiziert: `git ls-remote` + Push aus der Sandbox). `CODEBERG_TOKEN=proxy-managed` genügt.
 
 ## Offline Dokumentation (Repsy)
 

@@ -1,0 +1,10 @@
+# Dependabot manages ONLY GitHub Actions (see issue #153).
+# All other dependencies (npm, Docker, Maven, custom sbx pins, ...) are handled
+# by Renovate/Mend; the `github-actions` manager is disabled in renovate.json.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
