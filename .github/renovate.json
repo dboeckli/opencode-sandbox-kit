@@ -4,6 +4,11 @@
   "dependencyDashboardHeader": "**Renovate report** (readable Dependency Dashboard, ersetzt das Mend-GUI). Listet alle erkannten Dependencies und offenen Updates. Fehlen Updates für GitHub-Dependencies, im Abschnitt `Repository Problems` nachsehen (fehlender GitHub-Token).",
   "packageRules": [
     {
+      "description": "GitHub Actions wird von Dependabot verwaltet (nicht Renovate) — siehe .github/dependabot.yml",
+      "matchManagers": ["github-actions"],
+      "enabled": false
+    },
+    {
       "description": "Pi-Pin (Descriptor args.version.default + Dockerfile ARG PI_VERSION) gemeinsam aktualisieren",
       "matchDatasources": ["npm"],
       "matchPackageNames": ["@earendil-works/pi-coding-agent"],
