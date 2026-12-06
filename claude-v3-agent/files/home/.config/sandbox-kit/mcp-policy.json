@@ -7,87 +7,6 @@
     "pi": "passthrough"
   },
   "groups": {
-    "notebook": {
-      "visibility": "never",
-      "match": [
-        "*notebook*",
-        "execute_code_on_kernel",
-        "run_notebook_cell",
-        "interrupt_notebook",
-        "kill_notebook",
-        "wait_cell_execution"
-      ]
-    },
-    "coverage": {
-      "visibility": "never",
-      "match": [
-        "coverage_*"
-      ]
-    },
-    "chrome": {
-      "visibility": "never",
-      "match": [
-        "*chrome*"
-      ]
-    },
-    "profiler": {
-      "visibility": "never",
-      "match": [
-        "profile_*",
-        "list_profiles",
-        "list_profiled_runs",
-        "run_with_profiler",
-        "start_cpu_recording",
-        "stop_cpu_recording",
-        "stop_profiled_run",
-        "take_profile",
-        "get_profiled_run_output"
-      ]
-    },
-    "gateway-meta": {
-      "visibility": "never",
-      "match": [
-        "mcp-exec",
-        "code-mode"
-      ]
-    },
-    "debugger": {
-      "visibility": "lazy",
-      "match": [
-        "xdebug_*",
-        "jvm_debug_*"
-      ]
-    },
-    "db": {
-      "visibility": "lazy",
-      "match": [
-        "execute_sql_query",
-        "execute_cross_db_query",
-        "cancel_sql_query",
-        "export_query_result",
-        "fetch_query_result",
-        "preview_table_data",
-        "introspect_schema",
-        "get_database_object_description",
-        "list_database_*",
-        "list_schema_*",
-        "list_data_extractors",
-        "list_recent_sql_queries",
-        "test_database_connection",
-        "import_data",
-        "inspect_import_*"
-      ]
-    },
-    "inspections": {
-      "visibility": "lazy",
-      "match": [
-        "compile_inspection_kts",
-        "generate_inspection_kts_*",
-        "generate_psi_tree",
-        "run_inspection_kts*",
-        "lint_files"
-      ]
-    },
     "k8s": {
       "visibility": "lazy",
       "match": [
@@ -135,6 +54,87 @@
         "execute_tool",
         "configure_python_interpreter",
         "air_set_session_title"
+      ]
+    },
+    "debugger": {
+      "visibility": "lazy",
+      "match": [
+        "xdebug_*",
+        "jvm_debug_*"
+      ]
+    },
+    "db": {
+      "visibility": "lazy",
+      "match": [
+        "execute_sql_query",
+        "execute_cross_db_query",
+        "cancel_sql_query",
+        "export_query_result",
+        "fetch_query_result",
+        "preview_table_data",
+        "introspect_schema",
+        "get_database_object_description",
+        "list_database_*",
+        "list_schema_*",
+        "list_data_extractors",
+        "list_recent_sql_queries",
+        "test_database_connection",
+        "import_data",
+        "inspect_import_*"
+      ]
+    },
+    "inspections": {
+      "visibility": "lazy",
+      "match": [
+        "compile_inspection_kts",
+        "generate_inspection_kts_*",
+        "generate_psi_tree",
+        "run_inspection_kts*",
+        "lint_files"
+      ]
+    },
+    "notebook": {
+      "visibility": "never",
+      "match": [
+        "*notebook*",
+        "execute_code_on_kernel",
+        "run_notebook_cell",
+        "interrupt_notebook",
+        "kill_notebook",
+        "wait_cell_execution"
+      ]
+    },
+    "coverage": {
+      "visibility": "never",
+      "match": [
+        "coverage_*"
+      ]
+    },
+    "chrome": {
+      "visibility": "never",
+      "match": [
+        "*chrome*"
+      ]
+    },
+    "profiler": {
+      "visibility": "never",
+      "match": [
+        "profile_*",
+        "list_profiles",
+        "list_profiled_runs",
+        "run_with_profiler",
+        "start_cpu_recording",
+        "stop_cpu_recording",
+        "stop_profiled_run",
+        "take_profile",
+        "get_profiled_run_output"
+      ]
+    },
+    "gateway-meta": {
+      "visibility": "never",
+      "match": [
+        "mcp-exec",
+        "code-mode"
       ]
     }
   },

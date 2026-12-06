@@ -41,21 +41,31 @@ default: deny
 
 # Curation-Gruppen (Proxy). Reihenfolge/visibility siehe Kopfkommentar.
 groups:
-  # --- nie anbieten ---
-  notebook:     { visibility: never,
-                  match: ["*notebook*", "execute_code_on_kernel", "run_notebook_cell",
-                          "interrupt_notebook", "kill_notebook", "wait_cell_execution"] }
-  coverage:     { visibility: never, match: ["coverage_*"] }
-  chrome:       { visibility: never, match: ["*chrome*"] }
-  profiler:     { visibility: never,
-                  match: ["profile_*", "list_profiles", "list_profiled_runs", "run_with_profiler",
-                          "start_cpu_recording", "stop_cpu_recording", "stop_profiled_run",
-                          "take_profile", "get_profiled_run_output"] }
-  # Gateway-Meta-Tools, die die Curation umgehen wuerden (mcp-exec ruft
-  # beliebige Tools per Name; code-mode ist experimentell) -> nie bewerben.
-  gateway-meta: { visibility: never, match: ["mcp-exec", "code-mode"] }
+  # ===================================================================
+  # MCP-Server: Kubernetes (kubernetes-mcp-server) — lazy (enable_group)
+  # ===================================================================
+  k8s:          { visibility: lazy,
+                  match: ["pods_*", "resources_*", "helm_*", "namespaces_*", "nodes_*",
+                          "events_list", "api_resources_*", "projects_*", "configuration_view"] }
 
-  # --- lazy (via enable_group) ---
+  # ===================================================================
+  # MCP-Server: Docker (mcp-server-docker) — lazy (enable_group)
+  # ===================================================================
+  docker:       { visibility: lazy, match: ["docker_*"] }
+
+  # ===================================================================
+  # MCP-Server: IntelliJ / IDE (JetBrains MCP)
+  # ===================================================================
+  # default (immer an)
+  core:         { visibility: default,
+                  match: ["get_*", "list_*", "search_*", "read*", "open_file_in_editor", "build_project",
+                          "git_status", "analyze_calls", "apply_patch", "create_new_file", "reformat_file",
+                          "rename_refactoring", "convert_java_to_kotlin", "optimize_imports",
+                          "create_changelist", "delete_changelist", "get_changelists",
+                          "move_changes_to_changelist", "set_active_changelist",
+                          "execute_run_configuration", "execute_terminal_command", "execute_tool",
+                          "configure_python_interpreter", "air_set_session_title"] }
+  # lazy (enable_group)
   debugger:     { visibility: lazy, match: ["xdebug_*", "jvm_debug_*"] }
   db:           { visibility: lazy,
                   match: ["execute_sql_query", "execute_cross_db_query", "cancel_sql_query",
@@ -66,22 +76,23 @@ groups:
   inspections:  { visibility: lazy,
                   match: ["compile_inspection_kts", "generate_inspection_kts_*", "generate_psi_tree",
                           "run_inspection_kts*", "lint_files"] }
-  # Grosse optionale Server: erst per enable_group("k8s"|"docker") anbieten,
-  # damit die Default-Oberflaeche nur aus `core` besteht (~12k-Ziel).
-  k8s:          { visibility: lazy,
-                  match: ["pods_*", "resources_*", "helm_*", "namespaces_*", "nodes_*",
-                          "events_list", "api_resources_*", "projects_*", "configuration_view"] }
-  docker:       { visibility: lazy, match: ["docker_*"] }
+  # never (nie anbieten)
+  notebook:     { visibility: never,
+                  match: ["*notebook*", "execute_code_on_kernel", "run_notebook_cell",
+                          "interrupt_notebook", "kill_notebook", "wait_cell_execution"] }
+  coverage:     { visibility: never, match: ["coverage_*"] }
+  chrome:       { visibility: never, match: ["*chrome*"] }
+  profiler:     { visibility: never,
+                  match: ["profile_*", "list_profiles", "list_profiled_runs", "run_with_profiler",
+                          "start_cpu_recording", "stop_cpu_recording", "stop_profiled_run",
+                          "take_profile", "get_profiled_run_output"] }
 
-  # --- default (immer an) ---
-  core:         { visibility: default,
-                  match: ["get_*", "list_*", "search_*", "read*", "open_file_in_editor", "build_project",
-                          "git_status", "analyze_calls", "apply_patch", "create_new_file", "reformat_file",
-                          "rename_refactoring", "convert_java_to_kotlin", "optimize_imports",
-                          "create_changelist", "delete_changelist", "get_changelists",
-                          "move_changes_to_changelist", "set_active_changelist",
-                          "execute_run_configuration", "execute_terminal_command", "execute_tool",
-                          "configure_python_interpreter", "air_set_session_title"] }
+  # ===================================================================
+  # sbx MCP Gateway built-ins (Meta) — never
+  # ===================================================================
+  # mcp-exec ruft beliebige Tools per Name; code-mode ist experimentell
+  # -> wuerde die Curation umgehen, nie bewerben.
+  gateway-meta: { visibility: never, match: ["mcp-exec", "code-mode"] }
 
 rules:
   # ===================================================================
