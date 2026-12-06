@@ -34,10 +34,11 @@
       "groupName": "mistral-vibe"
     },
     {
-      "description": "Mammouth-Pin (Dockerfile ARG MAMMOUTH_VERSION + spec imageTag.default) gemeinsam aktualisieren",
+      "description": "Mammouth-Pin (Dockerfile ARG MAMMOUTH_VERSION + spec imageTag.default) gemeinsam aktualisieren — bewusst 1.x-Linie (v2.x ist 3-teilig und bricht die 4-teilige Pin-Regex/Autoreplace)",
       "matchDatasources": ["github-releases"],
       "matchPackageNames": ["mammouth-ai/code"],
-      "groupName": "mammouth"
+      "groupName": "mammouth",
+      "allowedVersions": "/^1\\./"
     },
     {
       "description": "OpenCode-v3 CLI-Pin (npm opencode-ai, bewusst 1.x-Linie) in EINEM PR gruppieren: Dockerfile ARG OPENCODE_VERSION + local-test-kits.py + validate.yml/e2e.yml. Die Basis ist per Digest gepinnt (Tag `:latest`), Renovate aktualisiert den Digest (Issue #254).",
@@ -103,6 +104,12 @@
         "",
         "`uvx` downloads the pinned wheel from PyPI on first start (no Git clone/build); there is no local install script for this server."
       ]
+    },
+    {
+      "description": "Base image wird ausschliesslich von den CustomManagern (datierter Tag + Digest, Regex-Versioning) getrackt. Der eingebaute Dockerfile-Manager wuerde fuer dieselbe ARG-BASE_IMAGE-Zeile einen zweiten, ungescheduled Branch/PR (docker.io/sbx/...) erzeugen -> deaktivieren (Issue #153).",
+      "matchManagers": ["dockerfile"],
+      "matchDepNames": ["docker.io/sbx/shell-docker-image"],
+      "enabled": false
     },
     {
       "description": "Custom-workload base image (sbx/shell-docker-image, datierter Tag + Digest): bündeln + nur wöchentlich aktualisieren, statt taeglich einen Update-PR (Issue #254)",
@@ -373,8 +380,8 @@
     },
     {
       "customType": "regex",
-      "description": "Mirror des Base-Image-Pins außerhalb der Dockerfiles: nur noch Doku (AGENTS.md, docs/prerequisites.md, docs/manual-image-backup.md). Der fruehere local-test-kits.py-Eintrag entfaellt — SHELL_BASE_IMAGE_EXPECTED wird jetzt direkt aus dem OpenCode-v3-Dockerfile gelesen (Single Source of Truth), ein Sync-Drift ist damit ausgeschlossen. Gleiche depName/datasource/versioning wie der Dockerfile-Manager → Update landet per packageRule im selben gruppierten PR (Issue #254).",
-      "managerFilePatterns": ["AGENTS.md", "docs/prerequisites.md", "docs/manual-image-backup.md"],
+      "description": "Mirror des Base-Image-Pins außerhalb der Dockerfiles: nur noch Doku (AGENTS.md, docs/prerequisites.md). Der fruehere local-test-kits.py-Eintrag entfaellt — SHELL_BASE_IMAGE_EXPECTED wird jetzt direkt aus dem OpenCode-v3-Dockerfile gelesen (Single Source of Truth), ein Sync-Drift ist damit ausgeschlossen. Gleiche depName/datasource/versioning wie der Dockerfile-Manager → Update landet per packageRule im selben gruppierten PR (Issue #254).",
+      "managerFilePatterns": ["AGENTS.md", "docs/prerequisites.md"],
       "matchStrings": ["docker\\.io/sbx/shell-docker-image:(?<currentValue>[0-9]{8}-[0-9a-f]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
       "depNameTemplate": "sbx/shell-docker-image",
       "datasourceTemplate": "docker",
