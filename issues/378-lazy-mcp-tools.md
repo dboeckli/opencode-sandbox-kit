@@ -1,8 +1,6 @@
 # Lazy MCP-Tools aktivieren (#378)
 
-> Kommentar-Entwurf für Codeberg-Issue #378. Direktes Posten ist derzeit blockiert
-> (Codeberg-Konto gesperrt — API/UI antworten mit „account is prohibited/suspended").
-> Nach Entsperrung kann dieser Text unverändert an #378 gepostet werden.
+> Kommentar-Entwurf für das Issue (GitHub #149). Der Text wurde dort als Kommentar gepostet.
 
 ---
 
