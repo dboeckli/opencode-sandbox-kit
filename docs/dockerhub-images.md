@@ -196,7 +196,7 @@ sbx run docker.io/domboeckli/sbx-pi-agent:local `
 ## Hinweise
 
 - Die **Remote**-Kommandos beziehen das Kit per Git-Quelle
-  (`git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=…`) und laufen daher aus **jedem**
+  (`git+https://github.com/dboeckli/opencode-sandbox-kit.git#dir=…`) und laufen daher aus **jedem**
   Verzeichnis; der Maven-Cache-Mount (`"C:\development\maven-repo:ro"`) ist optional/das Beispiel —
   Projektpfad bzw. Workspace wie gewohnt mitgeben.
 - Die Registry-Kurzform `domboeckli/sbx-…` ist gleichwertig zu `docker.io/domboeckli/sbx-…`

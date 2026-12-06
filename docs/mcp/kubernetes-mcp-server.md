@@ -1,6 +1,6 @@
 # Kubernetes-MCP-Server auf dem Windows-Host (PowerShell)
 
-Issue: [#40](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/40) — Kubernetes-Zugriff
+Issue: #40 — Kubernetes-Zugriff
 aus der Sandbox **ohne Credentials in der Sandbox**.
 
 **Entscheid:** Der Kubernetes-Zugriff läuft über einen **Host-seitigen MCP-Server**

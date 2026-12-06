@@ -17,7 +17,7 @@ run-name: >
 # Analog zu spring-6-rest-mvc (`cleanup-cloudsmith.yml`).
 #
 # Zusätzlich wird der **Recycle Bin** geleert (hard delete): soft-gelöschte Packages zählen
-# 7 Tage weiter gegen das Storage-Kontingent (Codeberg-OSS 50 GB). `purge-recycle-bin` steuert
+# 7 Tage weiter gegen das Storage-Kontingent (OSS 50 GB). `purge-recycle-bin` steuert
 # das (Default an; bei workflow_dispatch abschaltbar). Siehe .github/workflows/scripts/purge-cloudsmith-recycle-bin.py.
 
 on:

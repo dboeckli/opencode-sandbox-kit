@@ -1,7 +1,7 @@
 # MCP-Gateway: Trust-Boundary und lokale Mitigationen
 
-**Stand:** 2026-11-01 · Issues: [#163](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/163),
-[#229](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/229) ·
+**Stand:** 2026-11-01 · Issues: #163,
+#229 ·
 Upstream: [docker/sbx-releases#585](https://github.com/docker/sbx-releases/issues/585)
 
 ## Kernaussage
@@ -17,7 +17,7 @@ Host-MCP-Servern (IntelliJ, Kubernetes, Docker). Er ist aber **keine Sandbox-Gre
   der Bearer wird **überhaupt nicht geprüft** — auch ohne Header bzw. mit falschem Token antwortet
   `tools/list` mit `200`/112 Tools.
 - Ein bash-fähiger Agent (oder prompt-injected Code) kann die Whitelist daher per `curl` **oder**
-  `mcp-inspector --cli` (im Kit enthalten, Issue [#231](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/231))
+  `mcp-inspector --cli` (im Kit enthalten, Issue #231)
   umgehen.
 
 Die Whitelist ist eine **Agent-Guardrail** (Schutz vor Fehlbedienung/Fehlentscheidungen des Agenten),
@@ -89,9 +89,9 @@ Die folgenden Maßnahmen reduzieren den Blast-Radius, solange es kein lokales Ga
 
 ## Verwandte Kit-Issues
 
-- [#163](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/163) — direkter IntelliJ-Host-Port
+- #163 — direkter IntelliJ-Host-Port
   (geschlossen: Allowlist-Einträge entfernt).
-- [#229](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/229) — Gateway selbst per `curl`
+- #229 — Gateway selbst per `curl`
   erreichbar (dieses Dokument).
-- [#231](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/231) — MCP-Inspector-CLI im Kit:
+- #231 — MCP-Inspector-CLI im Kit:
   zweiter direkter JSON-RPC-Client am Gateway (gleiche Restrisiko-Klasse wie `curl`).

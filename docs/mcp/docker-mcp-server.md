@@ -1,7 +1,7 @@
 # Docker-MCP-Server auf dem Windows-Host (lokal via `uvx`)
 
-Issue: [#165](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/165) — Host-Docker-Zugriff aus
-der Sandbox **ohne offenen `2375`-Port** (siehe [#71](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/71)).
+Issue: #165 — Host-Docker-Zugriff aus
+der Sandbox **ohne offenen `2375`-Port** (siehe #71).
 
 **Entscheid:** Host-Docker-Zugriff über einen **lokalen Docker-MCP-Server**
 ([`ckreiling/mcp-server-docker`](https://github.com/ckreiling/mcp-server-docker), Python) — fuer die

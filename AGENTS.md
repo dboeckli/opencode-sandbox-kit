@@ -1,7 +1,7 @@
 # opencode-sandbox-kit
 
 Sandbox Kit (mixin) for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi with ctx7 and IntelliJ MCP; OpenCode v3 workload as migration pilot.
-Repo: https://github.com/dboeckli/opencode-sandbox-kit (kanonisch) — Codeberg-Mirror (read-only/Archiv): https://codeberg.org/dboeckli/opencode-sandbox-kit
+Repo: https://github.com/dboeckli/opencode-sandbox-kit (kanonisch)
 
 ## Harte Regeln (immer befolgen)
 
@@ -71,7 +71,7 @@ Diffs wird gepusht.
 ### Lokaler Schutz (pre-push-Hook)
 
 Zusätzlich zum Server-seitigen Schutz blockiert der versionierte Hook `.githooks/pre-push` versehentliche
-Pushes nach **Codeberg** (read-only Mirror/Archiv), direkte Pushes auf `master`/`main` **und** ausgehende Commit-Messages
+direkte Pushes auf `master`/`main` **und** ausgehende Commit-Messages
 mit Co-Authoring-/AI-Attribution-Trailern (`Co-authored-by:`, `Assisted-by:`, „Generated with …"-Footer, 🤖).
 Einmalig pro Clone aktivieren:
 
@@ -200,7 +200,7 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
       . `
       "C:\development\maven-repo:ro"
   ```
-- `sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"` — allow GitHub and Codeberg as kit source (required once before remote Git)
+- `sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"` — allow GitHub as kit source (required once before remote Git)
 - `--skills=off` gehört in **jedes** `sbx run`/`sbx create`: der Host-Shared-Skills-Store wird nicht gemountet (Trust Boundary); die Kit-Skills kommen aus `dboeckli/ai-agent-skills`, nicht vom Host. Nur bei Sandbox-Erstellung wirksam — bestehende Sandbox neu erstellen. Doku: https://docs.docker.com/ai/sandboxes/workflows/agent-skills/
 - ctx7 ist im Kit-Image eingebacken (`npm install -g ctx7` im Dockerfile); `npx ctx7 setup --opencode` konfiguriert nur ctx7 für OpenCode (nicht Teil des Kits)
 - `npx ctx7 docs /docker/docs <query>` — sbx CLI / sandbox documentation (ctx7 library ID: `/docker/docs`; deckt Commands/Flags + Manuels ab — inkl. generierter CLI-Referenz `data/sbx_cli/*.yaml` —, indexiert aber den Docs-`main`-Branch statt unseres Pins; `/docker/sbx-releases` liefert nur Installation/Releases. Exakte `--help`-Dumps der gepinnten Version: `~/sbx-cli.md`)
@@ -641,35 +641,6 @@ Beispiel (Quality Gate; `<key>` = SonarCloud-Projekt-Key):
 curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
   "https://sonarcloud.io/api/qualitygates/project_status?projectKey=<key>"
 ```
-
-## Codeberg Authentication
-
-Codeberg (`https://codeberg.org`) ist der **Read-only-Mirror/Archiv** der Kit-Quelle (Forgejo; kanonisch ist GitHub)
-und bietet eine **Forgejo-REST-API** (`https://codeberg.org/api/v1/`). Das Kit deklariert den Service
-`codeberg` (`credentials[].apiKey` mit `name: CODEBERG_TOKEN`, `proxyManaged: true`, Header
-`Authorization: token <TOKEN>`); `codeberg.org` + `*.codeberg.org` stehen in
-`permissions.network.allow`. Token anlegen unter https://codeberg.org/user/settings/applications
-(Scopes z. B. `write:repository`, `write:issue`) und als Secret registrieren — der Key liegt nie im
-Sandbox-Filesystem:
-
-```powershell
-sbx secret set codeberg
-```
-
-In der Sandbox ist `CODEBERG_TOKEN=proxy-managed` gesetzt (Platzhalter); der Agent sendet
-`Authorization: token proxy-managed`, der Proxy ersetzt den Platzhalter transparent bei Requests
-an `codeberg.org` (Forgejo-API). `echo $CODEBERG_TOKEN` zeigt nie den echten Key.
-
-Beispiel:
-
-```bash
-curl -s -H "Authorization: token $CODEBERG_TOKEN" https://codeberg.org/api/v1/user
-```
-
-> **Git über HTTPS** (Clone/Push) funktioniert **direkt aus der Sandbox**: Der Proxy überschreibt den
-> `Authorization`-Header bei Requests an `codeberg.org` unabhängig davon, was Git sendet (auch anonyme
-> bzw. Basic-Auth-Requests werden zum Token-Owner authentifiziert). Kein Credential-Helper nötig
-> (verifiziert: `git ls-remote` + Push aus der Sandbox). `CODEBERG_TOKEN=proxy-managed` genügt.
 
 ## Offline Dokumentation (Repsy)
 

@@ -4,10 +4,8 @@
 [![Kit e2e](https://github.com/dboeckli/opencode-sandbox-kit/actions/workflows/e2e.yml/badge.svg)](https://github.com/dboeckli/opencode-sandbox-kit/actions/workflows/e2e.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Canonical repository: [GitHub](https://github.com/dboeckli/opencode-sandbox-kit).** The
-> [Codeberg repo](https://codeberg.org/dboeckli/opencode-sandbox-kit) is a **read-only mirror/archive** —
-> please use **GitHub** for issues, pull requests and releases. Historical issue/PR links in the docs may
-> still point to Codeberg (recreated issues: #149, #150, #151).
+> **Canonical repository: [GitHub](https://github.com/dboeckli/opencode-sandbox-kit).** Please use
+> GitHub for issues, pull requests and releases.
 
 Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
 
@@ -656,7 +654,7 @@ v3 benötigt `sbx` ≥ v0.45 (Repo-Pin: v0.55.0). **v3-Kits lassen sich nicht mi
   `~/.pi/agent/extensions/mcp-guard.ts` + `lib/mcp-guard-policy.ts` (Read-only-Guard, generierte Allow-Liste)
   und `~/.pi/agent/AGENTS.md` (Sandbox-Regeln via `agent-context`-Capability).
 - **Auth**: `credential@1`-Capabilities für `deepseek`, `zai`, `mistral`, `openrouter`, `google` (`GEMINI_API_KEY`),
-  `context7`, `stackoverflow`, `cloudsmith`, `github-maven`, `sonarcloud`, `codeberg` — alle `proxyManaged`
+  `context7`, `stackoverflow`, `cloudsmith`, `github-maven`, `sonarcloud` — alle `proxyManaged`
   (Sentinel `proxy-managed`). Secret-Registrierung: `sbx secret set deepseek` (Default-Modell), optional
   `sbx secret set zai`/`mistral`/`openrouter`/`google`.
 - **Startup**: Lifecycle-Capability importiert die Proxy-CA in die JDK-`cacerts` und schreibt `~/.m2/settings.xml`
@@ -903,7 +901,7 @@ Skills landen in `~/.agents/skills/` (werden als `user: "1000"` installiert).
 - [IntelliJ MCP Port-Analyse](docs/mcp/intellij-mcp-port.md)
 - [Session-Start-Hook-Fix (Claude)](docs/session-start-hook-fix.md)
 - [sbx CLI Offline-Referenz](opencode-v3-agent/files/home/sbx-cli.md) (`~/sbx-cli.md` in der Sandbox, v0.55.0 — generiert aus der Release-Binary)
-- [GitHub Repo](https://github.com/dboeckli/opencode-sandbox-kit) (kanonisch) — Codeberg-Mirror (read-only/Archiv): <https://codeberg.org/dboeckli/opencode-sandbox-kit>
+- [GitHub Repo](https://github.com/dboeckli/opencode-sandbox-kit) (kanonisch)
 - [Docker Sandbox Kits](https://docs.docker.com/ai/sandboxes/customize/kits/)
 - [Kit Spec Reference](https://docs.docker.com/ai/sandboxes/customize/kit-reference/)
 - [Docker Blog — AI Coding Agent Horror Stories: Security Risks](https://www.docker.com/blog/ai-coding-agent-horror-stories-security-risks/)

@@ -65,11 +65,11 @@ in der Sandbox `printf test | wl-copy` → Exit 0. Details: [`docs/troubleshooti
    `uvx` installieren und den Server host-seitig registrieren
    (`sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"`), dann Sandbox mit `--static-mcp idea,k8s,docker`.
    Details: [`docs/mcp/docker-mcp-server.md`](docs/mcp/docker-mcp-server.md) (Issue
-   [#165](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/165)). Ohne diesen Schritt hat die Sandbox nur
+   #165). Ohne diesen Schritt hat die Sandbox nur
    ihren **isolierten Docker-Daemon** (eigene MicroVM) — Host-Container sind dann nicht sichtbar.
 2. **Kubernetes** (optional): Docker Desktop → **Settings → Kubernetes → "Enable Kubernetes"**. Zugriff aus der
    Sandbox über den host-seitigen Kubernetes-MCP-Server (`docs/mcp/kubernetes-mcp-server.md`, Issue
-   [#40](https://codeberg.org/dboeckli/opencode-sandbox-kit/issues/40)) — `sbx mcp add k8s …`, dann
+   #40) — `sbx mcp add k8s …`, dann
    `--static-mcp idea,k8s,docker`. **Kein** kubeconfig-Mount und **kein** offener `2375`-Port mehr nötig.
 
 ## 3. IntelliJ MCP Server aktivieren und Gateway-Registrierung
@@ -153,11 +153,11 @@ Claude `settings.json`/`settings.kit.json`, Vibe/Pi Guard-Hooks (fail-closed). D
 
 ## 4. Kit-Quellen freigeben (Remote-Git-Kits)
 
-Einmalig nötig, bevor Kits direkt aus GitHub (kanonisch; Codeberg-Mirror ebenfalls erlaubt) bezogen werden
+Einmalig nötig, bevor Kits direkt aus GitHub (kanonisch) bezogen werden
 (z. B. `sbx run docker.io/domboeckli/sbx-opencode:latest` bzw. `…/sbx-opencode2:latest` — die v3-Workloads kommen aus der Registry):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"
 ```
 
 ## 5. Secrets registrieren
@@ -182,7 +182,6 @@ sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\
 | Stack Overflow | Stack Overflow API-Key (optional) | `sbx secret set stackoverflow` | Fallback-Quelle bei Fehlermeldungen |
 | Cloudsmith | Cloudsmith API-Key (optional) | `sbx secret set cloudsmith` | Artifact-Hosting API |
 | SonarCloud | SonarCloud API-Token (optional) | `sbx secret set sonarcloud` | Web-API für CI-Ergebnis-Abfragen (Quality Gate/Issues/Measures) |
-| Codeberg | Codeberg API-Token (optional) | `sbx secret set codeberg` | Forgejo-API (Repo/Issues/PRs) |
 
 Für den e2e-Test in GitHub Actions werden benötigt: `DOCKER_USERNAME` (Repo-Variable) +
 `DOCKER_PAT` (Secret) für den **`sbx login`** (Docker-Account-Session — sbx verlangt sie zum
@@ -204,7 +203,6 @@ zusätzlich `CLOUDSMITH_USERNAME` (Repo-Variable) + `CLOUDSMITH_API_KEY` (Secret
 | GitHub | https://github.com/settings/tokens | — || Context7 | https://context7.com/dashboard | https://context7.com/dashboard |
 | Stack Overflow | https://stackapps.com/applications | — |
 | Cloudsmith | https://cloudsmith.io/user/settings/api-keys/ | https://cloudsmith.io/user/settings/billing/ |
-| Codeberg | https://codeberg.org/user/settings/applications | — |
 
 > **Hinweis:** OpenCode Zen und Direkt-Provider (Google, Anthropic, ...) sind **getrennte Abrechnung**.
 > Die Kosten-Anzeige in OpenCode (`$ x.xx spent`) ist eine **lokale Schätzung** aus
@@ -586,32 +584,6 @@ curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
 ```
 
 Es läuft **kein** `sonar-scanner` in der Sandbox — nur Ergebnis-Abfrage; Scans bleiben in der CI.
-
-#### Codeberg API-Token (optional)
-
-Codeberg (`https://codeberg.org`) ist der **Read-only-Mirror/Archiv** der Kit-Quelle (Forgejo; kanonisch ist GitHub)
-und bietet eine **Forgejo-REST-API** (`https://codeberg.org/api/v1/`). Das Kit deklariert den Service
-`codeberg` (`credentials[].apiKey` mit `name: CODEBERG_TOKEN`, `proxyManaged: true`, Header
-`Authorization: token <TOKEN>`) — `codeberg.org`/`*.codeberg.org` sind in der Netzwerk-Allowlist.
-Token anlegen unter **https://codeberg.org/user/settings/applications** (Scopes z. B.
-`write:repository`, `write:issue`) und als Secret registrieren:
-
-```powershell
-sbx secret set codeberg
-```
-
-> **Wichtig:** `CODEBERG_TOKEN` ist in der Sandbox auf den Platzhalter `proxy-managed` gesetzt.
-> Der Agent sendet `Authorization: token proxy-managed`; der Proxy ersetzt den Platzhalter
-> transparent bei Outbound-Requests an `codeberg.org`. `echo $CODEBERG_TOKEN` zeigt nie den echten Key.
-
-```bash
-curl -s -H "Authorization: token $CODEBERG_TOKEN" https://codeberg.org/api/v1/user
-```
-
-> **Git über HTTPS** (Clone/Push) funktioniert **direkt aus der Sandbox**: Der Proxy überschreibt den
-> `Authorization`-Header bei Requests an `codeberg.org` unabhängig davon, was Git sendet (auch anonyme
-> bzw. Basic-Auth-Requests werden zum Token-Owner authentifiziert). Kein Credential-Helper nötig
-> (verifiziert: `git ls-remote` + Push aus der Sandbox). `CODEBERG_TOKEN=proxy-managed` genügt.
 
 ## 6. Sandbox starten
 

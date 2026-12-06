@@ -47,7 +47,6 @@ Die Settings gelten sofort für laufende Sandboxes (kein Recreate). Verifikation
 | `stackoverflow` | alle | https://stackapps.com/applications (Fallback-Quelle) |
 | `cloudsmith` | alle | https://cloudsmith.io/user/settings/api-keys/ |
 | `sonarcloud` | alle | SonarCloud API-Token (Web-API) — https://sonarcloud.io/account/security |
-| `codeberg` | alle | Codeberg API-Token (Forgejo-API) — https://codeberg.org/user/settings/applications |
 
 ## Sandbox (im Kit-Image eingebacken)
 
