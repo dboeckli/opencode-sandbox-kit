@@ -153,7 +153,7 @@ Claude `settings.json`/`settings.kit.json`, Vibe/Pi Guard-Hooks (fail-closed). D
 
 ## 4. Kit-Quellen freigeben (Remote-Git-Kits)
 
-Einmalig nötig, bevor Kits direkt aus Codeberg (kanonisch; GitHub-Mirror ebenfalls erlaubt) bezogen werden
+Einmalig nötig, bevor Kits direkt aus GitHub (kanonisch; Codeberg-Mirror ebenfalls erlaubt) bezogen werden
 (z. B. `sbx run docker.io/domboeckli/sbx-opencode:latest` bzw. `…/sbx-opencode2:latest` — die v3-Workloads kommen aus der Registry):
 
 ```powershell
@@ -589,7 +589,7 @@ Es läuft **kein** `sonar-scanner` in der Sandbox — nur Ergebnis-Abfrage; Scan
 
 #### Codeberg API-Token (optional)
 
-Codeberg (`https://codeberg.org`) ist die **kanonische Kit-Quelle** (Forgejo; GitHub bleibt Mirror)
+Codeberg (`https://codeberg.org`) ist der **Read-only-Mirror/Archiv** der Kit-Quelle (Forgejo; kanonisch ist GitHub)
 und bietet eine **Forgejo-REST-API** (`https://codeberg.org/api/v1/`). Das Kit deklariert den Service
 `codeberg` (`credentials[].apiKey` mit `name: CODEBERG_TOKEN`, `proxyManaged: true`, Header
 `Authorization: token <TOKEN>`) — `codeberg.org`/`*.codeberg.org` sind in der Netzwerk-Allowlist.

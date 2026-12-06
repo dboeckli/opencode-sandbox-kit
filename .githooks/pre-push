@@ -1,5 +1,5 @@
 #!/bin/sh
-# Guard against (1) pushing to the read-only GitHub mirror, (2) pushing
+# Guard against (1) pushing to the read-only Codeberg mirror, (2) pushing
 # directly to master/main, and (3) co-authoring / AI-attribution trailers in
 # outgoing commit messages. Enable once per clone:
 #
@@ -10,11 +10,12 @@
 remote_name="$1"
 remote_url="$2"
 
-# 1) Never push directly to GitHub (read-only mirror; overwritten by the sync).
+# 1) GitHub is the primary remote. Codeberg is a read-only mirror/archive; do
+#    not push there directly (it is overwritten on the next sync).
 case "$remote_url" in
-  *github.com*)
-    echo "pre-push: blocked push to GitHub mirror ($remote_url)." >&2
-    echo "          Push to 'origin' (Codeberg) instead." >&2
+  *codeberg.org*)
+    echo "pre-push: blocked push to Codeberg mirror ($remote_url)." >&2
+    echo "          Push to 'origin' (GitHub) instead." >&2
     exit 1
     ;;
 esac

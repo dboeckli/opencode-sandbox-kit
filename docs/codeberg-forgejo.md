@@ -1,8 +1,12 @@
 # Codeberg (Forgejo) — Betriebshinweise
 
-Codeberg (`codeberg.org/dboeckli/opencode-sandbox-kit`) ist die kanonische Quelle; GitHub ist ein
-Push-Mirror. Dieses Dokument sammelt die weiterhin relevanten Codeberg-/Forgejo-Betriebsdetails
-(Netzwerk, Actions/Workflows, Runner, Variablen/Secrets, Renovate).
+> **Hinweis (Migration, #151):** GitHub ist inzwischen die kanonische Quelle; Codeberg ist ein
+> Read-only-Mirror/Archiv. Dieses Dokument beschreibt das **frühere** Codeberg-CI-/Mirror-Setup und ist
+> historisch zu lesen.
+
+Codeberg (`codeberg.org/dboeckli/opencode-sandbox-kit`) war die kanonische Quelle; GitHub ist jetzt
+die primäre Quelle (Codeberg = Mirror/Archiv). Dieses Dokument sammelt die weiterhin relevanten
+Codeberg-/Forgejo-Betriebsdetails (Netzwerk, Actions/Workflows, Runner, Variablen/Secrets, Renovate).
 
 ## Sandbox erreicht Codeberg
 

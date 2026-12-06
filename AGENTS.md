@@ -1,7 +1,7 @@
 # opencode-sandbox-kit
 
 Sandbox Kit (mixin) for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi with ctx7 and IntelliJ MCP; OpenCode v3 workload as migration pilot.
-Repo: https://codeberg.org/dboeckli/opencode-sandbox-kit (kanonisch) — GitHub-Mirror: https://github.com/dboeckli/opencode-sandbox-kit
+Repo: https://github.com/dboeckli/opencode-sandbox-kit (kanonisch) — Codeberg-Mirror (read-only/Archiv): https://codeberg.org/dboeckli/opencode-sandbox-kit
 
 ## Harte Regeln (immer befolgen)
 
@@ -71,7 +71,7 @@ Diffs wird gepusht.
 ### Lokaler Schutz (pre-push-Hook)
 
 Zusätzlich zum Server-seitigen Schutz blockiert der versionierte Hook `.githooks/pre-push` versehentliche
-Pushes nach **GitHub** (read-only Mirror), direkte Pushes auf `master`/`main` **und** ausgehende Commit-Messages
+Pushes nach **Codeberg** (read-only Mirror/Archiv), direkte Pushes auf `master`/`main` **und** ausgehende Commit-Messages
 mit Co-Authoring-/AI-Attribution-Trailern (`Co-authored-by:`, `Assisted-by:`, „Generated with …"-Footer, 🤖).
 Einmalig pro Clone aktivieren:
 
@@ -644,7 +644,7 @@ curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
 
 ## Codeberg Authentication
 
-Codeberg (`https://codeberg.org`) ist die **kanonische Kit-Quelle** (Forgejo; GitHub bleibt Mirror)
+Codeberg (`https://codeberg.org`) ist der **Read-only-Mirror/Archiv** der Kit-Quelle (Forgejo; kanonisch ist GitHub)
 und bietet eine **Forgejo-REST-API** (`https://codeberg.org/api/v1/`). Das Kit deklariert den Service
 `codeberg` (`credentials[].apiKey` mit `name: CODEBERG_TOKEN`, `proxyManaged: true`, Header
 `Authorization: token <TOKEN>`); `codeberg.org` + `*.codeberg.org` stehen in
