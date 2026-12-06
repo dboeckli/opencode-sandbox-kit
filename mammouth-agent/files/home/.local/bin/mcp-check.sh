@@ -48,7 +48,7 @@ docker="mcp-docker:FAIL"
 client="mcp-client:FAIL"
 
 if [ -f "$MAMMOUTH_CONFIG" ] \
-  && grep -Eq 'url"?[[:space:]]*[:=][[:space:]]*"http://mcp-gateway\.docker\.internal/mcp' "$MAMMOUTH_CONFIG" 2>/dev/null; then
+  && grep -Eq 'url"?[[:space:]]*[:=][[:space:]]*"http://(mcp-gateway\.docker\.internal|127\.0\.0\.1:7337)/mcp' "$MAMMOUTH_CONFIG" 2>/dev/null; then
   client="mcp-client:OK"
 fi
 

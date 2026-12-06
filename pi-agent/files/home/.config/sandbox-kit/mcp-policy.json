@@ -1,0 +1,604 @@
+{
+  "version": 2,
+  "default": "deny",
+  "ask_mode": {
+    "default": "passthrough",
+    "vibe": "passthrough",
+    "pi": "passthrough"
+  },
+  "groups": {
+    "k8s": {
+      "visibility": "lazy",
+      "match": [
+        "pods_*",
+        "resources_*",
+        "helm_*",
+        "namespaces_*",
+        "nodes_*",
+        "events_list",
+        "api_resources_*",
+        "projects_*",
+        "configuration_view"
+      ]
+    },
+    "docker": {
+      "visibility": "lazy",
+      "match": [
+        "docker_*"
+      ]
+    },
+    "core": {
+      "visibility": "default",
+      "match": [
+        "get_*",
+        "list_*",
+        "search_*",
+        "read*",
+        "open_file_in_editor",
+        "build_project",
+        "git_status",
+        "analyze_calls",
+        "apply_patch",
+        "create_new_file",
+        "reformat_file",
+        "rename_refactoring",
+        "convert_java_to_kotlin",
+        "optimize_imports",
+        "create_changelist",
+        "delete_changelist",
+        "get_changelists",
+        "move_changes_to_changelist",
+        "set_active_changelist",
+        "execute_run_configuration",
+        "execute_terminal_command",
+        "execute_tool",
+        "configure_python_interpreter",
+        "air_set_session_title"
+      ]
+    },
+    "debugger": {
+      "visibility": "lazy",
+      "match": [
+        "xdebug_*",
+        "jvm_debug_*"
+      ]
+    },
+    "db": {
+      "visibility": "lazy",
+      "match": [
+        "execute_sql_query",
+        "execute_cross_db_query",
+        "cancel_sql_query",
+        "export_query_result",
+        "fetch_query_result",
+        "preview_table_data",
+        "introspect_schema",
+        "get_database_object_description",
+        "list_database_*",
+        "list_schema_*",
+        "list_data_extractors",
+        "list_recent_sql_queries",
+        "test_database_connection",
+        "import_data",
+        "inspect_import_*"
+      ]
+    },
+    "inspections": {
+      "visibility": "lazy",
+      "match": [
+        "compile_inspection_kts",
+        "generate_inspection_kts_*",
+        "generate_psi_tree",
+        "run_inspection_kts*",
+        "lint_files"
+      ]
+    },
+    "notebook": {
+      "visibility": "never",
+      "match": [
+        "*notebook*",
+        "execute_code_on_kernel",
+        "run_notebook_cell",
+        "interrupt_notebook",
+        "kill_notebook",
+        "wait_cell_execution"
+      ]
+    },
+    "coverage": {
+      "visibility": "never",
+      "match": [
+        "coverage_*"
+      ]
+    },
+    "chrome": {
+      "visibility": "never",
+      "match": [
+        "*chrome*"
+      ]
+    },
+    "profiler": {
+      "visibility": "never",
+      "match": [
+        "profile_*",
+        "list_profiles",
+        "list_profiled_runs",
+        "run_with_profiler",
+        "start_cpu_recording",
+        "stop_cpu_recording",
+        "stop_profiled_run",
+        "take_profile",
+        "get_profiled_run_output"
+      ]
+    },
+    "gateway-meta": {
+      "visibility": "never",
+      "match": [
+        "mcp-exec",
+        "code-mode"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "match": "*",
+      "effect": "deny"
+    },
+    {
+      "match": "search_tools",
+      "effect": "allow"
+    },
+    {
+      "match": "enable_group",
+      "effect": "allow"
+    },
+    {
+      "match": "pods_*",
+      "effect": "ask"
+    },
+    {
+      "match": "resources_*",
+      "effect": "ask"
+    },
+    {
+      "match": "helm_*",
+      "effect": "ask"
+    },
+    {
+      "match": "kiali_*",
+      "effect": "ask"
+    },
+    {
+      "match": "vm_*",
+      "effect": "ask"
+    },
+    {
+      "match": "tekton_*",
+      "effect": "ask"
+    },
+    {
+      "match": "netobserv_*",
+      "effect": "ask"
+    },
+    {
+      "match": "kcp_*",
+      "effect": "ask"
+    },
+    {
+      "match": "api_resources_list",
+      "effect": "allow"
+    },
+    {
+      "match": "events_list",
+      "effect": "allow"
+    },
+    {
+      "match": "helm_list",
+      "effect": "allow"
+    },
+    {
+      "match": "namespaces_list",
+      "effect": "allow"
+    },
+    {
+      "match": "nodes_log",
+      "effect": "allow"
+    },
+    {
+      "match": "nodes_stats_summary",
+      "effect": "allow"
+    },
+    {
+      "match": "nodes_top",
+      "effect": "allow"
+    },
+    {
+      "match": "pods_get",
+      "effect": "allow"
+    },
+    {
+      "match": "pods_list",
+      "effect": "allow"
+    },
+    {
+      "match": "pods_list_in_namespace",
+      "effect": "allow"
+    },
+    {
+      "match": "pods_log",
+      "effect": "allow"
+    },
+    {
+      "match": "pods_top",
+      "effect": "allow"
+    },
+    {
+      "match": "projects_list",
+      "effect": "allow"
+    },
+    {
+      "match": "resources_get",
+      "effect": "allow"
+    },
+    {
+      "match": "resources_list",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_create_container",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_run_container",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_recreate_container",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_start_container",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_stop_container",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_remove_container",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_pull_image",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_push_image",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_build_image",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_remove_image",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_create_network",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_remove_network",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_create_volume",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_remove_volume",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_container_exec",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_buildx_build",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_system_prune",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_container_prune",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_image_prune",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_volume_prune",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_buildx_prune",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_buildx_list",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_buildx_history",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_buildx_logs",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_buildx_du",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_buildx_inspect",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_container_inspect",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_container_processes",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_container_stats",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_container_health",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_network_inspect",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_volume_inspect",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_image_history",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_image_inspect",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_system_df",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_system_info",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_version",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_fetch_container_logs",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_events_list",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_status",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_list_*",
+      "effect": "allow"
+    },
+    {
+      "match": "execute_run_configuration",
+      "effect": "ask"
+    },
+    {
+      "match": "execute_terminal_command",
+      "effect": "ask"
+    },
+    {
+      "match": "execute_tool",
+      "effect": "ask"
+    },
+    {
+      "match": "code-mode",
+      "effect": "ask"
+    },
+    {
+      "match": "execute_sql_query",
+      "effect": "ask"
+    },
+    {
+      "match": "execute_cross_db_query",
+      "effect": "ask"
+    },
+    {
+      "match": "cancel_sql_query",
+      "effect": "ask"
+    },
+    {
+      "match": "export_query_result",
+      "effect": "ask"
+    },
+    {
+      "match": "xdebug_*",
+      "effect": "ask"
+    },
+    {
+      "match": "analyze_calls",
+      "effect": "allow"
+    },
+    {
+      "match": "build_project",
+      "effect": "allow"
+    },
+    {
+      "match": "fetch_query_result",
+      "effect": "allow"
+    },
+    {
+      "match": "generate_*",
+      "effect": "allow"
+    },
+    {
+      "match": "get_*",
+      "effect": "allow"
+    },
+    {
+      "match": "git_status",
+      "effect": "allow"
+    },
+    {
+      "match": "introspect_schema",
+      "effect": "allow"
+    },
+    {
+      "match": "lint_files",
+      "effect": "allow"
+    },
+    {
+      "match": "list_*",
+      "effect": "allow"
+    },
+    {
+      "match": "open_file_in_editor",
+      "effect": "allow"
+    },
+    {
+      "match": "preview_table_data",
+      "effect": "allow"
+    },
+    {
+      "match": "read*",
+      "effect": "allow"
+    },
+    {
+      "match": "run_inspection_kts",
+      "effect": "allow"
+    },
+    {
+      "match": "search_*",
+      "effect": "allow"
+    },
+    {
+      "match": "test_database_connection",
+      "effect": "allow"
+    },
+    {
+      "match": "validate_inspection_kts",
+      "effect": "allow"
+    },
+    {
+      "match": "xdebug_get_*",
+      "effect": "allow"
+    },
+    {
+      "match": "xdebug_list_*",
+      "effect": "allow"
+    }
+  ],
+  "counts": {
+    "servers": {
+      "idea": {
+        "default": {
+          "allow": 19,
+          "ask": 3,
+          "deny": 0,
+          "total": 22
+        },
+        "lazy": {
+          "allow": 23,
+          "ask": 13,
+          "deny": 0,
+          "total": 36
+        },
+        "never": {
+          "allow": 7,
+          "ask": 1,
+          "deny": 49,
+          "total": 57
+        }
+      },
+      "k8s": {
+        "default": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 0,
+          "total": 0
+        },
+        "lazy": {
+          "allow": 15,
+          "ask": 8,
+          "deny": 0,
+          "total": 23
+        },
+        "never": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 1,
+          "total": 1
+        }
+      },
+      "docker": {
+        "default": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 0,
+          "total": 0
+        },
+        "lazy": {
+          "allow": 23,
+          "ask": 21,
+          "deny": 0,
+          "total": 44
+        },
+        "never": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 0,
+          "total": 0
+        }
+      }
+    },
+    "gateway": {
+      "default": {
+        "allow": 19,
+        "ask": 3,
+        "deny": 0,
+        "total": 22
+      },
+      "lazy": {
+        "allow": 61,
+        "ask": 42,
+        "deny": 0,
+        "total": 103
+      },
+      "never": {
+        "allow": 7,
+        "ask": 1,
+        "deny": 50,
+        "total": 58
+      }
+    }
+  },
+  "uncategorized": []
+}

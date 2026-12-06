@@ -39,6 +39,10 @@ COPY files/home/.local/bin/install-apt-packages.sh /tmp/kit/install-apt-packages
 COPY files/home/.local/bin/install-tooling.sh /tmp/kit/install-tooling.sh
 COPY files/home/.local/bin/install-tooling-user.sh /tmp/kit/install-tooling-user.sh
 
+# Entrypoint wrapper: start the curated MCP proxy before launching Vibe (#378).
+COPY files/home/.local/bin/vibe-entrypoint.sh /usr/local/bin/vibe-entrypoint
+RUN chmod +x /usr/local/bin/vibe-entrypoint
+
 # Build tools for source builds of native dependencies: `miniaudio` (a transitive
 # mistral-vibe dependency) ships no arm64 wheel for Python 3.14, so uv compiles it
 # from source — needs a C/C++ compiler and the Python dev headers (pyconfig.h).
@@ -137,7 +141,7 @@ ENV JAVA_HOME=/usr/local/java
 ENV npm_config_bin_links=false
 ENV VIBE_ACTIVE_MODEL=glm-flash
 
-# Launch Vibe in auto-approve mode (the pre_tool guard enforces the read-only
-# MCP whitelist).
-ENTRYPOINT ["vibe", "--agent", "auto-approve"]
+# Entrypoint starts the curated MCP proxy (#378), then launches Vibe in
+# auto-approve mode (the pre_tool guard enforces the read-only MCP whitelist).
+ENTRYPOINT ["vibe-entrypoint"]
 CMD []

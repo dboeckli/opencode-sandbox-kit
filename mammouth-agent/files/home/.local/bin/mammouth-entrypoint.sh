@@ -8,4 +8,4 @@
 # existing favorites keep their order, missing seed models are appended.
 set -e
 python3 /usr/local/bin/seed-mammouth-model-favorites.py || true
-exec mammouth "$@"
+exec sh /home/agent/.local/bin/sbx-mcp-curator-start.sh mammouth mammouth "$@"

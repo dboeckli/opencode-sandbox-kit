@@ -2,6 +2,35 @@
 # Sandbox startup checks - run once per session, output a one-line report.
 set +e
 
+REPORT="$HOME/.config/sandbox-kit/startup-checks.report"
+STAMP="$HOME/.config/sandbox-kit/.run-checks.stamp"
+LOCKDIR="$HOME/.config/sandbox-kit/.run-checks.lock.d"
+FRESH="${RUN_CHECKS_FRESH_SECONDS:-300}"
+
+# Fast path: a recent report exists -> reuse it, do NOT run the heavy checks
+# again. Guards against callers that invoke this script repeatedly (the checks
+# spawn many child processes: ctx7, mvn, skills, bru, opencode mcp list, ...).
+if [ -s "$REPORT" ] && [ -f "$STAMP" ]; then
+  age=$(( $(date +%s) - $(date -r "$STAMP" +%s 2>/dev/null || echo 0) ))
+  if [ "$age" -ge 0 ] && [ "$age" -lt "$FRESH" ]; then
+    cat "$REPORT"
+    exit 0
+  fi
+fi
+
+# Single-flight: if another run is already in progress, reuse the last report.
+if ! mkdir "$LOCKDIR" 2>/dev/null; then
+  # Stale lock from a crashed run? Remove if older than 120s, then retry once.
+  lage=$(( $(date +%s) - $(date -r "$LOCKDIR" +%s 2>/dev/null || echo 0) ))
+  if [ "$lage" -gt 120 ] && rmdir "$LOCKDIR" 2>/dev/null && mkdir "$LOCKDIR" 2>/dev/null; then
+    :
+  else
+    cat "$REPORT" 2>/dev/null
+    exit 0
+  fi
+fi
+trap 'rmdir "$LOCKDIR" 2>/dev/null' EXIT
+
 report=""
 
 # 1. Context7
@@ -48,7 +77,7 @@ fi
 # sandbox holds no kubeconfig and no host-Docker port (host-side Kubernetes MCP server
 # #40, local Docker MCP server #165), so reachability is checked via an MCP handshake.
 # Adds mcp-gateway, mcp-idea, mcp-k8s, mcp-docker, mcp-client, mcp-tools (deep).
-report="$report $(MCP_CHECK_DEEP=1 bash "$HOME/.local/bin/mcp-check.sh")"
+report="$report $(bash "$HOME/.local/bin/mcp-check.sh")"
 
 # 7. helm (Helm 4; `helm4` ist ein Symlink auf dasselbe Binary)
 if helm version >/dev/null 2>&1 && helm4 version >/dev/null 2>&1; then
@@ -97,4 +126,7 @@ else
   report="$report sonar:FAIL"
 fi
 
-echo "[startup-checks]$report"
+line="[startup-checks]$report"
+printf '%s\n' "$line"
+printf '%s\n' "$line" > "$REPORT.tmp" 2>/dev/null && mv "$REPORT.tmp" "$REPORT" 2>/dev/null
+touch "$STAMP" 2>/dev/null

@@ -122,3 +122,29 @@ _keine_
 - `xdebug_set_breakpoints_muted`
 - `xdebug_set_variable`
 - `xdebug_start_debugger_session`
+
+## Katalog (Proxy-Curation)
+
+Quelle: `groups` in `permissions.yaml` + `tools/mcp-tools.json`; gerendert nach `tools/mcp-policy.json`.
+Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.
+`ask`-Mode: default=`passthrough`, vibe=`passthrough`, pi=`passthrough` (Vibe/Pi bleiben via lokalem Guard fail-closed).
+
+| Gruppe | Sichtbarkeit | Tools | default beworben |
+|---|---:|---:|---:|
+| `k8s` | lazy | 24 | 0 |
+| `docker` | lazy | 44 | 0 |
+| `core` | default | 34 | 22 |
+| `debugger` | lazy | 25 | 0 |
+| `db` | lazy | 18 | 0 |
+| `inspections` | lazy | 8 | 0 |
+| `notebook` | never | 10 | 0 |
+| `coverage` | never | 4 | 0 |
+| `chrome` | never | 2 | 0 |
+| `profiler` | never | 12 | 0 |
+| `gateway-meta` | never | 2 | 0 |
+
+**Default beworbene Tools insgesamt: 22.** `lazy`-Gruppen via `enable_group`; `never`/`deny` werden nie beworben.
+
+## Unkategorisiert (fail-closed -> `never`, bitte zuordnen)
+
+_keine_

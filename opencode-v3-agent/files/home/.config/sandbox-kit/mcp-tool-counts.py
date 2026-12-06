@@ -1,130 +1,77 @@
 #!/usr/bin/env python3
-"""Enrich the MCP sidebar tokens with per-server tool counters.
+"""Enrich the MCP sidebar tokens with curated per-server tool counters (Issue #378).
 
 Input:
-  - stdin: the gateway ``tools/list`` response (JSON or SSE; tool names are
-    extracted with a regex so both shapes work).
-  - argv[1]: the agent permission config (``opencode.jsonc`` with a ``"permission"``
-    object).
+  - argv[1]: the kit runtime policy (``~/.config/sandbox-kit/mcp-policy.json``) with
+    a precomputed ``counts`` block: ``servers`` (idea/k8s/docker) + ``gateway``,
+    each split by visibility (``default``/``lazy``/``never``).
   - argv[2]: the base tokens from ``mcp-check.sh`` (``name:STATUS`` ...).
 
 Output:
   The same tokens, but the four MCP entries become
-  ``name:STATUS:allow:ask:total`` (other tokens pass through unchanged).
-  On any parse problem the base tokens are returned unchanged.
+  ``name:STATUS:allow:ask:total:lazy`` where
+    allow/ask/total = default-advertised tools (what the model sees now),
+    lazy            = tools available on demand via ``enable_group``.
+  Other tokens pass through unchanged; on any problem the base tokens are
+  returned unchanged.
 
-The effect of each tool is computed from the permission block (last matching
-rule wins, default ``deny``) and the tool is grouped by server prefix:
-``docker_*`` -> Docker, the Kubernetes prefixes -> Kubernetes, everything else
--> IntelliJ/IDE. This matches ``permissions.yaml`` exactly because the config
-is generated from it.
+The counts come from the generated policy (permissions.yaml -> groups), so they
+reflect the curated surface instead of the raw gateway catalog.
 """
-import fnmatch
 import json
-import re
 import sys
 
-K8S_PREFIXES = (
-    "pods_", "namespaces_", "events_", "resources_", "nodes_", "helm_",
-    "api_resources_", "projects_", "configuration_", "vm_", "tekton_",
-    "kiali_", "netobserv_", "kcp_",
-)
-GROUPS = ("gateway", "idea", "k8s", "docker")
-TOKEN_TO_GROUP = {
-    "mcp-gateway": "gateway",
+TOKEN_TO_SERVER = {
     "mcp-idea": "idea",
     "mcp-k8s": "k8s",
     "mcp-docker": "docker",
 }
 
 
-def server_of(name):
-    if name.startswith("docker_"):
-        return "docker"
-    if name.startswith(K8S_PREFIXES):
-        return "k8s"
-    return "idea"
-
-
-def load_permission(path):
-    """Return the ``permission`` object from a JSONC file, or None."""
+def load_counts(path):
     try:
         with open(path, encoding="utf-8") as f:
-            text = f.read()
-    except OSError:
+            data = json.load(f)
+    except (OSError, ValueError):
         return None
-    try:
-        start = text.index('"permission"')
-        open_idx = text.index("{", start)
-    except ValueError:
-        return None
-    depth = 0
-    in_str = False
-    esc = False
-    for i in range(open_idx, len(text)):
-        c = text[i]
-        if in_str:
-            if esc:
-                esc = False
-            elif c == "\\":
-                esc = True
-            elif c == '"':
-                in_str = False
-        else:
-            if c == '"':
-                in_str = True
-            elif c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    try:
-                        return json.loads(text[open_idx:i + 1])
-                    except ValueError:
-                        return None
-    return None
+    counts = data.get("counts")
+    return counts if isinstance(counts, dict) else None
 
 
-def effect_of(name, permission):
-    effect = "deny"
-    key = "mcp-gateway_" + name
-    for rule, value in permission.items():
-        if fnmatch.fnmatchcase(key, rule):
-            effect = value
-    return effect
+def bucket_for(counts, name):
+    if name == "mcp-gateway":
+        return counts.get("gateway")
+    server = TOKEN_TO_SERVER.get(name)
+    if server is None:
+        return None
+    return (counts.get("servers") or {}).get(server)
 
 
 def main():
     if len(sys.argv) < 3:
         print(sys.argv[2] if len(sys.argv) > 2 else "")
         return 0
-    cfg, base = sys.argv[1], sys.argv[2]
-    raw = sys.stdin.read()
-    names = sorted({m for m in re.findall(r'"name"\s*:\s*"([^"]+)"', raw)})
-    permission = load_permission(cfg) if names else None
-    if not names or permission is None:
+    policy_path, base = sys.argv[1], sys.argv[2]
+    counts = load_counts(policy_path)
+    if not counts:
         print(base)
         return 0
-
-    counts = {g: {"allow": 0, "ask": 0, "deny": 0, "total": 0} for g in GROUPS}
-    for name in names:
-        eff = effect_of(name, permission)
-        for group in ("gateway", server_of(name)):
-            counts[group]["total"] += 1
-            if eff in counts[group]:
-                counts[group][eff] += 1
 
     out = []
     for token in base.split():
         parts = token.split(":")
         name = parts[0]
         status = parts[1] if len(parts) > 1 else "FAIL"
-        group = TOKEN_TO_GROUP.get(name)
-        if group:
-            c = counts[group]
-            out.append(f"{name}:{status}:{c['allow']}:{c['ask']}:{c['total']}")
-        else:
+        bucket = bucket_for(counts, name)
+        if bucket is None:
             out.append(token)
+            continue
+        default = bucket.get("default", {})
+        lazy = bucket.get("lazy", {})
+        out.append(
+            f"{name}:{status}:{default.get('allow', 0)}:{default.get('ask', 0)}:"
+            f"{default.get('total', 0)}:{lazy.get('total', 0)}"
+        )
     print(" ".join(out))
     return 0
 
