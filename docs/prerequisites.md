@@ -75,7 +75,7 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 | MCP Inspector CLI (`mcp-inspector`, `mcpdo`) | 2.13.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
 | jq, python3, pip, python3-yaml | distro | apt |
 
-> **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb` (datierter Tag + Digest gepinnt; Renovate) —
+> **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789` (datierter Tag + Digest gepinnt; Renovate) —
 > Node/npm, Docker CLI, Compose und Buildx kommen aus dem Base-Image; Liberica JDK, Maven, uv (inkl. `uvx`,
 > Issue #284), Node-Pin usw. installiert weiterhin `install-tooling.sh` (wie in allen Kits).
 
