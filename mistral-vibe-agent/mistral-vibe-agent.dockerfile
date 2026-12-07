@@ -24,7 +24,7 @@
 # (nightly rebuilds) — Node/npm, Python and the Docker CLI/compose/buildx come from it (Issue #254).
 # ARG VIBE_VERSION is the Mistral Vibe pin (Renovate, PyPI mistral-vibe).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261205-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:acc5ab830b1138b7021a04a5cb713e87670ffd4c19eda3cdc8232cb0124d39cb
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789
 FROM ${BASE_IMAGE}
 
 ARG VIBE_VERSION=3.2.1
