@@ -36,7 +36,7 @@ ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3
 FROM ${BASE_IMAGE}
 
 # OpenCode 2 CLI pin (npm `@opencode/cli`, 2.x). Available to the RUN steps below.
-ARG OPENCODE2_VERSION=2.4.5
+ARG OPENCODE2_VERSION=2.4.6
 
 # The base image runs as the unprivileged `agent` user; installs need root.
 USER root
