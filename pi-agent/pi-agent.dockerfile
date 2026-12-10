@@ -24,7 +24,7 @@
 ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789
 FROM ${BASE_IMAGE}
 
-ARG PI_VERSION=1.8.0
+ARG PI_VERSION=1.9.0
 
 # The base image runs as the unprivileged `agent` user; installs need root.
 USER root
