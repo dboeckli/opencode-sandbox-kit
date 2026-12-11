@@ -23,6 +23,9 @@ name: Kit e2e
 
 on:
   push:
+  # Manueller Volllauf (Issue #154): baut/testet ALLE Kits, aber nur build-only
+  # (kein Registry-Push — Publizieren bleibt Aufgabe der build-and-publish-*-Workflows).
+  workflow_dispatch:
   schedule:
     # Weekly on Monday at 03:05 UTC, after validate.yml (03:00) has finished.
     - cron: "5 3 * * 1"
@@ -36,12 +39,131 @@ env:
   IMAGE_PREFIX: ${{ vars.IMAGE_PREFIX || 'docker.io/domboeckli' }}
 
 jobs:
+  changes:
+    # Change-Detection (Issue #154): ermittelt auf Feature-Branch-Pushes, welche Kits
+    # betroffen sind. `master`/`schedule`/`workflow_dispatch` => force_all (alle Kits).
+    # Shared-Dateien => alle Kits. Der Diff laeuft gegen merge-base(master, HEAD)
+    # (`base: master`), damit er ueber mehrere Pushes eines Branches stabil bleibt.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      force_all: ${{ steps.set.outputs.force_all }}
+      shared: ${{ steps.set.outputs.shared }}
+      any: ${{ steps.set.outputs.any }}
+      matrix: ${{ steps.set.outputs.matrix }}
+      kit_opencode_v3: ${{ steps.filter.outputs.kit_opencode_v3 }}
+      kit_opencode2: ${{ steps.filter.outputs.kit_opencode2 }}
+      kit_claude_v3: ${{ steps.filter.outputs.kit_claude_v3 }}
+      kit_mammouth: ${{ steps.filter.outputs.kit_mammouth }}
+      kit_mistral_vibe: ${{ steps.filter.outputs.kit_mistral_vibe }}
+      kit_pi: ${{ steps.filter.outputs.kit_pi }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Volle History: dorny/paths-filter braucht den merge-base mit `master`.
+          fetch-depth: 0
+
+      - name: Detect changed kits (feature branch only)
+        id: filter
+        # master-Push (base == HEAD), schedule und workflow_dispatch ueberspringen den
+        # Filter; `set` erzwingt dort force_all.
+        if: ${{ github.event_name == 'push' && github.ref != 'refs/heads/master' }}
+        uses: dorny/paths-filter@v3
+        with:
+          base: master
+          filters: |
+            shared:
+              - 'permissions.yaml'
+              - 'tools/**'
+              - '.github/workflows/**'
+              - '.github/renovate.json'
+              - 'local-test/**'
+              - '**/files/home/.local/bin/install-tooling.sh'
+              - '**/files/home/.local/bin/install-tooling-user.sh'
+              - '**/files/home/.local/bin/install-apt-packages.sh'
+              - '**/files/home/.local/bin/mcp-check.sh'
+              - '**/files/home/.local/bin/sbx-mcp-curator-start.sh'
+              - '**/files/home/.local/bin/sbx-mcp-curator.mjs'
+              - '**/files/home/.config/git/hooks/**'
+              - '**/mcp-policy.json'
+              - '**/sbx-cli.md'
+              - '**/stackexchange-api*.md'
+            kit_opencode_v3:
+              - 'opencode-v3-agent/**'
+            kit_opencode2:
+              - 'opencode2-v3-agent/**'
+            kit_claude_v3:
+              - 'claude-v3-agent/**'
+            kit_mammouth:
+              - 'mammouth-agent/**'
+            kit_mistral_vibe:
+              - 'mistral-vibe-agent/**'
+            kit_pi:
+              - 'pi-agent/**'
+
+      - name: Compute affected kits + scenario matrix
+        id: set
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          F_SHARED: ${{ steps.filter.outputs.shared }}
+          F_OPENCODE_V3: ${{ steps.filter.outputs.kit_opencode_v3 }}
+          F_OPENCODE2: ${{ steps.filter.outputs.kit_opencode2 }}
+          F_CLAUDE_V3: ${{ steps.filter.outputs.kit_claude_v3 }}
+          F_MAMMOUTH: ${{ steps.filter.outputs.kit_mammouth }}
+          F_MISTRAL_VIBE: ${{ steps.filter.outputs.kit_mistral_vibe }}
+          F_PI: ${{ steps.filter.outputs.kit_pi }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          event = os.environ["EVENT"]
+          ref = os.environ["REF"]
+          force_all = event in ("schedule", "workflow_dispatch") or (
+              event == "push" and ref == "refs/heads/master"
+          )
+          shared = os.environ.get("F_SHARED", "") == "true"
+          kitmap = {
+              "opencode-v3": os.environ.get("F_OPENCODE_V3", "") == "true",
+              "opencode2": os.environ.get("F_OPENCODE2", "") == "true",
+              "claude-v3": os.environ.get("F_CLAUDE_V3", "") == "true",
+              "mammouth": os.environ.get("F_MAMMOUTH", "") == "true",
+              "mistral-vibe": os.environ.get("F_MISTRAL_VIBE", "") == "true",
+              "pi": os.environ.get("F_PI", "") == "true",
+          }
+          all_kits = list(kitmap)
+          if force_all or shared:
+              affected = all_kits
+          else:
+              affected = [k for k, changed in kitmap.items() if changed]
+          any_affected = len(affected) > 0
+          # Nie eine leere Matrix (GitHub-Fehler); bei any=false wird der
+          # Scenario-Job ohnehin via `if` uebersprungen.
+          matrix = affected if any_affected else all_kits
+          out = {
+              "force_all": "true" if force_all else "false",
+              "shared": "true" if shared else "false",
+              "any": "true" if any_affected else "false",
+              "matrix": json.dumps(matrix),
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              for key, value in out.items():
+                  fh.write(f"{key}={value}\n")
+          print(json.dumps(out))
+          PY
+
   build-and-publish-mistral-vibe-image:
     # Build (and, unless it's a PR, push) the Mistral Vibe image the
     # `mistral-vibe` scenario pulls. Reuses the standalone build-and-publish workflow
     # so the image always matches the branch under test (multi-arch).
     # Same fork-PR guard as the scenario job: fork PRs have no Docker Hub secrets.
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Change-Detection-Gate (Issue #154): nur bauen, wenn dieser Kit betroffen ist
+    # (Feature-Branch); auf master/schedule/workflow_dispatch immer (force_all).
+    needs: changes
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && (needs.changes.outputs.force_all == 'true' || needs.changes.outputs.shared == 'true' || needs.changes.outputs.kit_mistral_vibe == 'true')
     uses: ./.github/workflows/build-and-publish-mistral-vibe-image.yml
     with:
       push: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
@@ -51,7 +173,11 @@ jobs:
     # Build (and, unless it's a PR, push) the OpenCode v3 workload image.
     # `opencode-v3` uses the published image on master/schedule and the local
     # kit directory on branches/PRs. Reuses the standalone build workflow.
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Change-Detection-Gate (Issue #154).
+    needs: changes
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && (needs.changes.outputs.force_all == 'true' || needs.changes.outputs.shared == 'true' || needs.changes.outputs.kit_opencode_v3 == 'true')
     uses: ./.github/workflows/build-and-publish-opencode-v3-image.yml
     with:
       push: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
@@ -61,7 +187,11 @@ jobs:
     # Build (and, unless it's a PR, push) the OpenCode 2 workload image.
     # `opencode2` uses the published image on master/schedule and the local
     # kit directory on branches/PRs. Reuses the standalone build workflow.
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Change-Detection-Gate (Issue #154).
+    needs: changes
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && (needs.changes.outputs.force_all == 'true' || needs.changes.outputs.shared == 'true' || needs.changes.outputs.kit_opencode2 == 'true')
     uses: ./.github/workflows/build-and-publish-opencode2-image.yml
     with:
       push: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
@@ -71,7 +201,11 @@ jobs:
     # Build (and, unless it's a PR, push) the Claude Code v3 workload image.
     # `claude-v3` uses the published image on master/schedule and the local
     # kit directory on branches/PRs. Reuses the standalone build workflow.
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Change-Detection-Gate (Issue #154).
+    needs: changes
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && (needs.changes.outputs.force_all == 'true' || needs.changes.outputs.shared == 'true' || needs.changes.outputs.kit_claude_v3 == 'true')
     uses: ./.github/workflows/build-and-publish-claude-v3-image.yml
     with:
       push: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
@@ -80,8 +214,11 @@ jobs:
   build-and-publish-mammouth-image:
     # Build (and, unless it's a PR, push) the Mammouth image the `mammouth` scenario pulls
     # (v3 image reference). Reuses the standalone build-and-publish workflow (multi-arch).
-    # Same fork-PR guard as the scenario job: fork PRs have no Docker Hub secrets.
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Change-Detection-Gate (Issue #154).
+    needs: changes
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && (needs.changes.outputs.force_all == 'true' || needs.changes.outputs.shared == 'true' || needs.changes.outputs.kit_mammouth == 'true')
     uses: ./.github/workflows/build-and-publish-mammouth-image.yml
     with:
       push: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
@@ -90,17 +227,23 @@ jobs:
   build-and-publish-pi-image:
     # Build (and, unless it's a PR, push) the Pi v3 workload image the `pi` scenario
     # pulls on master/schedule. Reuses the standalone build-and-publish workflow.
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Change-Detection-Gate (Issue #154).
+    needs: changes
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && (needs.changes.outputs.force_all == 'true' || needs.changes.outputs.shared == 'true' || needs.changes.outputs.kit_pi == 'true')
     uses: ./.github/workflows/build-and-publish-pi-image.yml
     with:
       push: ${{ github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
     secrets: inherit
 
   e2e-scenario:
-    # Scheduled runs (weekly cron, Monday) and push must run; fork PRs do not expose
-    # Docker Hub secrets, so skip those.
-    needs: [build-and-publish-mistral-vibe-image, build-and-publish-opencode-v3-image, build-and-publish-opencode2-image, build-and-publish-claude-v3-image, build-and-publish-mammouth-image, build-and-publish-pi-image]
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Change-Detection (Issue #154): laeuft nur fuer die in `changes` ermittelten
+    # Szenarien (dynamische Matrix). `always()` verhindert das `needs`-Skip-Kaskadieren:
+    # uebersprungene (nicht betroffene) Build-Jobs brechen den Job nicht ab. Bei
+    # `any=false` (keine Kits betroffen) wird der Job via `if` uebersprungen.
+    needs: [changes, build-and-publish-mistral-vibe-image, build-and-publish-opencode-v3-image, build-and-publish-opencode2-image, build-and-publish-claude-v3-image, build-and-publish-mammouth-image, build-and-publish-pi-image]
+    if: ${{ always() && !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.any == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -111,7 +254,9 @@ jobs:
       # parallelen Jobs nicht ab (ersetzt das fruehere `success() || failure()`).
       fail-fast: false
       matrix:
-        scenario: [opencode-v3, opencode2, claude-v3, mammouth, mistral-vibe, pi]
+        # Betroffene Szenarien aus `changes` (nie leer: bei any=false enthaelt die
+        # Matrix ersatzweise alle sechs, der Job wird dann aber via `if` uebersprungen).
+        scenario: ${{ fromJSON(needs.changes.outputs.matrix) }}
     env:
       # Pins (muessen mit validate.yml identisch sein, Renovate-managed):
       #  - OPENCODE_VERSION: OpenCode-v3-CLI (npm opencode-ai, 1.x); Basis ist die Docker-verwaltete
@@ -333,4 +478,74 @@ jobs:
       - name: Sign out of Docker Hub
         if: always()
         run: sbx logout --yes || true
+
+  ci-gate:
+    # Kuenftiger Required-Check (Ruleset master-2, Issue #154): gruen, wenn alle
+    # *betroffenen* Kits gruen sind. Nicht betroffene Kits duerfen fehlen (skipped).
+    # Ersetzt die sechs per-Kit `e2e (…)`-Required-Checks. `always()`, damit der
+    # Check immer entsteht (sonst bliebe ein PR auf "Expected" haengen).
+    needs: [changes, build-and-publish-mistral-vibe-image, build-and-publish-opencode-v3-image, build-and-publish-opencode2-image, build-and-publish-claude-v3-image, build-and-publish-mammouth-image, build-and-publish-pi-image, e2e-scenario]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Evaluate affected kits
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          FORCE_ALL: ${{ needs.changes.outputs.force_all }}
+          SHARED: ${{ needs.changes.outputs.shared }}
+          K_OPENCODE_V3: ${{ needs.changes.outputs.kit_opencode_v3 }}
+          K_OPENCODE2: ${{ needs.changes.outputs.kit_opencode2 }}
+          K_CLAUDE_V3: ${{ needs.changes.outputs.kit_claude_v3 }}
+          K_MAMMOUTH: ${{ needs.changes.outputs.kit_mammouth }}
+          K_MISTRAL_VIBE: ${{ needs.changes.outputs.kit_mistral_vibe }}
+          K_PI: ${{ needs.changes.outputs.kit_pi }}
+          R_OPENCODE_V3: ${{ needs.build-and-publish-opencode-v3-image.result }}
+          R_OPENCODE2: ${{ needs.build-and-publish-opencode2-image.result }}
+          R_CLAUDE_V3: ${{ needs.build-and-publish-claude-v3-image.result }}
+          R_MAMMOUTH: ${{ needs.build-and-publish-mammouth-image.result }}
+          R_MISTRAL_VIBE: ${{ needs.build-and-publish-mistral-vibe-image.result }}
+          R_PI: ${{ needs.build-and-publish-pi-image.result }}
+          SCENARIO_RESULT: ${{ needs.e2e-scenario.result }}
+        run: |
+          set -uo pipefail
+          fail=0
+
+          if [ "${CHANGES_RESULT:-}" != "success" ]; then
+            echo "::error::change detection job result=${CHANGES_RESULT:-<none>}"
+            fail=1
+          fi
+
+          check() {
+            local name="$1" affected="$2" result="$3"
+            if [ "${FORCE_ALL:-}" = "true" ] || [ "${SHARED:-}" = "true" ] || [ "$affected" = "true" ]; then
+              if [ "$result" != "success" ]; then
+                echo "::error::affected kit '$name' build result=${result:-<none>}"
+                fail=1
+              else
+                echo "ok: $name build success"
+              fi
+            else
+              echo "skip: $name not affected"
+            fi
+          }
+
+          check opencode-v3  "${K_OPENCODE_V3:-}"  "${R_OPENCODE_V3:-}"
+          check opencode2    "${K_OPENCODE2:-}"    "${R_OPENCODE2:-}"
+          check claude-v3    "${K_CLAUDE_V3:-}"    "${R_CLAUDE_V3:-}"
+          check mammouth     "${K_MAMMOUTH:-}"     "${R_MAMMOUTH:-}"
+          check mistral-vibe "${K_MISTRAL_VIBE:-}" "${R_MISTRAL_VIBE:-}"
+          check pi           "${K_PI:-}"           "${R_PI:-}"
+
+          case "${SCENARIO_RESULT:-}" in
+            success|skipped) echo "ok: e2e-scenario result=${SCENARIO_RESULT}" ;;
+            *) echo "::error::e2e-scenario result=${SCENARIO_RESULT:-<none>}"; fail=1 ;;
+          esac
+
+          if [ "$fail" -ne 0 ]; then
+            echo "ci-gate: FAIL"
+            exit 1
+          fi
+          echo "ci-gate: OK (all affected kits green)"
 
