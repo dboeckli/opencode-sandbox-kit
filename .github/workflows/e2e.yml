@@ -23,7 +23,6 @@ name: Kit e2e
 
 on:
   push:
-  pull_request:
   schedule:
     # Weekly on Monday at 03:05 UTC, after validate.yml (03:00) has finished.
     - cron: "5 3 * * 1"
