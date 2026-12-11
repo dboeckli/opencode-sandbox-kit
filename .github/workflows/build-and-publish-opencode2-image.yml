@@ -63,12 +63,6 @@ jobs:
             echo "OPENCODE2_VERSION pin not found in opencode2-v3-agent/opencode2-v3-agent.dockerfile" >&2
             exit 1
           fi
-          wf_pin=$(grep -oE 'OPENCODE2_VERSION: ?[0-9]+(\.[0-9]+)+' .github/workflows/validate.yml \
-            | head -1 | grep -oE '[0-9]+(\.[0-9]+)+')
-          if [ "$wf_pin" != "$pin" ]; then
-            echo "Dockerfile OPENCODE2_VERSION ($pin) != OPENCODE2_VERSION in validate.yml ($wf_pin)" >&2
-            exit 1
-          fi
           ref="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           if [ "$ref" = "master" ] || [ "$ref" = "main" ]; then
             version_tag="$pin"

@@ -166,16 +166,11 @@ INSTALL_SCRIPT_PAIRS = (
      "claude-v3-agent/files/home/.local/bin/claude-startup-maven.sh"),
 )
 
-# Workflow-Dateien mit den CLI-Pin-Variablen (Renovate-managed).
-WORKFLOW_FILES = (".github/workflows/validate.yml", ".github/workflows/e2e.yml")
-
 # Claude Code v3 (Issue #254, voll migriert): Basis ist die gemeinsame Custom-Workload-Basis
 # `docker.io/sbx/shell-docker-image:latest`; die CLI kommt aus npm (`@anthropic-ai/claude-code`,
 # Renovate-managed) statt aus dem frueheren `claude-code-docker`-Template. Drift-Check in
 # check_claude_v3_cli_version(); Update-Hinweis gegen die npm-latest-Version.
-CLAUDE_VERSION = "2.1.341"
 CLAUDE_VERSION_RE = re.compile(r"ARG CLAUDE_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
-CLAUDE_WORKFLOW_VAR = "CLAUDE_VERSION"
 CLAUDE_NPM_LATEST_URL = "https://registry.npmjs.org/@anthropic-ai%2Fclaude-code/latest"
 
 # Docker-verwaltete Custom-Workload-Basis (Issue #254): `docker.io/sbx/shell-docker-image`,
@@ -205,19 +200,15 @@ SHELL_BASE_IMAGE_EXPECTED = _canonical_shell_base_image()
 
 # OpenCode-v3 (Issue #254): Custom-Workload-Basis + OpenCode-CLI-Pin (npm `opencode-ai`,
 # bewusst 1.x-Linie). Renovate trackt die CLI-Version (nicht die driftende Basis).
-OPENCODE_VERSION = "1.19.6"
 OPENCODE_VERSION_RE = re.compile(r"ARG OPENCODE_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
 OPENCODE_BASE_IMAGE_EXPECTED = SHELL_BASE_IMAGE_EXPECTED
-OPENCODE_WORKFLOW_VAR = "OPENCODE_VERSION"
 OPENCODE_NPM_LATEST_URL = "https://registry.npmjs.org/opencode-ai/latest"
 
 # OpenCode 2 (Issue #266): eigene Image-Linie, CLI aus npm `@opencode/cli` (2.x,
 # Renovate-managed). Gleiche Custom-Workload-Basis; Plugin-/Config-API ist die
 # V2-API (kein V1-Plugin-Code).
-OPENCODE2_VERSION = "2.4.6"
 OPENCODE2_VERSION_RE = re.compile(r"ARG OPENCODE2_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
 OPENCODE2_BASE_IMAGE_EXPECTED = SHELL_BASE_IMAGE_EXPECTED
-OPENCODE2_WORKFLOW_VAR = "OPENCODE2_VERSION"
 OPENCODE2_NPM_LATEST_URL = "https://registry.npmjs.org/@opencode%2Fcli/latest"
 
 # Mammouth (Issue #137/#240): eigenes Image (mammouth-agent/mammouth-agent.dockerfile, v3) — Basis
@@ -1090,26 +1081,11 @@ def _opencode_v3_base_image():
     return _dockerfile_base_image(OPENCODE_V3_DOCKERFILE)
 
 
-def _workflow_env_version(env_name, files):
-    """Wert einer `NAME: X.Y.Z`-Workflow-Variable aus den uebergebenen YAML-Dateien."""
-    regex = re.compile(re.escape(env_name) + r":\s*(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
-    for rel in files:
-        path = os.path.join(ROOT, rel)
-        if not os.path.isfile(path):
-            continue
-        with open(path, encoding="utf-8") as f:
-            m = regex.search(f.read())
-        if m:
-            return m.group("v")
-    return None
-
-
 def check_opencode_v3_cli_version():
     """Prueft den OpenCode-CLI-Pin (1.x) des OpenCode-v3-Workloads:
     - BASE_IMAGE ist die von Docker empfohlene Custom-Workload-Basis
       (`docker.io/sbx/shell-docker-image:latest`, Issue #254)
-    - ARG OPENCODE_VERSION == OPENCODE_VERSION-Konstante dieses Scripts
-    - OPENCODE_VERSION in validate.yml/e2e.yml == Konstante
+    - ARG OPENCODE_VERSION ist die Single Source of Truth (Kit-Dockerfile, Issue #184)
     - Update-Hinweis, falls npm (`opencode-ai`) eine neuere stabile 1.x-Version hat."""
     cur = _opencode_v3_cli_version()
     if not cur:
@@ -1123,22 +1099,6 @@ def check_opencode_v3_cli_version():
             "(Docker-empfohlene Custom-Workload-Basis, Issue #254)",
         )
         return
-    if cur != OPENCODE_VERSION:
-        fail(
-            f"opencode-v3 CLI (Dockerfile-Pin {cur} != OPENCODE_VERSION {OPENCODE_VERSION})",
-            f"ARG OPENCODE_VERSION in {OPENCODE_V3_DOCKERFILE} auf {OPENCODE_VERSION} setzen",
-        )
-        return
-    wf = _workflow_env_version(OPENCODE_WORKFLOW_VAR, WORKFLOW_FILES)
-    if wf is None:
-        fail(f"opencode-v3 CLI ({OPENCODE_WORKFLOW_VAR} nicht in validate.yml/e2e.yml gefunden)")
-        return
-    if wf != cur:
-        fail(
-            f"opencode-v3 CLI ({OPENCODE_WORKFLOW_VAR} {wf} != OPENCODE_VERSION {cur})",
-            f"{OPENCODE_WORKFLOW_VAR} in .github/workflows/validate.yml + e2e.yml auf {cur} setzen",
-        )
-        return
     try:
         data = json.loads(_http_get(OPENCODE_NPM_LATEST_URL))
         latest = str(data.get("version", ""))
@@ -1150,8 +1110,8 @@ def check_opencode_v3_cli_version():
     if latest_major == "1" and _version_newer(latest, cur):
         warn(
             f"opencode-v3 CLI update available (Pin {cur}, npm latest 1.x {latest})",
-            f"Optional: OPENCODE_VERSION in {OPENCODE_V3_DOCKERFILE} + local-test-kits.py + "
-            f"validate.yml/e2e.yml auf {latest} heben (Renovate, 1.x-Linie)",
+            f"Optional: ARG OPENCODE_VERSION in {OPENCODE_V3_DOCKERFILE} auf {latest} heben "
+            "(Renovate, 1.x-Linie)",
         )
     else:
         pass_(f"opencode-v3 CLI pin up-to-date ({cur}; npm latest {latest or 'n/a'}, bewusst 1.x)")
@@ -1161,8 +1121,7 @@ def check_opencode2_cli_version():
     """Prueft den OpenCode-2-CLI-Pin (2.x) des opencode2-v3-Workloads:
     - BASE_IMAGE ist die von Docker empfohlene Custom-Workload-Basis
       (`docker.io/sbx/shell-docker-image:latest`, Issue #254)
-    - ARG OPENCODE2_VERSION == OPENCODE2_VERSION-Konstante dieses Scripts
-    - OPENCODE2_VERSION in validate.yml/e2e.yml == Konstante
+    - ARG OPENCODE2_VERSION ist die Single Source of Truth (Kit-Dockerfile, Issue #184)
     - Update-Hinweis, falls npm (`@opencode/cli`) eine neuere stabile 2.x-Version hat."""
     cur = _dockerfile_base_version(OPENCODE2_DOCKERFILE, OPENCODE2_VERSION_RE)
     if not cur:
@@ -1176,22 +1135,6 @@ def check_opencode2_cli_version():
             "(Docker-empfohlene Custom-Workload-Basis, Issue #254)",
         )
         return
-    if cur != OPENCODE2_VERSION:
-        fail(
-            f"opencode2 CLI (Dockerfile-Pin {cur} != OPENCODE2_VERSION {OPENCODE2_VERSION})",
-            f"ARG OPENCODE2_VERSION in {OPENCODE2_DOCKERFILE} auf {OPENCODE2_VERSION} setzen",
-        )
-        return
-    wf = _workflow_env_version(OPENCODE2_WORKFLOW_VAR, WORKFLOW_FILES)
-    if wf is None:
-        fail(f"opencode2 CLI ({OPENCODE2_WORKFLOW_VAR} nicht in validate.yml/e2e.yml gefunden)")
-        return
-    if wf != cur:
-        fail(
-            f"opencode2 CLI ({OPENCODE2_WORKFLOW_VAR} {wf} != OPENCODE2_VERSION {cur})",
-            f"{OPENCODE2_WORKFLOW_VAR} in .github/workflows/validate.yml + e2e.yml auf {cur} setzen",
-        )
-        return
     try:
         data = json.loads(_http_get(OPENCODE2_NPM_LATEST_URL))
         latest = str(data.get("version", ""))
@@ -1203,8 +1146,8 @@ def check_opencode2_cli_version():
     if latest_major == "2" and _version_newer(latest, cur):
         warn(
             f"opencode2 CLI update available (Pin {cur}, npm latest 2.x {latest})",
-            f"Optional: OPENCODE2_VERSION in {OPENCODE2_DOCKERFILE} + local-test-kits.py + "
-            f"validate.yml/e2e.yml auf {latest} heben (Renovate, 2.x-Linie)",
+            f"Optional: ARG OPENCODE2_VERSION in {OPENCODE2_DOCKERFILE} auf {latest} heben "
+            "(Renovate, 2.x-Linie)",
         )
     else:
         pass_(f"opencode2 CLI pin up-to-date ({cur}; npm latest {latest or 'n/a'}, bewusst 2.x)")
@@ -1218,8 +1161,7 @@ def _claude_v3_cli_version():
 def check_claude_v3_cli_version():
     """Prueft den Claude-Code-CLI-Pin (Issue #254, voll migriert):
     - BASE_IMAGE ist die gemeinsame Docker-verwaltete Custom-Workload-Basis
-    - ARG CLAUDE_VERSION == CLAUDE_VERSION-Konstante dieses Scripts
-    - CLAUDE_VERSION in validate.yml/e2e.yml == Konstante
+    - ARG CLAUDE_VERSION ist die Single Source of Truth (Kit-Dockerfile, Issue #184)
     - Update-Hinweis, falls npm (`@anthropic-ai/claude-code`) eine neuere Version hat."""
     cur = _claude_v3_cli_version()
     if not cur:
@@ -1233,22 +1175,6 @@ def check_claude_v3_cli_version():
             "(gemeinsame Custom-Workload-Basis, Issue #254)",
         )
         return
-    if cur != CLAUDE_VERSION:
-        fail(
-            f"claude-v3 CLI (Dockerfile-Pin {cur} != CLAUDE_VERSION {CLAUDE_VERSION})",
-            f"ARG CLAUDE_VERSION in {CLAUDE_V3_DOCKERFILE} auf {CLAUDE_VERSION} setzen",
-        )
-        return
-    wf = _workflow_env_version(CLAUDE_WORKFLOW_VAR, WORKFLOW_FILES)
-    if wf is None:
-        fail(f"claude-v3 CLI ({CLAUDE_WORKFLOW_VAR} nicht in validate.yml/e2e.yml gefunden)")
-        return
-    if wf != cur:
-        fail(
-            f"claude-v3 CLI ({CLAUDE_WORKFLOW_VAR} {wf} != CLAUDE_VERSION {cur})",
-            f"{CLAUDE_WORKFLOW_VAR} in .github/workflows/validate.yml + e2e.yml auf {cur} setzen",
-        )
-        return
     try:
         data = json.loads(_http_get(CLAUDE_NPM_LATEST_URL))
         latest = str(data.get("version", ""))
@@ -1259,8 +1185,8 @@ def check_claude_v3_cli_version():
     if latest and _version_newer(latest, cur):
         warn(
             f"claude-v3 CLI update available (Pin {cur}, npm latest {latest})",
-            f"Optional: CLAUDE_VERSION in {CLAUDE_V3_DOCKERFILE} + local-test-kits.py + "
-            f"validate.yml/e2e.yml auf {latest} heben (Renovate)",
+            f"Optional: ARG CLAUDE_VERSION in {CLAUDE_V3_DOCKERFILE} auf {latest} heben "
+            "(Renovate)",
         )
     else:
         pass_(f"claude-v3 CLI pin up-to-date ({cur}; npm latest {latest or 'n/a'})")
