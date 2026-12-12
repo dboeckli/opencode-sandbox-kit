@@ -3,7 +3,7 @@ name: Kit e2e
 # End-to-end test: install a real `sbx` CLI, sign in to Docker via `sbx login`
 # (repo variable DOCKER_USERNAME / secret DOCKER_PAT — sbx needs a Docker account
 # register fake API-key secrets for github/github-maven/anthropic/mammouth/mistral/deepseek/context7/openrouter/google,
-# and run the 5 agent scenarios (OpenCode / Claude / Mammouth / Mistral Vibe / Pi)
+# and run the 6 agent scenarios (OpenCode v3 / OpenCode 2 / Claude / Mammouth / Mistral Vibe / Pi)
 # from local-test/local-test-kits.py with `--ci` (no real
 # mammouth/mistral/context7 API calls — fake keys only prove proxy wiring).
 #
@@ -16,10 +16,11 @@ name: Kit e2e
 # `sbx-opencode`/`sbx-opencode2`/`sbx-claude` (v3 workload images), `mammouth` pulls `sbx-mammouth` (v3 image ref), and `pi` uses the
 # v3 kit directory (branches/schedule) or the published `sbx-pi-agent` image (master)
 # (baked tooling/agent, issue #137). The `build-and-publish-*-image` jobs (reusing the
-# standalone build-and-publish workflows) build those images — they PUSH only on
-# `push` to master. On PR/feature-branch builds AND on the weekly `schedule` they are
-# build-only (`push: false`); the scenarios then build the local kit directories
-# (the `schedule` performs no registry write — issue #182).
+# standalone build-and-publish workflows) build those images — on `push` to master only
+# the affected kits are built and PUSHed (change detection, issue #185); `schedule`/
+# `workflow_dispatch` build all six. On PR/feature-branch builds AND on the weekly
+# `schedule` they are build-only (`push: false`); the scenarios then build the local
+# kit directories (the `schedule` performs no registry write — issue #182).
 # A final `cleanup` job removes obsolete feature images right after the build.
 
 on:
@@ -41,10 +42,11 @@ env:
 
 jobs:
   changes:
-    # Change-Detection (Issue #154): ermittelt auf Feature-Branch-Pushes, welche Kits
-    # betroffen sind. `master`/`schedule`/`workflow_dispatch` => force_all (alle Kits).
-    # Shared-Dateien => alle Kits. Der Diff laeuft gegen merge-base(master, HEAD)
-    # (`base: master`), damit er ueber mehrere Pushes eines Branches stabil bleibt.
+    # Change-Detection (Issue #154/#185): ermittelt auf Pushes (Feature-Branch und
+    # master), welche Kits betroffen sind. `schedule`/`workflow_dispatch` => force_all
+    # (alle Kits). Shared-Dateien => alle Kits. Auf Feature-Branches laeuft der Diff
+    # gegen merge-base(master, HEAD); auf master-Pushes nutzt dorny/paths-filter den
+    # Long-lived-Branch-Modus (before..after = genau der gemergte PR-Umfang).
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -65,11 +67,13 @@ jobs:
           # Volle History: dorny/paths-filter braucht den merge-base mit `master`.
           fetch-depth: 0
 
-      - name: Detect changed kits (feature branch only)
+      - name: Detect changed kits (push)
         id: filter
-        # master-Push (base == HEAD), schedule und workflow_dispatch ueberspringen den
-        # Filter; `set` erzwingt dort force_all.
-        if: ${{ github.event_name == 'push' && github.ref != 'refs/heads/master' }}
+        # Auf jedem Push (Feature-Branch und master) den Filter ausfuehren.
+        # `schedule`/`workflow_dispatch` ueberspringen den Filter; `set` erzwingt dort
+        # force_all. Auf master nutzt dorny/paths-filter `base: master` im
+        # Long-lived-Branch-Modus (before..after = genau der gemergte PR-Umfang, #185).
+        if: ${{ github.event_name == 'push' }}
         uses: dorny/paths-filter@v3
         with:
           base: master
@@ -107,7 +111,6 @@ jobs:
         id: set
         env:
           EVENT: ${{ github.event_name }}
-          REF: ${{ github.ref }}
           F_SHARED: ${{ steps.filter.outputs.shared }}
           F_OPENCODE_V3: ${{ steps.filter.outputs.kit_opencode_v3 }}
           F_OPENCODE2: ${{ steps.filter.outputs.kit_opencode2 }}
@@ -120,10 +123,7 @@ jobs:
           import json, os
 
           event = os.environ["EVENT"]
-          ref = os.environ["REF"]
-          force_all = event in ("schedule", "workflow_dispatch") or (
-              event == "push" and ref == "refs/heads/master"
-          )
+          force_all = event in ("schedule", "workflow_dispatch")
           shared = os.environ.get("F_SHARED", "") == "true"
           kitmap = {
               "opencode-v3": os.environ.get("F_OPENCODE_V3", "") == "true",
@@ -159,8 +159,8 @@ jobs:
     # `mistral-vibe` scenario pulls. Reuses the standalone build-and-publish workflow
     # so the image always matches the branch under test (multi-arch).
     # Same fork-PR guard as the scenario job: fork PRs have no Docker Hub secrets.
-    # Change-Detection-Gate (Issue #154): nur bauen, wenn dieser Kit betroffen ist
-    # (Feature-Branch); auf master/schedule/workflow_dispatch immer (force_all).
+    # Change-Detection-Gate (Issue #154/#185): nur bauen, wenn dieser Kit betroffen ist
+    # (Feature-Branch und master); nur schedule/workflow_dispatch bauen immer (force_all).
     needs: changes
     if: >-
       (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
