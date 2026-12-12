@@ -55,25 +55,27 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 
 ### Root-Tooling (`install-tooling.sh`, Setup-Install)
 
-| Tool | Version | Pfad |
-|------|---------|------|
-| Node.js | 26.15.0 | `/opt/node`, Symlinks `/usr/local/bin/{node,npm,npx,corepack}` (npm-CLIs wie renovate ≥43) |
-| Liberica JDK | 25.0.5+11 | `/usr/local/java` (`JAVA_HOME`) — alle Kits; alle JDK-Binaries via Symlink in `/usr/local/bin` |
-| Apache Maven | 3.10.2 | `/opt/maven`, Symlink `/usr/local/bin/mvn` |
-| uv | 0.13.14 (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv 0.13.4, Issue #284) |
-| Docker CLI | 29.10.1 | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; isolierter Daemon in der Sandbox-VM) |
-| Docker Compose | variabel (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
-| kubectl | latest stable | `/usr/local/bin/kubectl` (Build: v1.37.2) |
-| Helm | 4.3.3 | `/usr/local/bin/helm` (+ `helm4` Symlink) |
-| Apache Kafka CLI | 4.4.0 (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
-| shfmt | 3.15.0 | `/usr/local/bin/shfmt` |
-| ctx7 | latest | npm global (`/usr/local/share/npm-global/bin`) |
-| skills | latest | npm global (vercel-labs) |
-| prettier | latest | npm global |
-| renovate | latest | npm global |
-| Bruno CLI (`bru`) | 4.4.0 | npm global (`@usebruno/cli`, gepinnt; Renovate) |
-| MCP Inspector CLI (`mcp-inspector`, `mcpdo`) | 2.19.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
-| jq, python3, pip, python3-yaml | distro | apt |
+| Tool | Pfad |
+|------|------|
+| Node.js | `/opt/node`, Symlinks `/usr/local/bin/{node,npm,npx,corepack}` (npm-CLIs wie renovate ≥43) |
+| Liberica JDK | `/usr/local/java` (`JAVA_HOME`) — alle Kits; alle JDK-Binaries via Symlink in `/usr/local/bin` |
+| Apache Maven | `/opt/maven`, Symlink `/usr/local/bin/mvn` |
+| uv (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv, Issue #284) |
+| Docker CLI | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; isolierter Daemon in der Sandbox-VM) |
+| Docker Compose (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
+| kubectl | `/usr/local/bin/kubectl` |
+| Helm | `/usr/local/bin/helm` (+ `helm4` Symlink) |
+| Apache Kafka CLI (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
+| shfmt | `/usr/local/bin/shfmt` |
+| ctx7 | npm global (`/usr/local/share/npm-global/bin`) |
+| skills | npm global (vercel-labs) |
+| prettier | npm global |
+| renovate | npm global |
+| Bruno CLI (`bru`) | npm global (`@usebruno/cli`, gepinnt; Renovate) |
+| MCP Inspector CLI (`mcp-inspector`, `mcpdo`) | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
+| jq, python3, pip, python3-yaml | apt |
+
+> Konkrete Versionen sind bewusst nicht dupliziert — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` bzw. Dockerfile-`ARG` (Renovate-gepflegt).
 
 > **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789` (datierter Tag + Digest gepinnt; Renovate) —
 > Docker CLI, Compose und Buildx kommen aus dem Base-Image; Node (der Installer überspringt den Download, wenn das

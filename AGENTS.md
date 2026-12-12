@@ -183,8 +183,8 @@ und `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`op
 Verwendung:
 - `:local` → `local-test-kits-{opencode-v3,opencode2,claude-v3,mammouth,mistral-vibe,pi}` (Default von `OPENCODE_V3_IMAGE_TAG`, `OPENCODE2_IMAGE_TAG`,
   `CLAUDE_V3_IMAGE_TAG`, `MAMMOUTH_IMAGE_TAG`, `VIBE_IMAGE_TAG`, `PI_IMAGE_TAG`).
-- Release-Tag `<basever>` bzw. Remote `:latest` (README/AGENTS-Startcommands, z. B. `…:1.19.6` für
-  OpenCode v3, `…:2.4.6` für OpenCode 2, `…:2.1.341` für Claude v3, `…:3.2.3` für Mistral Vibe bzw. `…:1.18.31.2` für Mammouth).
+- Release-Tag `<basever>` bzw. Remote `:latest` (`<basever>` = jeweiliger CLI-Pin aus dem Dockerfile-`ARG`;
+  Startcommands nutzen `:latest`/`<tag>` statt fixer Release-Nummern).
 - e2e-Szenario (`<AGENT>_IMAGE_TAG`): auf `master`/`schedule` der Release-Tag `<basever>` (= `version_tag`-Output
   des Publish-Jobs), auf **Branches/PRs das publizierte Master-`:latest`** (Branch-Images werden nicht gepusht).
   Das frisch gebaute Branch-Image prüft stattdessen der Build-Job selbst auf den Pin (`load` +
@@ -697,22 +697,24 @@ Die jeweilige Config wird automatisch gelesen:
 
 | Tool | Source |
 |------|--------|
-| Node.js 26.15.0 | nodejs.org (`/opt/node` → Symlinks in `/usr/local/bin`; npm-CLIs wie renovate ≥43) |
-| Liberica JDK 25.0.5+11 | GitHub Releases (bell-sw) — alle Kits; alle JDK-Binaries (`java`, `javac`, `jar`, `javadoc`, `jshell`, `keytool`, …) via Symlink in `/usr/local/bin` |
-| Apache Maven 3.10.2 | dlcdn.apache.org (Fallback archive.apache.org) |
-| uv 0.13.14 (inkl. `uvx`) | GitHub Releases (astral-sh/uv) — Kit-Install, ersetzt das Base-uv 0.13.4, dessen CPython-Index bei 3.12.15 endet (Issue #284) |
-| Docker CLI 29.10.1 | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; Issue #254) |
-| Docker Compose (Plugin, Version variabel) | `install-tooling.sh` (Renovate; `/usr/local/lib/docker/cli-plugins/docker-compose`) |
-| kubectl (latest stable) | dl.k8s.io (Build: v1.37.2) |
-| Helm 4.3.3 | get.helm.sh |
-| Apache Kafka CLI 4.4.0 (Scala 2.13) | dlcdn.apache.org (Fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin`) |
+| Node.js | nodejs.org (`/opt/node` → Symlinks in `/usr/local/bin`; npm-CLIs wie renovate ≥43) |
+| Liberica JDK | GitHub Releases (bell-sw) — alle Kits; alle JDK-Binaries (`java`, `javac`, `jar`, `javadoc`, `jshell`, `keytool`, …) via Symlink in `/usr/local/bin` |
+| Apache Maven | dlcdn.apache.org (Fallback archive.apache.org) |
+| uv (inkl. `uvx`) | GitHub Releases (astral-sh/uv) — Kit-Install, ersetzt das Base-uv (Issue #284) |
+| Docker CLI | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; Issue #254) |
+| Docker Compose (Plugin, Renovate) | `install-tooling.sh` (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
+| kubectl | dl.k8s.io |
+| Helm | get.helm.sh |
+| Apache Kafka CLI (Scala 2.13) | dlcdn.apache.org (Fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin`) |
 | ctx7 | npm |
 | skills | npm (vercel-labs) |
 | prettier | npm |
 | renovate | npm |
-| Bruno CLI (`bru`) 4.4.0 | npm (`@usebruno/cli`, gepinnt; Renovate-Custom-Manager) |
-| MCP Inspector CLI (`mcp-inspector`) 2.19.0 | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
-| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) 2.19.0 | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
+| Bruno CLI (`bru`) | npm (`@usebruno/cli`, gepinnt; Renovate-Custom-Manager) |
+| MCP Inspector CLI (`mcp-inspector`) | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
+| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
+
+> Versionen sind hier bewusst nicht dupliziert — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` bzw. Dockerfile-`ARG` (Renovate-gepflegt).
 
 > **Alle sechs v3-Kits (Issue #254):** Alle basieren auf `docker.io/sbx/shell-docker-image:latest` —
 > Docker CLI, Compose, Buildx, Python und Go kommen aus dem Base-Image und werden **nicht** neu
@@ -728,7 +730,7 @@ Die jeweilige Config wird automatisch gelesen:
 > `export npm_config_bin_links=...` vor npm- oder Build-Kommandos nötig (redundant).**
 > Siehe dazu auch `README.md` → "npm bin-links: Install vs. Laufzeit".
 
-> **Helm 4:** `helm` und `helm4` zeigen beide auf Helm 4.3.3 (`/usr/local/bin/helm`; `helm4` ist ein Symlink darauf). Renovate trackt die Version über `HELM_VER`.
+> **Helm 4:** `helm` und `helm4` zeigen beide auf Helm 4 (`/usr/local/bin/helm`; `helm4` ist ein Symlink darauf). Renovate trackt die Version über `HELM_VER`.
 
 > **Apache Kafka CLI:** Die Kafka-Distribution liegt unter `/opt/kafka`; `install-tooling.sh` legt für jedes
 > `bin/*.sh` einen Wrapper in `/usr/local/bin` an, der das Skript per absolutem Pfad ausführt (die Skripte
@@ -829,7 +831,7 @@ sbx exec mistral-vibe-sandbox bash -c 'curl -s https://api.mistral.ai/v1/models 
 Offizielle Docker-Doku für Sandbox-Kits, Templates und Custom Agents:
 
 - **`~/sbx-cli.md`** — **Offline-Referenz der sbx CLI** (alle `--help`-Outputs, generiert aus der
-  v0.56.0-Release-Binary; identische Kopien in allen Kit-Bundles)
+  Release-Binary; identische Kopien in allen Kit-Bundles, Version siehe Datei-Header)
 - [Templates](https://docs.docker.com/ai/sandboxes/customize/templates/) — Custom Template-Images bauen (Base-Images, Dockerfile, `sbx template save`/`load`)
 - [Kits](https://docs.docker.com/ai/sandboxes/customize/kits/) — Kit-Übersicht (`kind: mixin` vs. `kind: sandbox`)
 - [Kit Reference](https://docs.docker.com/ai/sandboxes/customize/kit-reference/) — spec.yaml-Felder (`sandbox`, `network`, `credentials`, `commands`, `agentContext`)

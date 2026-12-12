@@ -13,9 +13,9 @@ Host-MCP-Servern (IntelliJ, Kubernetes, Docker). Er ist aber **keine Sandbox-Gre
   `tools/gen-mcp-permissions.py`) wird **agent-seitig** erzwungen (OpenCode/Mammouth `permission`,
   Claude `permissions`/`settings.kit.json`, Vibe `pre_tool`-Hook, Pi `tool_call`-Extension).
 - Der Gateway akzeptiert den Sentinel `Authorization: Bearer proxy-managed` von **jedem** Sandbox-Prozess
-  und führt die Tools **aller** registrierten Server aus — auch `ask`/`deny`-Tools. Verifiziert (2.13.0):
+  und führt die Tools **aller** registrierten Server aus — auch `ask`/`deny`-Tools. Verifiziert (Stand der Prüfung):
   der Bearer wird **überhaupt nicht geprüft** — auch ohne Header bzw. mit falschem Token antwortet
-  `tools/list` mit `200`/112 Tools.
+  `tools/list` mit `200` und der vollständigen Tool-Menge (siehe `docs/mcp/permissions-report.md`).
 - Ein bash-fähiger Agent (oder prompt-injected Code) kann die Whitelist daher per `curl` **oder**
   `mcp-inspector --cli` (im Kit enthalten, Issue #231)
   umgehen.
@@ -35,7 +35,8 @@ Vorgesehener Pfad (offen, kein lokales Policy-Enforcement):
                               └─ host-seitig ─▶ IntelliJ / K8s / Docker
 ```
 
-Nachweis (lokale Sandbox): `initialize` + `tools/list` → 112 Tools inkl. `execute_terminal_command`,
+Nachweis (lokale Sandbox): `initialize` + `tools/list` → vollständige Tool-Menge (siehe
+`docs/mcp/permissions-report.md`) inkl. `execute_terminal_command`,
 `pods_exec`, `resources_delete`, `helm_install`, `run_container`, `build_image`; `tools/call`
 `pods_list` liefert echte Cluster-Daten.
 
