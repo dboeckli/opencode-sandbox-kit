@@ -807,7 +807,7 @@ Report als `[startup-checks] ...` an:
   **MCP & Host Systems**-Block zeigt live (alle 10s, via `~/.config/sandbox-kit/check-infra.sh`) die
   **MCP-Server** über den sbx-Gateway (`~/.local/bin/mcp-check.sh`: ein MCP-Handshake → `mcp-gateway`, `mcp-idea`,
   `mcp-k8s`, `mcp-docker` (Docker-MCP + Host-Daemon-Health via `docker_status`, 0.13.0+; ältere Host-Registrierungen: Tool-Presence), `mcp-client` (Agent-Config deklariert den Gateway) und `mcp-tools` (Startup-Report: `mammouth`/`opencode mcp list` verbindet real über den Agent-Client; die 10s-TUI-Box nutzt die schnelle Variante); die Sandbox hält **keine** kubeconfig (Issue #40) und **keinen** Host-Docker-Port
-  (Issue #165)). MCP-Server stehen in einer Zeile. Zusätzlich zeigt der Block je MCP-Server `allow/ask/Total` (z. B. `mcp-gateway: OK allow:87, ask:46, Total:183`), berechnet aus dem generierten Permission-Block + Gateway-`tools/list`; `ask` ist bei Vibe/Pi faktisch `deny`. Gebounded per `timeout`.
+  (Issue #165)). MCP-Server stehen in einer Zeile. Zusätzlich zeigt der Block je MCP-Server `allow/ask/Total` (z. B. `mcp-gateway: OK allow:<a>, ask:<b>, Total:<t>`), berechnet aus dem generierten Permission-Block + Gateway-`tools/list`; `ask` ist bei Vibe/Pi faktisch `deny`. Gebounded per `timeout`.
 - **Claude Code**: Ein `SessionStart`-Hook übergibt den Report als System-Message (registriert in `managed-settings.json` unter `/etc/claude-code/`).
 - **Mammouth Code** (Agent-Kit): Da Fork von OpenCode, werden dieselben Server-/TUI-Plugins aus `~/.config/mammouth/plugins/` geladen.
 - **Mistral Vibe** (Agent-Kit): Kein Auto-Hook (Vibe hat keinen Session-Hook für den Report) — die Checks laufen manuell; `check-infra.sh` ist nur der Parity wegen enthalten.
@@ -818,24 +818,26 @@ Der Agent bestätigt den Status in der ersten Antwort und schlägt bei einem `FA
 
 ## Installierte Tools
 
-| Tool | Version | Installiert in |
-|------|---------|---------------|
-| Node.js | 26.15.0 | `/opt/node` → Symlinks in `/usr/local/bin` (npm-CLIs wie renovate ≥43) |
-| Liberica JDK | 25.0.5+11 | `/usr/local/java` |
-| Apache Maven | 3.10.2 | `/opt/maven` |
-| uv | 0.13.14 (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv 0.13.4 — Issue #284) |
-| Docker CLI | 29.10.1 | `/usr/local/bin/docker` (aus dem Base-Image, alle Kits) |
-| Docker Compose | variabel (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
-| kubectl | latest stable | `/usr/local/bin/kubectl` (Build: v1.37.2) |
-| Helm | 4.3.3 | `/usr/local/bin/helm` (+ `helm4` Symlink) |
-| Apache Kafka CLI | 4.4.0 (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
-| ctx7 | latest | npm global |
-| skills | 1.5.21 | npm global (vercel-labs) |
-| renovate | latest | npm global |
-| Bruno CLI (`bru`) | 4.4.0 | npm global (`@usebruno/cli`, gepinnt; Renovate) |
-| MCP Inspector CLI (`mcp-inspector`) | 2.19.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
-| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) | 2.19.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
-| jq | distro | apt (StatusLine-Abhängigkeit) |
+| Tool | Installiert in |
+|------|---------------|
+| Node.js | `/opt/node` → Symlinks in `/usr/local/bin` (npm-CLIs wie renovate ≥43) |
+| Liberica JDK | `/usr/local/java` (vollständige JDK-Binaries via Symlink) |
+| Apache Maven | `/opt/maven` |
+| uv (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv — Issue #284) |
+| Docker CLI | `/usr/local/bin/docker` (aus dem Base-Image, alle Kits) |
+| Docker Compose (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
+| kubectl | `/usr/local/bin/kubectl` |
+| Helm | `/usr/local/bin/helm` (+ `helm4` Symlink) |
+| Apache Kafka CLI (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
+| ctx7 | npm global |
+| skills | npm global (vercel-labs) |
+| renovate | npm global |
+| Bruno CLI (`bru`) | npm global (`@usebruno/cli`, gepinnt; Renovate) |
+| MCP Inspector CLI (`mcp-inspector`) | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
+| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
+| jq | apt (StatusLine-Abhängigkeit) |
+
+> **Konkrete Versionen** sind hier bewusst **nicht** dupliziert (keine Drift) — Single Source of Truth: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` bzw. die `ARG`-Pins in den Kit-Dockerfiles (Renovate-gepflegt).
 
 > **Alle sechs v3-Kits (Issue #254):** Alle basieren auf `docker.io/sbx/shell-docker-image:latest` —
 > Docker CLI, Compose und Buildx kommen aus dem Base-Image; Node (der Installer überspringt den Download, wenn das

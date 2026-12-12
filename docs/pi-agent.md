@@ -6,7 +6,7 @@ Gateway direkt über Pis eingebautes MCP (`~/.pi/agent/mcp.json`) — kein `pi-m
 
 ## Voraussetzungen
 
-- `sbx` **≥ v0.45** (Repo-Pin v0.56.0) — v3-Format.
+- `sbx` **≥ v0.45** — v3-Format.
 - Docker Desktop mit `docker login` (Publish) bzw. lokaler Docker-Daemon (Build).
 - Host-MCP registriert: `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
   (optional `k8s`, `docker`); Sandbox mit `--static-mcp idea,k8s,docker` erzeugen.
@@ -40,12 +40,12 @@ v3-Besonderheiten gegenüber den v2-Kits:
 
 Das Image nutzt dieselben Skripte und Versionen wie die anderen Kits:
 
-- Node 26.15.0, shfmt 3.15.0, Liberica JDK 25.0.5+11, Maven 3.10.2, uv 0.13.14 inkl. `uvx`
-  (`install-tooling.sh uv`, Issue #284), Docker CLI 29.10.1 (Base-Image),
-  Compose 5.8.1 (Base-Image), kubectl (stable), Helm 4.3.3, Kafka 4.4.0
+- Node, shfmt, Liberica JDK, Maven, uv inkl. `uvx` (`install-tooling.sh uv`, Issue #284), Docker CLI
+  (Base-Image), Compose (Base-Image), kubectl, Helm, Kafka — Versionen siehe `*_VER` in
+  `install-tooling.sh` / Dockerfile-`ARG` (SSOT)
 - apt: `jq`, `python3`, `python3-pip`, `python3-yaml`, `libatomic1`
 - `fd` + `ripgrep` (Pi lädt sie sonst beim ersten Start nach `~/.pi/agent/bin`)
-- Node 26 (via `install-tooling.sh node`; die shell-docker-image-Basis bringt Node 22 mit)
+- Node (via `install-tooling.sh node`; die shell-docker-image-Basis bringt eine ältere Node-Version mit)
 - npm: `ctx7`, `skills`, `prettier`, `renovate`, `@usebruno/cli`, `@modelcontextprotocol/inspector`,
   `@earendil-works/pi-coding-agent`
 - Agent-User: git-`commit-msg`-Hook, Superpowers + dboeckli-Skills (`~/.agents/skills`, Pi erkennt
