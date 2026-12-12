@@ -10,7 +10,9 @@ name: Build and publish OpenCode v3 workload image
 #
 # Tags (base = OpenCode CLI pin OPENCODE_VERSION; basis image is shell-docker-image:latest):
 #   - master / main: `<OPENCODE_VERSION>` plus `latest`
-#   - feature/PR:    `<OPENCODE_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` plus `<branch-slug>`
+#   - feature branch (manual workflow_dispatch, input push=true by default):
+#                    `<OPENCODE_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` plus `<branch-slug>`;
+#                    e2e on branch pushes is build-only (push=false); PRs never trigger this workflow
 #
 # Multi-arch via NATIVE runners; the arch is part of the repository NAME
 # (`<name>-amd64` / `<name>-arm64`), merged with `docker buildx imagetools create`.

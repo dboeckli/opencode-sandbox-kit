@@ -14,7 +14,9 @@ name: Build and publish Mammouth image
 # Tags (a Docker tag must stay valid, so the timestamp is a semver prerelease
 # identifier, not build metadata — `+` is not allowed in a tag):
 #   - master / main: `<MAMMOUTH_VERSION>` plus the moving `latest`
-#   - feature/PR:    `<MAMMOUTH_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` plus `<branch-slug>`
+#   - feature branch (manual workflow_dispatch, input push=true by default):
+#                    `<MAMMOUTH_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` plus `<branch-slug>`;
+#                    e2e on branch pushes is build-only (push=false); PRs never trigger this workflow
 #
 # Multi-arch (linux/amd64 + linux/arm64) via NATIVE runners; the arch is part of
 # the repository NAME (`<name>-amd64` / `<name>-arm64`), merged into one manifest

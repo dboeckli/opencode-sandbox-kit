@@ -127,8 +127,8 @@ python local-test\build-and-publish-pi-image.py --build-only
 # CI: .github/workflows/build-and-publish-pi-image.yml (multi-arch, workflow_dispatch)
 ```
 
-Tags: master `<pi-version>` + `latest`; Branch/PR `<pi-version>-<slug>.<ts>` + `<slug>`;
-lokal `local`.
+Tags: master `<pi-version>` + `latest`; Branch (nur manueller `workflow_dispatch` mit `push: true`)
+`<pi-version>-<slug>.<ts>` + `<slug>`; lokal (Run-Config) semver + `local`. PRs bauen kein Image.
 
 ## Tests
 

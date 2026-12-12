@@ -12,8 +12,10 @@ name: Build and publish Pi agent image
 # Tags (the image tag must stay a valid Docker tag, so the timestamp is a semver
 # prerelease identifier, not build metadata — `+` is not allowed in a tag):
 #   - master / main: `<PI_VERSION>` (release tag) plus `latest`
-#   - feature/PR:    `<PI_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` (semver
-#                    prerelease) plus the moving tag `<branch-slug>`
+#   - feature branch (manual workflow_dispatch, input push=true by default):
+#                    `<PI_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` (semver
+#                    prerelease) plus the moving tag `<branch-slug>`; e2e on branch
+#                    pushes is build-only (push=false); PRs never trigger this workflow
 #
 # Multi-arch (linux/amd64 + linux/arm64) via NATIVE runners; the architecture
 # goes into the repository NAME (`<name>-amd64` / `<name>-arm64`), and the two
