@@ -151,7 +151,7 @@ sbx exec <sandbox-name> bash -c 'tail -n 30 ~/.vibe/logs/vibe.log'
 - Z.AI direkt (`api.z.ai`, GLM-5.3-Flash/GLM-5.3): `429` → **Z.AI-Guthaben nicht aktiv/leer** oder Monats-/Rate-Limit
   (Guthaben: https://z.ai/manage-apikey/billing). Nach Aufladung kurz warten, bis das Guthaben aktiv ist.
 - `blocked by network policy: domain …` → fehlende Domain in `mistral-vibe-agent/mistral-vibe-agent.yaml`
-  (`permissions.network.allow`). Hinweis: Wildcards wie `*.mistral.ai`
+  (`permissions.network.allow`, siehe auch `~/.vibe/network-policy.md`). Hinweis: Wildcards wie `*.mistral.ai`
   matchen **keine** mehrstufigen Subdomains (`api.eu.mistral.ai`) → explizit listen.
 
 ### IntelliJ MCP connection failed (WSL2 / Docker)

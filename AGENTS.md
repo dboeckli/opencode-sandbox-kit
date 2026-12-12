@@ -822,7 +822,7 @@ sbx exec mistral-vibe-sandbox bash -c 'curl -s https://api.mistral.ai/v1/models 
   (OpenCode/Claude) automatisch als `mcp-gateway`-MCP-Server in die Agent-Config ein (daher „mcp-gateway Connected“
   in OpenCode — kein Fehler). Die Agent-Kits **Mammouth/Vibe** verdrahten ihn selbst (Issue #139). Derselbe Proxy macht die
   **Credential-Injection** (`proxy-managed`-Platzhalter → echter Key, siehe Auth-Abschnitte oben).
-- **Allowlist steht ausschließlich im Descriptor** (`network-policy@1` → `permissions.network.allow` in `*-agent/*.yaml`): Es gibt **keine** `network-policy.md`-Kopien mehr in `files/home/` (waren rein informativ und drifteten — entfernt, Issue #203). Zusätzliche Domains immer direkt im jeweiligen Descriptor ergänzen (durch die Sandbox erzwungen).
+- **Allowlist steht im Descriptor** (`network-policy@1` → `permissions.network.allow` in `*-agent/*.yaml`); die `files/home/**/network-policy.md` (auch Pi) sind **generiert** aus dem jeweiligen Descriptor (`python tools/gen-network-policy-md.py`) — das gibt dem Agenten die Kenntnis, damit er keine geblockten Calls macht. **Nicht hand-editieren**; `--check` in `--validate-only`/CI erzwingt Sync. Zusätzliche Domains im Descriptor ergänzen und den Generator laufen lassen.
 
 ## Docker Sandbox / sbx Dokumentation
 

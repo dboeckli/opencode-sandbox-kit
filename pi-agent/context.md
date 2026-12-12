@@ -21,6 +21,10 @@ gateway (`mcp-gateway` in `~/.pi/agent/mcp.json`; sandbox created with
 such as `/c/development/...`. The error reply lists the open projects; copy the
 path from there.
 
+## Network policy
+
+Deny-by-default: the sandbox proxy (`mcp-gateway`) only reaches hosts in `network-policy.md` (in `~/.pi/agent/`, generated from the kit descriptor `network-policy@1`). Check it before outbound requests (`curl`, `npm`, `git clone`, ...); anything not listed is blocked (HTTP 403).
+
 ## Documentation lookup priority
 
 1. **IntelliJ MCP** (`mcp__mcp_gateway__*` tools) for the project itself.

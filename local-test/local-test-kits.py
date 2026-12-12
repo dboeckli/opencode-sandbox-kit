@@ -817,6 +817,22 @@ def check_curator_meta_tools():
         pass_("curator meta-tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
 
 
+def check_network_policy_md():
+    """Die files/home/**/network-policy.md (auch Pi) sind aus dem jeweiligen Kit-
+    Descriptor generiert (tools/gen-network-policy-md.py). Drift = fail (Issue #203)."""
+    script = os.path.join(ROOT, "tools", "gen-network-policy-md.py")
+    if not os.path.isfile(script):
+        fail("network-policy.md sync (tools/gen-network-policy-md.py fehlt)")
+        return
+    run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
+    out = (run.stdout + run.stderr).strip()
+    if run.returncode == 0:
+        pass_("network-policy.md in sync (generated from kit descriptors)")
+    else:
+        fail("network-policy.md drift", out or "python tools/gen-network-policy-md.py")
+
+
 def _http_get(url):
     """Text eines HTTP-GET mit TLS-Fallback abrufen (kein API-Key noetig)."""
     try:
@@ -1630,6 +1646,9 @@ def main():
         print()
         info("==> Curator-Meta-Tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
         check_curator_meta_tools()
+        print()
+        info("==> network-policy.md sync (generated from kit descriptors)")
+        check_network_policy_md()
         print()
         info("==> e2e.yml Workflow-Referenzen (needs/uses)")
         check_workflow_job_references()
