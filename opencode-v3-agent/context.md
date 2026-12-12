@@ -237,7 +237,7 @@ Installed skills (from [dboeckli/ai-agent-skills](https://github.com/dboeckli/ai
 ## Java / Maven
 
 - JDK (Liberica) 25 at `/usr/local/java` (`JAVA_HOME` set), `java`, `javac`
-- Maven 3.10.1 at `/opt/maven`, `mvn`
+- Maven 3.10.2 at `/opt/maven`, `mvn`
 - Spring Boot, Apache Camel, CXF, Commons Lang, HttpClient, Tomcat, POI — see `context7-tools.md`
 
 ## Docker CLI
@@ -250,7 +250,7 @@ Installed skills (from [dboeckli/ai-agent-skills](https://github.com/dboeckli/ai
 > (Issue #165). Hinweis: Die Whitelist ist eine Agent-Guardrail, keine Netzgrenze — der Gateway selbst ist aus
 > der Sandbox per `curl` erreichbar (Restrisiko, Issue #229).
 
-Enthält auch das **docker compose**-Plugin (5.7.0, `/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` funktioniert für Projekte mit `compose.yaml`.
+Enthält auch das **docker compose**-Plugin (5.8.1, `/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` funktioniert für Projekte mit `compose.yaml`.
 
 **sbx CLI** (auf dem Host via PowerShell): `--help`-Outputs der gepinnten Version offline unter `~/sbx-cli.md` (Kit-Bundle `files/home/sbx-cli.md`, Stand siehe Header); Commands/Manuels auch via `npx ctx7 docs /docker/docs <query>` (Docs-`main`, nicht der Pin).
 
@@ -260,7 +260,7 @@ Enthält auch das **docker compose**-Plugin (5.7.0, `/usr/local/lib/docker/cli-p
 
 ## Helm
 
-Helm 4.3.2 at `/usr/local/bin/helm`; `helm4` ist ein Symlink auf dasselbe Binary. Downloads charts from OCI registries (`helm pull`, `helm push`, `helm upgrade --install`). `get.helm.sh` ist in der Network-Allowlist.
+Helm 4.3.3 at `/usr/local/bin/helm`; `helm4` ist ein Symlink auf dasselbe Binary. Downloads charts from OCI registries (`helm pull`, `helm push`, `helm upgrade --install`). `get.helm.sh` ist in der Network-Allowlist.
 
 ## Kafka CLI
 
@@ -268,12 +268,12 @@ Apache Kafka CLI 4.4.0 (Scala 2.13) at `/opt/kafka` — the `kafka-*.sh` scripts
 
 ## Bruno CLI
 
-Bruno CLI (`bru`, `@usebruno/cli` 4.3.0, npm global) runs Bruno API collections headlessly: from the collection root (the dir with `bruno.json`) `bru run` runs everything, `bru run <folder>` a subfolder (e.g. `bru run reactive/beer-flow-patch --env local`). `bru import openapi --source <file-or-url> --output <dir>` converts OpenAPI specs (default output format `opencollection`; `--collection-format bru` for `.bru`). Collections are plain-text (git-friendly); keep secrets in environment variables/environment files, not in the collection. `registry.npmjs.org` is allow-listed (install/update) — the API endpoints you call must be allow-listed as well.
+Bruno CLI (`bru`, `@usebruno/cli` 4.4.0, npm global) runs Bruno API collections headlessly: from the collection root (the dir with `bruno.json`) `bru run` runs everything, `bru run <folder>` a subfolder (e.g. `bru run reactive/beer-flow-patch --env local`). `bru import openapi --source <file-or-url> --output <dir>` converts OpenAPI specs (default output format `opencollection`; `--collection-format bru` for `.bru`). Collections are plain-text (git-friendly); keep secrets in environment variables/environment files, not in the collection. `registry.npmjs.org` is allow-listed (install/update) — the API endpoints you call must be allow-listed as well.
 
 
 ## MCP Inspector CLI
 
-`@modelcontextprotocol/inspector` 2.13.0 (npm global) ships **two** separate binaries:
+`@modelcontextprotocol/inspector` 2.19.0 (npm global) ships **two** separate binaries:
 
 - `mcp-inspector` — the Inspector CLI. Only `--cli` is usable in the sandbox (web UI/TUI need a browser resp. ports 6274/6275, unreachable here); one-shot JSON-RPC via `--method`/`--tool-name`.
 - `mcpdo` — a **different**, connection-based CLI (`connect`, `tools/list`, `tools/call`, `resources/list`, `prompts/list`, …). `mcpdo --cli` does **not** exist.

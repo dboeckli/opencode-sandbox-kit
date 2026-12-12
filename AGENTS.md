@@ -5,7 +5,7 @@ Repo: https://github.com/dboeckli/opencode-sandbox-kit (kanonisch)
 
 ## Harte Regeln (immer befolgen)
 
-1. **Diff-Review:** Nach Änderungen **nur** `target/review/changes.patch` erzeugen (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) und diese Datei in IntelliJ öffnen (`mcp-gateway_open_file_in_editor`) — keine Einzeldateien öffnen.
+1. **Diff-Review:** Nach Änderungen **nur** den Diff als `target/review/changes.patch` erzeugen (`mkdir -p target/review && git diff <base> > target/review/changes.patch`; `<base>` z. B. `master...HEAD`, sonst `git diff`/`git diff HEAD`; `target/` ist gitignored) und diese Datei in IntelliJ öffnen (`mcp-gateway_open_file_in_editor`) — keine Einzeldateien öffnen (der MCP-Server hat kein Diff-Tool; die `.patch` liefert den Diff-View).
 2. **Feature Branch:** Vor jeder Änderung einen Branch `feature/<kurzer-text>` anlegen (mit Issue: `feature/<nummer>-<max-4-wörter>`); nie direkt auf `master`/`main` committen oder pushen.
 3. **Kein Auto-Commit/-Push:** `git commit`, `git push` und PR-Erstellung nur nach expliziter Zustimmung des Users; vor einem Push den Diff freigeben lassen.
 
@@ -22,70 +22,12 @@ sbx MCP Gateway, die direkten Host-Ports sind bewusst nicht allow-listed, Issue 
 - **Ubuntu-WSL** (User, Alternative): Die Sandbox-Befehle laufen auch aus einem Ubuntu-WSL-Setup heraus (Laufzeitumgebung dort: **Ubuntu 26.04**) — inkl. Host-MCP-Zugriff über den sbx MCP Gateway (`host.docker.internal` für Docker) und der Secret-Injection. Der Host bleibt derselbe: IntelliJ auf Windows.
 - Dokus (AGENTS.md/README) müssen **PowerShell-Syntax** verwenden.
 
-## Diff-Review in IntelliJ (Pflicht)
+## Git & Branches
 
-Nach Änderungen **nur** den Diff als **Patch-Datei** in IntelliJ öffnen — die einzelnen geänderten Dateien
-werden nicht mehr zusätzlich geöffnet (der MCP-Server hat kein Diff-Tool; `open_file_in_editor` auf eine
-`.patch`-Datei liefert den Diff-View):
-
-- Verzeichnis `target/review/` (liegt unter dem gitignorierten `target/`).
-- `mkdir -p target/review && git diff <base> > target/review/changes.patch` (`<base>` z. B. `master...HEAD`, sonst `git diff`/`git diff HEAD`).
-- Danach **nur** `target/review/changes.patch` mit `mcp-gateway_open_file_in_editor` öffnen.
-
-## Git commits (Nachfragen-Pflicht)
-
-Mache **niemals unaufgefordert Commits**: `git commit`, `git push`, PR-Erstellung und ähnliche Git-Operationen
-nur mit expliziter Zustimmung des Users ausführen. Ansonsten Änderungen stehen lassen und am Ende den User fragen,
-ob ein Commit erstellt werden soll.
-
-## Feature Branches (Pflicht)
-
-Bei **jeder Änderung** an diesem Repository immer **zuerst einen Feature Branch anlegen** (falls noch nicht
-vorhanden), dessen Name mit `feature/` beginnt (z. B. `feature/mein-feature`). Direktes Committen auf `master`
-ist nicht erlaubt. Nach Änderungen den Feature Branch committen/pushen und den User fragen, ob ein PR erstellt
-werden soll.
-
-Das gilt nur für Branches, die **der Agent selbst anlegt**. Branches, die **Renovate** (`renovate/…`) oder
-**Dependabot** (`dependabot/…`) erzeugen, sind die **Ausnahme**: nicht umbenennen, nicht löschen, nicht direkt
-darauf pushen. Sollen Änderungen an einem solchen PR gemacht werden, einen eigenen `feature/…`-Branch anlegen und
-einen separaten PR erstellen.
-
-### Kein Push auf `master`/`main` (Pflicht)
-
-Der Agent pusht **niemals** direkt auf `master`/`main` — auch nicht, wenn zuvor allgemein Commits/Pushes
-freigegeben wurden. Ausnahme ausschließlich: Der User verlangt den Push auf `master`/`main` **explizit** in
-derselben Anweisung (z. B. „push auf master"). Standard ist immer der Feature Branch + Frage nach einem PR.
-Der `.githooks/pre-push`-Hook blockt solche Pushes zusätzlich; ein Bypass (`git push --no-verify`) nur nach
-ausdrücklicher User-Anweisung.
-
-### Kein Push ohne vorherige Nachfrage (Pflicht)
-
-Jeder `git push` — auch auf einen Feature Branch — erfolgt **nur nach vorheriger, expliziter Zustimmung** des
-Users (pro Push, nicht pauschal für die Session). Nach dem Commit den User fragen, ob gepusht werden soll; ohne
-Antwort kein Push. Force-Push und `git push --no-verify` sind ebenfalls zustimmungspflichtig.
-
-**Vor jedem Push wird der Diff präsentiert**: Patch erzeugen (`mkdir -p target/review && git diff <base> > target/review/changes.patch`)
-und mit `mcp-gateway_open_file_in_editor` in IntelliJ öffnen (bzw. `git diff` ausgeben). Erst nach Freigabe des
-Diffs wird gepusht.
-
-### Lokaler Schutz (pre-push-Hook)
-
-Zusätzlich zum Server-seitigen Schutz blockiert der versionierte Hook `.githooks/pre-push` versehentliche
-direkte Pushes auf `master`/`main` **und** ausgehende Commit-Messages
-mit Co-Authoring-/AI-Attribution-Trailern (`Co-authored-by:`, `Assisted-by:`, „Generated with …"-Footer, 🤖).
-Einmalig pro Clone aktivieren:
-
-```bash
-git config core.hooksPath .githooks
-```
-
-### Co-Authoring/AI-Attribution entfernen (commit-msg-Hook)
-
-Der versionierte Hook `.githooks/commit-msg` entfernt solche Trailer **beim Committen** (`.githooks` via
-`core.hooksPath`). In der **Sandbox** wird derselbe Hook als **globaler** Hook für den `agent`-User installiert
-(`~/.config/git/hooks/commit-msg` + `git config --global core.hooksPath`, via `install-tooling-user.sh`), damit
-Agent-Commits in allen Repos bereinigt werden. Hinweis: ein globales `core.hooksPath` ersetzt die Hook-Suche,
-d.h. repo-lokale `.git/hooks` werden in der Sandbox ignoriert (Repos mit eigenem `core.hooksPath` behalten ihre).
+- **Renovate/Dependabot-Branches** (`renovate/…`, `dependabot/…`) sind die Ausnahme von Regel 2: nicht umbenennen, nicht löschen, nicht direkt darauf pushen. Sollen Änderungen an einem solchen PR gemacht werden, einen eigenen `feature/…`-Branch anlegen und einen separaten PR erstellen.
+- **Push:** Jeder `git push` — auch auf einen Feature Branch — nur nach vorheriger, expliziter Zustimmung (pro Push, nicht pauschal). Auch wenn zuvor Commits/Pushes freigegeben wurden, niemals direkt auf `master`/`main` pushen; Ausnahme nur, wenn der User das **in derselben Anweisung explizit** verlangt. Force-Push und `git push --no-verify` ebenfalls nur nach ausdrücklicher Anweisung; vor dem Push den Diff präsentieren (Regel 1).
+- **Hooks (mechanisch erzwungen):** Aktiv via `core.hooksPath`; in der Sandbox als globaler Hook für den `agent`-User installiert (`install-tooling-user.sh`, ersetzt dort die repo-lokalen `.git/hooks`). `.githooks/pre-push` blockt direkte Pushes auf `master`/`main`, Branch-Namen außerhalb `feature/*`/`dependabot/*`/`renovate/*` (Ausnahme `development` nur `apifirst-sb`) und Co-Authoring-/AI-Attribution-Trailer in ausgehenden Commits; `.githooks/commit-msg` entfernt solche Trailer beim Committen. Pro Clone aktivieren mit `git config core.hooksPath .githooks`.
+- **Nicht per Hook erzwingbar:** User-Zustimmung (Regel 3) und Diff-Review (Regel 1) bleiben manuelle Pflichten.
 
 ### Feature Branch mit GitHub-Issue (Zusatzregel)
 
@@ -204,15 +146,15 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
 - `--skills=off` gehört in **jedes** `sbx run`/`sbx create`: der Host-Shared-Skills-Store wird nicht gemountet (Trust Boundary); die Kit-Skills kommen aus `dboeckli/ai-agent-skills`, nicht vom Host. Nur bei Sandbox-Erstellung wirksam — bestehende Sandbox neu erstellen. Doku: https://docs.docker.com/ai/sandboxes/workflows/agent-skills/
 - ctx7 ist im Kit-Image eingebacken (`npm install -g ctx7` im Dockerfile); `npx ctx7 setup --opencode` konfiguriert nur ctx7 für OpenCode (nicht Teil des Kits)
 - `npx ctx7 docs /docker/docs <query>` — sbx CLI / sandbox documentation (ctx7 library ID: `/docker/docs`; deckt Commands/Flags + Manuels ab — inkl. generierter CLI-Referenz `data/sbx_cli/*.yaml` —, indexiert aber den Docs-`main`-Branch statt unseres Pins; `/docker/sbx-releases` liefert nur Installation/Releases. Exakte `--help`-Dumps der gepinnten Version: `~/sbx-cli.md`)
-- `python local-test/local-test-kits.py` — automate the 5 scenarios (OpenCode v3/Claude v3/Mammouth/Mistral Vibe/Pi): validate kits, check secrets, create sandboxes, run startup checks (**inkl. MCP-Client-Verdrahtung pro Sandbox**: `mcp-client` + `mcp-tools` via `MCP_CHECK_DEEP=1`), remove sandboxes (`--keep` to keep them)
+- `python local-test/local-test-kits.py` — automate the 6 scenarios (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi): validate kits, check secrets, create sandboxes, run startup checks (**inkl. MCP-Client-Verdrahtung pro Sandbox**: `mcp-client` + `mcp-tools` via `MCP_CHECK_DEEP=1`), remove sandboxes (`--keep` to keep them)
 - `python local-test/local-test-kits.py --ci` — CI mode (used by GitHub Actions `.github/workflows/e2e.yml`): fake API keys, no real mammouth/mistral API call (only proxy env wiring)
-- `python local-test/local-test-kits.py --validate-only` — only `sbx kit validate` (all kits), no secrets check; v3 kits are always validated through the kit builder (also in full runs; `--skip-v3-builder` falls back to the offline probe for CI scenario runs) (`sbx kit validate ./<kit>/` without `--offline`, builder sandbox `sbx-kit-builder`; falls back to the offline probe with a warning when Docker/KVM is unavailable). No sandbox start (default is starting the sandboxes); includes the Stack Exchange + sbx CLI offline-doc update checks, the install-script sync check, die **Pin-Checks** (`OPENCODE_VERSION` [OpenCode-CLI, npm `opencode-ai`, 1.x] und `CLAUDE_VERSION` [Claude-CLI, npm `@anthropic-ai/claude-code`] in `local-test-kits.py` gegen `validate.yml`/`e2e.yml` + Dockerfile-Pins; Basis aller Custom-Workload-Kits = Docker-verwaltete `docker.io/sbx/shell-docker-image:latest`, Issue #254), den **Mammouth-CLI-Versions-Check** (Pin vs. latest GitHub-Release `mammouth-ai/code`), den **Mistral-Vibe-Versions-Check** (Dockerfile-Pin + spec-Image-Tag + gemeinsame Custom-Workload-Basis vs. latest PyPI `mistral-vibe`), den **Docker-MCP-Server-Versions-Check** (Pin PyPI `mcp-server-docker-dboeckli==<v>` in `docs/mcp/docker-mcp-server.md` + README vs. latest PyPI-Version, Issue #250/#286), den **Bruno-CLI-Versions-Check** (Pin `@usebruno/cli@<v>` in allen vier Kit-Specs + Tooling-Dockerfiles, Drift-Check + latest npm), den **MCP-Inspector-Versions-Check** (`@modelcontextprotocol/inspector@<v>`, Issue #231, gleiches Muster), den **Pi-Versions-Check** (Descriptor/Dockerfile-Pin + gemeinsame Custom-Workload-Basis vs. latest npm `@earendil-works/pi-coding-agent`) und den **Node-Baseline-Check** (Issue #138: prüft per Docker best-effort die Node-Version der Basis `docker.io/sbx/shell-docker-image:latest`; warnt, sobald sie ≥ 24 sind → dann `install-tooling.sh node` + `nodejs.org`-Allowlist entfernen)
+- `python local-test/local-test-kits.py --validate-only` — only `sbx kit validate` (all kits), no secrets check; v3 kits are always validated through the kit builder (also in full runs; `--skip-v3-builder` falls back to the offline probe for CI scenario runs) (`sbx kit validate ./<kit>/` without `--offline`, builder sandbox `sbx-kit-builder`; falls back to the offline probe with a warning when Docker/KVM is unavailable). No sandbox start (default is starting the sandboxes); includes the Stack Exchange + sbx CLI offline-doc update checks, the install-script sync check, die **Pin-Checks** (`OPENCODE_VERSION` [OpenCode-CLI, npm `opencode-ai`, 1.x], `OPENCODE2_VERSION` [npm `@opencode/cli`, 2.x] und `CLAUDE_VERSION` [Claude-CLI, npm `@anthropic-ai/claude-code`] direkt am Kit-Dockerfile-`ARG` — Single Source of Truth, Issue #184, keine Duplikate in Workflows/`local-test-kits.py`; Basis aller Custom-Workload-Kits = Docker-verwaltete `docker.io/sbx/shell-docker-image:latest`, Issue #254), den **Mammouth-CLI-Versions-Check** (Pin vs. latest GitHub-Release `mammouth-ai/code`), den **Mistral-Vibe-Versions-Check** (Dockerfile-Pin + spec-Image-Tag + gemeinsame Custom-Workload-Basis vs. latest PyPI `mistral-vibe`), den **Docker-MCP-Server-Versions-Check** (Pin PyPI `mcp-server-docker-dboeckli==<v>` in `docs/mcp/docker-mcp-server.md` + README vs. latest PyPI-Version, Issue #250/#286), den **Bruno-CLI-Versions-Check** (Pin `@usebruno/cli@<v>` in allen Kit-Dockerfiles, Drift-Check + latest npm), den **MCP-Inspector-Versions-Check** (`@modelcontextprotocol/inspector@<v>`, Issue #231, gleiches Muster), den **Pi-Versions-Check** (Descriptor/Dockerfile-Pin + gemeinsame Custom-Workload-Basis vs. latest npm `@earendil-works/pi-coding-agent`) und den **Node-Baseline-Check** (Issue #138: prüft per Docker best-effort die Node-Version der Basis `docker.io/sbx/shell-docker-image:latest`; warnt, sobald sie ≥ 24 sind → dann `install-tooling.sh node` + `nodejs.org`-Allowlist entfernen)
 - `python local-test/regenerate-sbx-doc.py [<version>]` — regenerate `opencode-v3-agent/files/home/sbx-cli.md` (all `--help` outputs) from the pinned `docker/sbx-releases` release binary and sync all six kit copies (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi) (default: `SBX_VERSION` from `.github/workflows/validate.yml`; pass an explicit version like `v0.39.0` to override). `local-test-kits.py --validate-only` fails when the documented version diverges from the (Renovate-managed) pin and tells you to run this script
 
 
 ## Image-Versionierung (Agent-Images)
 
-Betrifft `sbx-opencode`, `sbx-claude`, `sbx-mammouth`, `sbx-mistral-vibe` und `sbx-pi-agent`.
+Betrifft `sbx-opencode`, `sbx-opencode2`, `sbx-claude`, `sbx-mammouth`, `sbx-mistral-vibe` und `sbx-pi-agent`.
 Basis-Version `<basever>`:
 - **opencode-v3**: `OPENCODE_VERSION` (OpenCode-CLI, npm `opencode-ai`, bewusst 1.x) = `ARG OPENCODE_VERSION`; Basis `docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789` (datierter Tag + Digest gepinnt; Renovate, Issue #254)
 - **opencode2-v3**: `OPENCODE2_VERSION` (OpenCode-2-CLI, npm `@opencode/cli`, bewusst 2.x; Plugin-API `@opencode/plugin`, native `providers`/`permissions`/`mcp.servers`, TUI `cli.json`) = `ARG OPENCODE2_VERSION`; Basis `docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789` (datierter Tag + Digest gepinnt; Renovate, Issue #254/#266)
@@ -228,9 +170,7 @@ und `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`op
 **Registry (zentraler Umschalter):** Alle Images liegen unter dem Prefix `IMAGE_PREFIX` (Registry + Namespace
 [+ Repo] ohne Image-Namen; Image = `<IMAGE_PREFIX>/sbx-<name>:<tag>`). Default Docker Hub
 `vars.IMAGE_PREFIX` (CI, Fallback im Workflow = Docker Hub), Env `IMAGE_PREFIX` (`local-test-kits.py` + `local-test/build-and-publish-*.py`),
-`args.imagePrefix` (`mammouth-agent`/`mistral-vibe-agent` spec, via `--kit-arg imagePrefix=…`). Umschalten =
-
-→ bandwidth `percentage_used` < 100, sonst `HTTP 402`), dann `IMAGE_PREFIX` (Repo-Variable/Env) explizit auf
+`args.imagePrefix` (`mammouth-agent`/`mistral-vibe-agent` spec, via `--kit-arg imagePrefix=…`). Umschalten = Repo-Variable/Env setzen (Default = Docker Hub).
 
 | Kontext | Auslöser | Tag(s) |
 |---------|----------|--------|
@@ -243,8 +183,8 @@ und `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`op
 Verwendung:
 - `:local` → `local-test-kits-{opencode-v3,opencode2,claude-v3,mammouth,mistral-vibe,pi}` (Default von `OPENCODE_V3_IMAGE_TAG`, `OPENCODE2_IMAGE_TAG`,
   `CLAUDE_V3_IMAGE_TAG`, `MAMMOUTH_IMAGE_TAG`, `VIBE_IMAGE_TAG`, `PI_IMAGE_TAG`).
-- Release-Tag `<basever>` bzw. Remote `:latest` (README/AGENTS-Startcommands, z. B. `…:1.19.5` für
-  OpenCode v3 bzw. `…:0.10.0` für Claude v3/Mistral Vibe/Mammouth).
+- Release-Tag `<basever>` bzw. Remote `:latest` (README/AGENTS-Startcommands, z. B. `…:1.19.6` für
+  OpenCode v3, `…:2.4.6` für OpenCode 2, `…:2.1.341` für Claude v3, `…:3.2.3` für Mistral Vibe bzw. `…:1.18.31.2` für Mammouth).
 - e2e-Szenario (`<AGENT>_IMAGE_TAG`): auf `master`/`schedule` der Release-Tag `<basever>` (= `version_tag`-Output
   des Publish-Jobs), auf **Branches/PRs das publizierte Master-`:latest`** (Branch-Images werden nicht gepusht).
   Das frisch gebaute Branch-Image prüft stattdessen der Build-Job selbst auf den Pin (`load` +
@@ -256,6 +196,7 @@ Eigenschaften:
   ein Master-Publish **überschreibt** `<basever>` und `:latest` (Tags sind nicht unveränderlich).
 - Feature-/PR-Tags sind durch `<slug>.<ts>` eindeutig; der bewegliche `<slug>`-Tag zeigt auf den letzten
   Build des Branch. `:latest` gibt es nur auf master.
+
 ## Testing (lokale Verifikation per IntelliJ Run-Configs)
 
 > **Wichtig:** In der Sandbox-Laufzeit ist `sbx` **nicht** verfügbar (nicht im Sandbox-Image installiert — unabhängig
@@ -264,13 +205,13 @@ Eigenschaften:
 > `mcp__mcp-gateway__execute_run_configuration`) mit den Run-Configs in `.run/`.
 > `idea_execute_run_configuration` (Legacy-Name der Direkt-Config) ist dabei nicht mehr relevant.
 > Der Aufruf mit der Config **ohne** `waitForExit=false` timeout't nach 15 min, obwohl der Test
-> (~8 min) evtl. noch läuft — dann Prozessstatus via `idea_execute_terminal_command` + `Get-Process python` prüfen.
+> (~8 min) evtl. noch läuft — dann Prozessstatus via `mcp-gateway_execute_terminal_command` + `Get-Process python` prüfen.
 
 IntelliJ Run-Configs (`.run/*.run.xml`; die `local-test-kits-*` rufen `local-test/local-test-kits.py` auf, die `build-and-publish-*-image`-Configs die jeweiligen Publish-Skripte):
 
 | Config | PARAMETERS | Zweck |
 |--------|-----------|-------|
-| `local-test-kits-full` | *(leer)* | Alle 5 Szenarien (OpenCode v3/Claude v3/Mammouth/Mistral Vibe/Pi): validate + Secrets + Sandbox |
+| `local-test-kits-full` | *(leer)* | Alle 6 Szenarien (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi): validate + Secrets + Sandbox |
 | `local-test-kits-validate-only` | `--validate-only` | Nur `sbx kit validate` (alle Kits; v3 via Kit-Builder), keine Sandbox |
 | `local-test-kits-opencode-v3` | `opencode-v3` | Nur OpenCode-v3-Workload (Sandbox) |
 | `local-test-kits-opencode2` | `opencode2` | Nur OpenCode-2-Workload (Sandbox) |
@@ -311,6 +252,7 @@ python local-test\local-test-kits.py opencode2         # nur OpenCode-2-Workload
 python local-test\local-test-kits.py claude-v3         # nur Claude-v3-Workload
 python local-test\local-test-kits.py mammouth          # nur Mammouth-Sandbox
 python local-test\local-test-kits.py mistral-vibe      # nur Mistral-Vibe-Sandbox
+python local-test\local-test-kits.py pi                # nur Pi-Sandbox
 python local-test\local-test-kits.py                   # alle Szenarien
 ```
 
@@ -347,7 +289,7 @@ Startup-Check prüft IntelliJ deshalb ausschließlich über den Gateway (`mcp-id
 > JSON-RPC-Client — nützlich zum Debuggen, aber ebenfalls ein Weg an der Whitelist vorbei.
 
 Der Zugriff auf die IntelliJ-MCP-Tools ist für **OpenCode v3, OpenCode 2, Claude Code v3,
-Mammouth Code und Mistral Vibe (Agent-Kits)** per **Whitelist** eingeschränkt — Deny-by-Default, standardmäßig
+Mammouth Code, Mistral Vibe und Pi (Agent-Kits)** per **Whitelist** eingeschränkt — Deny-by-Default, standardmäßig
 nur lesende Operationen erlaubt (K8s-Schreib-/Exec-Tools bei OpenCode v3/OpenCode 2/Mammouth/Claude v3 per `ask` freigebbar, siehe unten).
 Die Config liegt je Agent-Location vor:
 
@@ -415,7 +357,7 @@ stehen im generierten Report `docs/mcp/permissions-report.md` — neue Gateway-T
 > **`sbx secret` (v0.38+):** Seit v0.38 ist das `-g`-Flag bei `sbx secret set` entfernt — Service-Secrets sind
 > standardmäßig **global**, der Service ist ein Positionsargument (`sbx secret set github` statt
 > `sbx secret set -g github`). Mit `--sandbox <name>` wird ein Secret auf eine Sandbox gescoped.
-> Kit-deklarierte Services (context7, deepseek, openrouter, mammouth, github-maven) funktionieren identisch zu den Built-ins.
+> Kit-deklarierte Services (context7, deepseek, openrouter, google, mammouth, zai, stackoverflow, sonarcloud, github-maven) funktionieren identisch zu den Built-ins.
 > **Neu:** Third-Party-v2-Kits benötigen pro Service ein **Credential-Binding** (`credentials.yaml`,
 > Windows: `%APPDATA%\sbx\credentials.yaml`) — beim ersten Lauf interaktiv abgefragt, in CI vorab anlegen.
 
@@ -706,7 +648,7 @@ Network-Allowlist. Der e2e-Check (`local-test-kits.py`) prüft `using-superpower
 
 ## Dual agent support
 
-Das Kit funktioniert mit **OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe und Pi** (alles v3-Workloads) – der Agent wird vom jeweiligen Kit-Image beim `sbx run` bestimmt. Die **Versionen sind gepinnt**: alle sechs basieren auf der Docker-verwalteten `docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789` (datierter Tag + Digest gepinnt; Renovate, Issue #254) und pinnen ihre jeweilige CLI (`OPENCODE_VERSION` npm `opencode-ai` 1.x; `OPENCODE2_VERSION` npm `@opencode/cli` 2.x; `CLAUDE_VERSION` npm `@anthropic-ai/claude-code`; `MAMMOUTH_VERSION`; `VIBE_VERSION`; `PI_VERSION`) — zentrale Source of Truth: `OPENCODE_VERSION`/`CLAUDE_VERSION` in `.github/workflows/validate.yml`/`e2e.yml` (Renovate); alle Kits als v3-Workload via Descriptor/Dockerfile. `local-test-kits.py --validate-only` **warnt** (gelb), sobald eine neuere OpenCode-1.x-/OpenCode-2.x-/Template-/CLI-Version existiert. Die Images müssen vor dem Start publiziert sein: CI via `.github/workflows/build-and-publish-{opencode-v3,opencode2,claude-v3,mammouth,mistral-vibe,pi}-image.yml` (`workflow_dispatch`/Push auf `master`), lokal via Run-Config `build-and-publish-<name>-image` (setzen zusätzlich den beweglichen Tag `:local`).
+Das Kit funktioniert mit **OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe und Pi** (alles v3-Workloads) – der Agent wird vom jeweiligen Kit-Image beim `sbx run` bestimmt. Die **Versionen sind gepinnt**: alle sechs basieren auf der Docker-verwalteten `docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789` (datierter Tag + Digest gepinnt; Renovate, Issue #254) und pinnen ihre jeweilige CLI (`OPENCODE_VERSION` npm `opencode-ai` 1.x; `OPENCODE2_VERSION` npm `@opencode/cli` 2.x; `CLAUDE_VERSION` npm `@anthropic-ai/claude-code`; `MAMMOUTH_VERSION`; `VIBE_VERSION`; `PI_VERSION`) — zentrale Source of Truth: der jeweilige Kit-Dockerfile-`ARG` (Renovate-managed, Issue #184); alle Kits als v3-Workload via Descriptor/Dockerfile. `local-test-kits.py --validate-only` **warnt** (gelb), sobald eine neuere OpenCode-1.x-/OpenCode-2.x-/Template-/CLI-Version existiert. Die Images müssen vor dem Start publiziert sein: CI via `.github/workflows/build-and-publish-{opencode-v3,opencode2,claude-v3,mammouth,mistral-vibe,pi}-image.yml` (`workflow_dispatch`/Push auf `master`), lokal via Run-Config `build-and-publish-<name>-image` (setzen zusätzlich den beweglichen Tag `:local`).
 
 ```powershell
 sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check
@@ -722,12 +664,13 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
     --static-mcp idea,k8s,docker
 ```
 
-Alle fünf erhalten dieselben Tools (JDK, Maven, Docker CLI, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
+Alle sechs erhalten dieselben Tools (JDK, Maven, Docker CLI, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
 Host-MCP-Server (IntelliJ / Kubernetes / Docker) via **sbx MCP Gateway**
 (Voraussetzung: einmalig `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, `sbx mcp add k8s …`
 und `sbx mcp add docker …`, Sandbox mit `--static-mcp idea,k8s,docker` erzeugen oder `sbx mcp load <name> --sandbox`).
 Die jeweilige Config wird automatisch gelesen:
 - OpenCode v3 (Workload `opencode-v3-agent/`): `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — Modell `deepseek/deepseek-flash` (DeepSeek V4.1 Flash)
+- OpenCode 2 (Workload `opencode2-v3-agent/`): `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — Modell `deepseek/deepseek-flash`
 - Claude Code v3 (Workload `claude-v3-agent/`): `~/.claude/settings.json` + `~/.claude/CLAUDE.md` (via `agent-context`) + `~/.claude.json` (MCP-Gateway) — dieselben Kit-Felder; der Entrypoint `claude-entrypoint` merged Settings + Gateway vor dem CLI-Start, die Hooks/statusLine kommen aus `/etc/claude-code/managed-settings.json`.
 - Mammouth Code: `~/.config/mammouth/opencode.jsonc` + `~/.config/mammouth/AGENTS.md` (nur Agent-Kit)
 - Mistral Vibe: `~/.vibe/config.toml` (MCP-Gateway) + `~/.vibe/hooks.toml` (Read-only-Guard) + `~/.vibe/AGENTS.md` (nur Agent-Kit)
@@ -754,26 +697,27 @@ Die jeweilige Config wird automatisch gelesen:
 
 | Tool | Source |
 |------|--------|
-| Node.js 26.13.1 | nodejs.org (`/opt/node` → Symlinks in `/usr/local/bin`; npm-CLIs wie renovate ≥43) |
+| Node.js 26.15.0 | nodejs.org (`/opt/node` → Symlinks in `/usr/local/bin`; npm-CLIs wie renovate ≥43) |
 | Liberica JDK 25.0.5+11 | GitHub Releases (bell-sw) — alle Kits; alle JDK-Binaries (`java`, `javac`, `jar`, `javadoc`, `jshell`, `keytool`, …) via Symlink in `/usr/local/bin` |
-| Apache Maven 3.10.1 | dlcdn.apache.org (Fallback archive.apache.org) |
-| uv 0.13.8 (inkl. `uvx`) | GitHub Releases (astral-sh/uv) — Kit-Install, ersetzt das Base-uv 0.13.4, dessen CPython-Index bei 3.12.15 endet (Issue #284) |
-| Docker CLI 29.9.3 | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; Issue #254) |
+| Apache Maven 3.10.2 | dlcdn.apache.org (Fallback archive.apache.org) |
+| uv 0.13.14 (inkl. `uvx`) | GitHub Releases (astral-sh/uv) — Kit-Install, ersetzt das Base-uv 0.13.4, dessen CPython-Index bei 3.12.15 endet (Issue #284) |
+| Docker CLI 29.10.1 | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; Issue #254) |
 | Docker Compose (Plugin, Version variabel) | `install-tooling.sh` (Renovate; `/usr/local/lib/docker/cli-plugins/docker-compose`) |
 | kubectl (latest stable) | dl.k8s.io (Build: v1.37.2) |
-| Helm 4.3.2 | get.helm.sh |
+| Helm 4.3.3 | get.helm.sh |
 | Apache Kafka CLI 4.4.0 (Scala 2.13) | dlcdn.apache.org (Fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin`) |
 | ctx7 | npm |
 | skills | npm (vercel-labs) |
 | prettier | npm |
 | renovate | npm |
-| Bruno CLI (`bru`) 4.3.0 | npm (`@usebruno/cli`, gepinnt; Renovate-Custom-Manager) |
-| MCP Inspector CLI (`mcp-inspector`) 2.13.0 | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
-| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) 2.13.0 | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
+| Bruno CLI (`bru`) 4.4.0 | npm (`@usebruno/cli`, gepinnt; Renovate-Custom-Manager) |
+| MCP Inspector CLI (`mcp-inspector`) 2.19.0 | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
+| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) 2.19.0 | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
 
-> **opencode-v3/mammouth/mistral-vibe/pi (Issue #254):** Alle vier basieren auf `docker.io/sbx/shell-docker-image:latest` —
-> Node/npm, Docker CLI, Compose, Buildx, Python und Go kommen aus dem Base-Image und werden **nicht** neu
-> installiert. Die Kit-Tooling-Schleife installiert `node shfmt uv jdk maven kubectl helm kafka` (JDK = Liberica,
+> **Alle sechs v3-Kits (Issue #254):** Alle basieren auf `docker.io/sbx/shell-docker-image:latest` —
+> Docker CLI, Compose, Buildx, Python und Go kommen aus dem Base-Image und werden **nicht** neu
+> installiert. Die Kit-Tooling-Schleife installiert `node shfmt uv jdk maven kubectl helm kafka` (Node via nodejs.org;
+> der Installer überspringt den Download, wenn das Base-Image schon Node >= 24 mitbringt; JDK = Liberica
 > wie in allen Kits; uv gepinnt >= 0.13.8 inkl. `uvx`, Issue #284 — das Base-uv 0.13.4 kennt CPython 3.12.16 noch nicht).
 
 > **`npm_config_bin_links`:** Die npm-Install-Kommandos laufen mit explizitem Prefix
@@ -784,7 +728,7 @@ Die jeweilige Config wird automatisch gelesen:
 > `export npm_config_bin_links=...` vor npm- oder Build-Kommandos nötig (redundant).**
 > Siehe dazu auch `README.md` → "npm bin-links: Install vs. Laufzeit".
 
-> **Helm 4:** `helm` und `helm4` zeigen beide auf Helm 4.3.2 (`/usr/local/bin/helm`; `helm4` ist ein Symlink darauf). Renovate trackt die Version über `HELM_VER`.
+> **Helm 4:** `helm` und `helm4` zeigen beide auf Helm 4.3.3 (`/usr/local/bin/helm`; `helm4` ist ein Symlink darauf). Renovate trackt die Version über `HELM_VER`.
 
 > **Apache Kafka CLI:** Die Kafka-Distribution liegt unter `/opt/kafka`; `install-tooling.sh` legt für jedes
 > `bin/*.sh` einen Wrapper in `/usr/local/bin` an, der das Skript per absolutem Pfad ausführt (die Skripte
@@ -869,7 +813,7 @@ sbx exec mistral-vibe-sandbox bash -c 'curl -s https://api.mistral.ai/v1/models 
 
 ## Netzwerk-Policy (Deny-by-Default)
 
-- **Quelle**: `network-policy@1` im jeweiligen v3-Descriptor (OpenCode v3/Claude v3/Mammouth/Mistral Vibe/Pi). Nur gelistete
+- **Quelle**: `network-policy@1` im jeweiligen v3-Descriptor (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi). Nur gelistete
   Domains sind erreichbar, alles andere → HTTP 403.
 - **Enforcement**: Nicht das Kit, sondern die Sandbox selbst erzwingt die Liste — über den **Sandbox-Proxy**
   (`mcp-gateway`, `mcp-gateway.docker.internal`). Er ist der einzige Netzwerk-Ausgang; `sbx` trägt ihn für seine **unterstützten Agenten**
@@ -878,7 +822,7 @@ sbx exec mistral-vibe-sandbox bash -c 'curl -s https://api.mistral.ai/v1/models 
   **Credential-Injection** (`proxy-managed`-Platzhalter → echter Key, siehe Auth-Abschnitte oben).
 - **`files/home/.../network-policy.md` ist rein informativ**: Nur Doku der Allow-Liste in den Agent-Instructions
   (damit der Agent geblockte Calls vermeidet). Erzwingt nichts. Bei Änderungen an `permissions.network.allow`
-  synchron aktualisieren (4 Dateien: OpenCode, Claude, Mammouth, Mistral Vibe; Pi hat keine `network-policy.md`-Kopie — die Allowlist steht im v3-Descriptor).
+  synchron aktualisieren (5 Dateien: OpenCode v3, OpenCode 2, Claude, Mammouth, Mistral Vibe; Pi hat keine `network-policy.md`-Kopie — die Allowlist steht im v3-Descriptor).
 
 ## Docker Sandbox / sbx Dokumentation
 

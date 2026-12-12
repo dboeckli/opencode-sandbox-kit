@@ -113,7 +113,7 @@ uv python install 3.12.16
 ```
 
 Ältere, bereits gebaute Images: Image neu bauen/pullen (Kit-Update). Workaround ohne Rebuild
-(aus Issue #284): uv 0.13.8 nach `~/.local/bin` entpacken und `export PATH="$HOME/.local/bin:$PATH"`
+(aus Issue #284): uv 0.13.14 nach `~/.local/bin` entpacken und `export PATH="$HOME/.local/bin:$PATH"`
 setzen.
 
 ### Veraltete CA-Zertifikate in bestehenden Sandboxes (Issue #202)
@@ -288,7 +288,8 @@ Mistral Vibe wird über das **dedizierte Agent-Kit** (`mistral-vibe-agent/`,
 
 Das OpenCode-v3-Image basiert auf Dockers `docker.io/sbx/shell-docker-image:latest` (ohne Agent) und
 installiert die OpenCode-CLI beim Image-Build per npm (`opencode-ai@OPENCODE_VERSION`, bewusst 1.x). Die
-Version ist damit über `OPENCODE_VERSION` (Dockerfile + `local-test-kits.py` + Workflows) gepinnt — für ein
+Version ist damit ausschließlich über den `ARG OPENCODE_VERSION` im Kit-Dockerfile gepinnt (Single Source of
+Truth, Renovate-managed, Issue #184) — für ein
 Update den Pin anheben und das Image neu bauen (`build-and-publish-opencode-v3-image.yml`), nicht in der
 Sandbox `npm install -g` ausführen (das würde beim nächsten Start überschrieben/abweichen).
 

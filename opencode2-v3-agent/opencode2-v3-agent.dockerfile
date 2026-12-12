@@ -29,8 +29,8 @@
 #   docker buildx build ./opencode2-v3-agent -f ./opencode2-v3-agent/opencode2-v3-agent.yaml \
 #     -t <IMAGE_PREFIX>/sbx-opencode2:local --load
 #
-# ARG OPENCODE2_VERSION must mirror OPENCODE2_VERSION in local-test-kits.py and
-# validate.yml/e2e.yml (Renovate-managed; 2.x line).
+# ARG OPENCODE2_VERSION is the single source of truth for the CLI pin (Renovate-managed;
+# 2.x line) — CI/tests read it from here (Issue #184).
 
 ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789
 FROM ${BASE_IMAGE}

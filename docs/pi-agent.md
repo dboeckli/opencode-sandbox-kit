@@ -40,9 +40,9 @@ v3-Besonderheiten gegenüber den v2-Kits:
 
 Das Image nutzt dieselben Skripte und Versionen wie die anderen Kits:
 
-- Node 26.13.1, shfmt 3.15.0, Liberica JDK 25.0.5+11, Maven 3.10.1, uv 0.13.8 inkl. `uvx`
-  (`install-tooling.sh uv`, Issue #284), Docker CLI 29.9.3 (Base-Image),
-  Compose 5.7.0 (Base-Image), kubectl (stable), Helm 4.3.2, Kafka 4.4.0
+- Node 26.15.0, shfmt 3.15.0, Liberica JDK 25.0.5+11, Maven 3.10.2, uv 0.13.14 inkl. `uvx`
+  (`install-tooling.sh uv`, Issue #284), Docker CLI 29.10.1 (Base-Image),
+  Compose 5.8.1 (Base-Image), kubectl (stable), Helm 4.3.3, Kafka 4.4.0
 - apt: `jq`, `python3`, `python3-pip`, `python3-yaml`, `libatomic1`
 - `fd` + `ripgrep` (Pi lädt sie sonst beim ersten Start nach `~/.pi/agent/bin`)
 - Node 26 (via `install-tooling.sh node`; die shell-docker-image-Basis bringt Node 22 mit)

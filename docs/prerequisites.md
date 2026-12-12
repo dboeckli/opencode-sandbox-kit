@@ -57,27 +57,28 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 
 | Tool | Version | Pfad |
 |------|---------|------|
-| Node.js | 26.13.1 | `/opt/node`, Symlinks `/usr/local/bin/{node,npm,npx,corepack}` (npm-CLIs wie renovate ≥43) |
+| Node.js | 26.15.0 | `/opt/node`, Symlinks `/usr/local/bin/{node,npm,npx,corepack}` (npm-CLIs wie renovate ≥43) |
 | Liberica JDK | 25.0.5+11 | `/usr/local/java` (`JAVA_HOME`) — alle Kits; alle JDK-Binaries via Symlink in `/usr/local/bin` |
-| Apache Maven | 3.10.1 | `/opt/maven`, Symlink `/usr/local/bin/mvn` |
-| uv | 0.13.8 (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv 0.13.4, Issue #284) |
-| Docker CLI | 29.9.3 | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; isolierter Daemon in der Sandbox-VM) |
+| Apache Maven | 3.10.2 | `/opt/maven`, Symlink `/usr/local/bin/mvn` |
+| uv | 0.13.14 (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv 0.13.4, Issue #284) |
+| Docker CLI | 29.10.1 | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; isolierter Daemon in der Sandbox-VM) |
 | Docker Compose | variabel (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
 | kubectl | latest stable | `/usr/local/bin/kubectl` (Build: v1.37.2) |
-| Helm | 4.3.2 | `/usr/local/bin/helm` (+ `helm4` Symlink) |
+| Helm | 4.3.3 | `/usr/local/bin/helm` (+ `helm4` Symlink) |
 | Apache Kafka CLI | 4.4.0 (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
 | shfmt | 3.15.0 | `/usr/local/bin/shfmt` |
 | ctx7 | latest | npm global (`/usr/local/share/npm-global/bin`) |
 | skills | latest | npm global (vercel-labs) |
 | prettier | latest | npm global |
 | renovate | latest | npm global |
-| Bruno CLI (`bru`) | 4.3.0 | npm global (`@usebruno/cli`, gepinnt; Renovate) |
-| MCP Inspector CLI (`mcp-inspector`, `mcpdo`) | 2.13.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
+| Bruno CLI (`bru`) | 4.4.0 | npm global (`@usebruno/cli`, gepinnt; Renovate) |
+| MCP Inspector CLI (`mcp-inspector`, `mcpdo`) | 2.19.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
 | jq, python3, pip, python3-yaml | distro | apt |
 
 > **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789` (datierter Tag + Digest gepinnt; Renovate) —
-> Node/npm, Docker CLI, Compose und Buildx kommen aus dem Base-Image; Liberica JDK, Maven, uv (inkl. `uvx`,
-> Issue #284), Node-Pin usw. installiert weiterhin `install-tooling.sh` (wie in allen Kits).
+> Docker CLI, Compose und Buildx kommen aus dem Base-Image; Node (der Installer überspringt den Download, wenn das
+> Base-Image schon Node >= 24 mitbringt), Liberica JDK, Maven, uv (inkl. `uvx`, Issue #284) usw. installiert
+> weiterhin `install-tooling.sh` (wie in allen Kits).
 
 ### Agent-User-Tooling (`install-tooling-user.sh`, user 1000)
 
@@ -107,6 +108,6 @@ Sandbox-Proxy (`mcp-gateway`), der auch die `proxy-managed`-Credential-Injection
 ## Verifikation
 
 - Host-Validierung: `python local-test/local-test-kits.py --validate-only` (bzw. IntelliJ-Config `local-test-kits-validate-only`)
-- Volltest: `python local-test/local-test-kits.py` (alle 5 Szenarien)
+- Volltest: `python local-test/local-test-kits.py` (alle 6 Szenarien)
 - Laufzeit-Checks: `bash ~/.config/sandbox-kit/run-checks.sh` → `[startup-checks] ...`
   (Pi hat kein `run-checks.sh`; der Kit-Check prüft `~/.pi/agent/*` + `pi --version`.)
