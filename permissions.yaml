@@ -27,7 +27,7 @@
 # Curation (Issue #378): Die `groups` steuern, WELCHE Tools ein
 # Curation-/Tool-Search-Proxy (vor dem Gateway) dem Agenten ueberhaupt
 # bewirbt. Das ist orthogonal zum `effect` aus `rules` (allow/ask/deny):
-#   - visibility: default = immer angeboten, lazy = via enable_group,
+#   - visibility: default = immer angeboten, lazy = via curator_enable_group,
 #                 never  = gar nicht im Katalog (nie angeboten).
 #   - Aufloesung eines Tools: nie "never" zuerst, dann "lazy", dann
 #     "default" (erster Treffer gewinnt). So schnappen sich die breiten
@@ -42,7 +42,7 @@ default: deny
 # Curation-Gruppen (Proxy). Reihenfolge/visibility siehe Kopfkommentar.
 groups:
   # ===================================================================
-  # MCP-Server: Kubernetes (kubernetes-mcp-server) — lazy (enable_group)
+  # MCP-Server: Kubernetes (kubernetes-mcp-server) — lazy (curator_enable_group)
   # ===================================================================
   k8s:          { visibility: lazy,
                   match: ["pods_*", "resources_*", "helm_*", "namespaces_*", "nodes_*",
@@ -60,7 +60,7 @@ groups:
                           "execute_instant_query", "execute_range_query"] }
 
   # ===================================================================
-  # MCP-Server: Docker (mcp-server-docker) — lazy (enable_group)
+  # MCP-Server: Docker (mcp-server-docker) — lazy (curator_enable_group)
   # ===================================================================
   docker:       { visibility: lazy, match: ["docker_*"] }
 
@@ -76,7 +76,7 @@ groups:
                           "move_changes_to_changelist", "set_active_changelist",
                           "execute_run_configuration", "execute_terminal_command", "execute_tool",
                           "configure_python_interpreter", "air_set_session_title"] }
-  # lazy (enable_group)
+  # lazy (curator_enable_group)
   debugger:     { visibility: lazy, match: ["xdebug_*", "jvm_debug_*"] }
   db:           { visibility: lazy,
                   match: ["execute_sql_query", "execute_cross_db_query", "cancel_sql_query",
@@ -105,6 +105,15 @@ groups:
   # -> wuerde die Curation umgehen, nie bewerben.
   gateway-meta: { visibility: never, match: ["mcp-exec", "code-mode"] }
 
+  # ===================================================================
+  # Curator-Proxy-Meta-Tools (Issue #212) — default (immer verfuegbar)
+  # ===================================================================
+  # Der Curator bietet diese Meta-Tools immer an (unabhaengig von `groups`);
+  # eigene Gruppe, damit sie nicht ueber die IDE-`search_*`-Globs oder als
+  # "uncategorized" einsortiert werden. Praefix `curator_` = Server-Namespacing
+  # (der Gateway flacht Tool-Namen ab, siehe docker_*-Konvention).
+  curator:      { visibility: default, match: ["curator_search_tools", "curator_enable_group"] }
+
 rules:
   # ===================================================================
   # GLOBAL: alles verbieten, dann gezielt freigeben (last match wins).
@@ -115,8 +124,8 @@ rules:
   # Curation-Meta-Tools des Proxy (Issue #378) — immer erlaubt, damit der
   # Agent lazy-Gruppen freischalten und den Katalog durchsuchen kann.
   # ===================================================================
-  - { match: "search_tools", effect: allow }
-  - { match: "enable_group", effect: allow }
+  - { match: "curator_search_tools", effect: allow }
+  - { match: "curator_enable_group", effect: allow }
 
   # ===================================================================
   # MCP-Server: Kubernetes (kubernetes-mcp-server)

@@ -10,7 +10,7 @@
 // Pi registers gateway tools as `mcp__mcp_gateway__<tool>` (server name
 // `mcp-gateway` sanitized to `mcp_gateway`). The policy normalizes that prefix
 // to the canonical `mcp-gateway_` form used by the shared whitelist. The curator
-// meta-tools (`search_tools`/`enable_group`) are allow-listed so lazy groups can
+// meta-tools (`curator_search_tools`/`curator_enable_group`) are allow-listed so lazy groups can
 // be discovered.
 
 export interface ToolDecision {
@@ -26,6 +26,8 @@ const ALLOWED = new Set<string>([
 	"mcp-gateway_analyze_calls",
 	"mcp-gateway_api_resources_list",
 	"mcp-gateway_build_project",
+	"mcp-gateway_curator_enable_group",
+	"mcp-gateway_curator_search_tools",
 	"mcp-gateway_docker_buildx_du",
 	"mcp-gateway_docker_buildx_history",
 	"mcp-gateway_docker_buildx_inspect",
@@ -49,7 +51,6 @@ const ALLOWED = new Set<string>([
 	"mcp-gateway_docker_system_info",
 	"mcp-gateway_docker_version",
 	"mcp-gateway_docker_volume_inspect",
-	"mcp-gateway_enable_group",
 	"mcp-gateway_events_list",
 	"mcp-gateway_fetch_query_result",
 	"mcp-gateway_generate_inspection_kts_api",
@@ -103,7 +104,6 @@ const ALLOWED = new Set<string>([
 	"mcp-gateway_search_regex",
 	"mcp-gateway_search_symbol",
 	"mcp-gateway_search_text",
-	"mcp-gateway_search_tools",
 	"mcp-gateway_test_database_connection",
 	"mcp-gateway_xdebug_get_debugger_status",
 	"mcp-gateway_xdebug_get_frame_values",

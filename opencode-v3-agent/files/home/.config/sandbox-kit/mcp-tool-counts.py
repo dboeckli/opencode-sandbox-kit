@@ -11,7 +11,7 @@ Output:
   The same tokens, but the four MCP entries become
   ``name:STATUS:allow:ask:total:lazy`` where
     allow/ask/total = default-advertised tools (what the model sees now),
-    lazy            = tools available on demand via ``enable_group``.
+    lazy            = tools available on demand via ``curator_enable_group``.
   Other tokens pass through unchanged; on any problem the base tokens are
   returned unchanged.
 

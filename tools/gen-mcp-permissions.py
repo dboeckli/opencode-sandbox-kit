@@ -61,8 +61,8 @@ PI_END = "// <<< GENERATED ALLOW <<<"
 # gateway tool inventory, so the inventory-based effect map misses them. The
 # enumerated-list agents (Claude/Vibe/Pi) render from that map, so add them
 # explicitly (effect from the policy rules) -> lazy-group discovery via
-# search_tools/enable_group stays callable on those agents too.
-CURATOR_META_TOOLS = ("search_tools", "enable_group")
+# curator_search_tools/curator_enable_group stays callable on those agents too.
+CURATOR_META_TOOLS = ("curator_search_tools", "curator_enable_group")
 
 K8S_PREFIXES = ("pods_", "namespaces_", "events_", "resources_", "nodes_", "helm_",
                 "api_resources_", "projects_", "configuration_", "vm_", "tekton_",
@@ -148,7 +148,7 @@ def build_counts(resolved: dict) -> dict:
     """Per-server curation counts for the TUI (Issue #378).
 
     Visibility is the effective one (deny already folded to `never`):
-    `default` = advertised now, `lazy` = available via enable_group,
+    `default` = advertised now, `lazy` = available via curator_enable_group,
     `never` = hidden. `gateway` is the sum over all servers.
     """
     vis = ("default", "lazy", "never")
@@ -377,7 +377,7 @@ def render_report(policy: dict, effects: dict[str, str], catalog: dict) -> str:
         lines.append(f"| `{name}` | {group['visibility']} | {len(group['tools'])} | {advertised} |")
     lines.append("")
     lines.append(f"**Default beworbene Tools insgesamt: {default_advertised}.** "
-                 "`lazy`-Gruppen via `enable_group`; `never`/`deny` werden nie beworben.")
+                 "`lazy`-Gruppen via `curator_enable_group`; `never`/`deny` werden nie beworben.")
     lines.append("")
     lines.append("## Unkategorisiert (fail-closed -> `never`, bitte zuordnen)")
     lines.append("")
@@ -428,7 +428,7 @@ def outputs() -> dict[str, str]:
     inventory = load_inventory()
     effects = effect_map(policy, inventory)
     # Enumerated-list agents (Claude/Vibe/Pi) render from `effects`; add the curator
-    # meta-tools (not in the gateway inventory) so search_tools/enable_group stay
+    # meta-tools (not in the gateway inventory) so curator_search_tools/curator_enable_group stay
     # callable. The report/catalog keep the pure inventory (`effects`/`inventory`).
     guard_effects = dict(effects)
     for meta in CURATOR_META_TOOLS:

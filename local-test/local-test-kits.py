@@ -781,23 +781,23 @@ def check_mcp_permissions_sync():
 
 
 def check_curator_meta_tools():
-    """Die Curator-Meta-Tools (search_tools/enable_group) sind NICHT im Gateway-Inventar.
+    """Die Curator-Meta-Tools (curator_search_tools/curator_enable_group) sind NICHT im Gateway-Inventar.
     Die enumerierten-list-Agenten (Claude/Vibe/Pi) rendern aus dem Inventar und muessen
     sie daher explizit erlauben — sonst ist die lazy-Gruppen-Erkennung blockiert
     (Issue #198). Prueft, dass sie in den generierten Allow-Listen stehen."""
     checks = {
         "claude settings.json": (
             os.path.join(ROOT, "claude-v3-agent/files/home/.claude/settings.json"),
-            '"mcp__mcp-gateway__search_tools"', '"mcp__mcp-gateway__enable_group"'),
+            '"mcp__mcp-gateway__curator_search_tools"', '"mcp__mcp-gateway__curator_enable_group"'),
         "claude settings.kit.json": (
             os.path.join(ROOT, "claude-v3-agent/files/home/.claude/settings.kit.json"),
-            '"mcp__mcp-gateway__search_tools"', '"mcp__mcp-gateway__enable_group"'),
+            '"mcp__mcp-gateway__curator_search_tools"', '"mcp__mcp-gateway__curator_enable_group"'),
         "vibe-mcp-guard.py": (
             os.path.join(ROOT, "mistral-vibe-agent/files/home/.config/sandbox-kit/vibe-mcp-guard.py"),
-            '"search_tools"', '"enable_group"'),
+            '"curator_search_tools"', '"curator_enable_group"'),
         "pi mcp-guard-policy.ts": (
             os.path.join(ROOT, "pi-agent/files/home/.pi/agent/lib/mcp-guard-policy.ts"),
-            '"mcp-gateway_search_tools"', '"mcp-gateway_enable_group"'),
+            '"mcp-gateway_curator_search_tools"', '"mcp-gateway_curator_enable_group"'),
     }
     problems = []
     for label, (path, *needles) in checks.items():
@@ -811,10 +811,10 @@ def check_curator_meta_tools():
             if needle not in content:
                 problems.append(f"{label} ohne {needle}")
     if problems:
-        fail("curator meta-tools (search_tools/enable_group) nicht erlaubt",
+        fail("curator meta-tools (curator_search_tools/curator_enable_group) nicht erlaubt",
              "; ".join(problems) + " — python tools/gen-mcp-permissions.py --generate")
     else:
-        pass_("curator meta-tools (search_tools/enable_group) erlaubt (Claude/Vibe/Pi)")
+        pass_("curator meta-tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
 
 
 def _http_get(url):
@@ -1628,7 +1628,7 @@ def main():
         info("==> MCP permissions sync (permissions.yaml -> 6 Agent-Configs + Deny-Report)")
         check_mcp_permissions_sync()
         print()
-        info("==> Curator-Meta-Tools (search_tools/enable_group) erlaubt (Claude/Vibe/Pi)")
+        info("==> Curator-Meta-Tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
         check_curator_meta_tools()
         print()
         info("==> e2e.yml Workflow-Referenzen (needs/uses)")

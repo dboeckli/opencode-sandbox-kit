@@ -2,7 +2,7 @@
 //
 // Starts a fake upstream MCP gateway + a curator child process pointed at it,
 // then drives a real MCP Streamable-HTTP client handshake and asserts the
-// curated surface, lazy enable_group + tools/list_changed, and policy
+// curated surface, lazy curator_enable_group + tools/list_changed, and policy
 // enforcement. Dependency-free (node:assert + global fetch), so it runs in CI
 // without network or sbx.
 //
@@ -204,7 +204,7 @@ async function run() {
     const got = names(list.msg.result.tools);
     assert.deepEqual(
       got,
-      ["enable_group", "get_symbol_info", "read_file", "search_text", "search_tools"],
+      ["curator_enable_group", "curator_search_tools", "get_symbol_info", "read_file", "search_text"],
       `default surface wrong: ${got}`,
     );
 
@@ -221,8 +221,8 @@ async function run() {
     // Enable debugger while an SSE stream is open -> list_changed + new tools.
     const sse = await openSse(url, sid);
     await sleep(150);
-    const enableDbg = await rpc(url, sid, "tools/call", { name: "enable_group", arguments: { name: "debugger" } });
-    assert.equal(enableDbg.msg.result.isError, undefined, "enable_group(debugger) ok");
+    const enableDbg = await rpc(url, sid, "tools/call", { name: "curator_enable_group", arguments: { name: "debugger" } });
+    assert.equal(enableDbg.msg.result.isError, undefined, "curator_enable_group(debugger) ok");
     const note = await sse.next(3000);
     assert.equal(note.method, "notifications/tools/list_changed", "list_changed notification");
     sse.close();
@@ -236,18 +236,18 @@ async function run() {
     assert.equal(ask.msg.result.structuredContent.forwarded, "xdebug_control_session", "ask tool forwarded (passthrough)");
 
     // enable k8s (also lazy) -> pods_list now callable.
-    await rpc(url, sid, "tools/call", { name: "enable_group", arguments: { name: "k8s" } });
+    await rpc(url, sid, "tools/call", { name: "curator_enable_group", arguments: { name: "k8s" } });
     const pods = await rpc(url, sid, "tools/call", { name: "pods_list", arguments: {} });
     assert.equal(pods.msg.result.structuredContent.forwarded, "pods_list", "k8s tool forwarded after enable");
 
-    // search_tools exposes lazy/never metadata.
-    const search = await rpc(url, sid, "tools/call", { name: "search_tools", arguments: { query: "notebook" } });
-    assert.match(search.msg.result.content[0].text, /read_notebook/, "search_tools finds notebook");
-    assert.match(search.msg.result.content[0].text, /"visibility": "never"/, "search_tools reports never");
+    // curator_search_tools exposes lazy/never metadata.
+    const search = await rpc(url, sid, "tools/call", { name: "curator_search_tools", arguments: { query: "notebook" } });
+    assert.match(search.msg.result.content[0].text, /read_notebook/, "curator_search_tools finds notebook");
+    assert.match(search.msg.result.content[0].text, /"visibility": "never"/, "curator_search_tools reports never");
 
-    // enable_group on a non-lazy group is rejected.
-    const bad = await rpc(url, sid, "tools/call", { name: "enable_group", arguments: { name: "core" } });
-    assert.equal(bad.msg.result.isError, true, "enable_group(core) rejected");
+    // curator_enable_group on a non-lazy group is rejected.
+    const bad = await rpc(url, sid, "tools/call", { name: "curator_enable_group", arguments: { name: "core" } });
+    assert.equal(bad.msg.result.isError, true, "curator_enable_group(core) rejected");
   } finally {
     child.kill("SIGKILL");
     server.close();
@@ -270,7 +270,7 @@ async function runAskDeny() {
   try {
     const sid = (await rpc(url, null, "initialize", { protocolVersion: "2025-06-18" })).sid;
     await rpc(url, sid, "notifications/initialized");
-    await rpc(url, sid, "tools/call", { name: "enable_group", arguments: { name: "debugger" } });
+    await rpc(url, sid, "tools/call", { name: "curator_enable_group", arguments: { name: "debugger" } });
     const ask = await rpc(url, sid, "tools/call", { name: "xdebug_control_session", arguments: {} });
     assert.equal(ask.msg.result.isError, true, "ask_mode=deny must reject ask tools");
   } finally {

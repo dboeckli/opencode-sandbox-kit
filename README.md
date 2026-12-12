@@ -26,7 +26,7 @@ Enthält zusätzlich dedizierte Agent-Kits:
 
 Der Agent spricht **nicht** direkt mit dem sbx MCP Gateway, sondern mit dem
 **Curation-Proxy** in der Sandbox. Der Proxy bewirbt nur die kuratierten
-Tool-Schemas, lädt Gruppen on demand (`enable_group`) und erzwingt
+Tool-Schemas, lädt Gruppen on demand (`curator_enable_group`) und erzwingt
 `permissions.yaml` (allow/ask/deny). Details: [Architektur](#architektur) weiter unten.
 
 ```mermaid
@@ -58,7 +58,7 @@ flowchart LR
 | Profil | Tools | Verhalten |
 |--------|------:|-----------|
 | **default** (immer an) | core/nav ≈ 22 | direkt im Tool-Menü des Agenten |
-| **lazy** | debugger, db, inspections, k8s, docker | erst nach `enable_group(name)` (via `notifications/tools/list_changed`) |
+| **lazy** | debugger, db, inspections, k8s, docker | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`) |
 | **never** | notebook, coverage, chrome, profiler, gateway-meta | werden nie angeboten |
 
 `permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt

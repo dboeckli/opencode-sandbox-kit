@@ -36,7 +36,7 @@ test("allows the generated read-only allow-list", () => {
 });
 
 test("allows the curator meta-tools (lazy-group discovery)", () => {
-	for (const name of ["search_tools", "enable_group"]) {
+	for (const name of ["curator_search_tools", "curator_enable_group"]) {
 		assert.equal(isAllowedTool(pi(name), {}).allowed, true, name);
 	}
 });

@@ -153,6 +153,13 @@
         "mcp-exec",
         "code-mode"
       ]
+    },
+    "curator": {
+      "visibility": "default",
+      "match": [
+        "curator_search_tools",
+        "curator_enable_group"
+      ]
     }
   },
   "rules": [
@@ -161,11 +168,11 @@
       "effect": "deny"
     },
     {
-      "match": "search_tools",
+      "match": "curator_search_tools",
       "effect": "allow"
     },
     {
-      "match": "enable_group",
+      "match": "curator_enable_group",
       "effect": "allow"
     },
     {
@@ -1555,6 +1562,10 @@
           "visibility": "never"
         }
       ]
+    },
+    "curator": {
+      "visibility": "default",
+      "tools": []
     }
   },
   "counts": {
