@@ -1,7 +1,7 @@
 # sbx CLI Reference (offline)
 
 Kompakte Offline-Referenz der **Docker Sandboxes CLI (`sbx`)** — generiert aus den authentischen
-`--help`-Outputs der **v0.55.0**-Release-Binary (`docker/sbx-releases`). Includiert NICHT das
+`--help`-Outputs der **v0.56.0**-Release-Binary (`docker/sbx-releases`). Includiert NICHT das
 interaktive TUI; aktualisieren durch Neugenerierung aus der Binary (`sbx <cmd> --help`).
 Detaillierte Hintergrunddoku (Kits, Policy, Proxy, Troubleshooting): `npx ctx7 docs /docker/docs <query>`
 (deckt Commands/Flags + Manuels ab, indexiert aber den Docs-`main`-Branch statt des Pins;
@@ -45,7 +45,7 @@ Management Commands:
   settings    Manage Docker Sandboxes settings
   template    Manage sandbox templates
   tui         Open the interactive TUI dashboard
-  volume      Manage persistent volumes (cloud-only)
+  volume      Manage persistent volumes
 
 Experimental Commands:
   env         (Experimental) Manage sandboxes declaratively from an sbxenv.yaml file
@@ -564,8 +564,12 @@ Description:
   For local sandboxes, stops them, removes their containers, removes any Git
   remote added to the host repository for them, deletes sandbox state, and
   deletes secrets scoped to each removed sandbox. Host-mount directories and
-  persistent volume@1 storage created with retention support are kept; creating
-  the same sandbox name with the same kit reattaches its persistent volumes. This action cannot be undone. With --cloud, deletes
+  kit block volumes eligible for retention survive removal. Before removing a
+  sandbox, use "sbx volume ls --sandbox NAME" to see which volumes will be kept.
+  Copy any other files you want to keep. To reattach retained volumes, create a
+  sandbox with the same name, matching mount paths, and compatible volume
+  settings. Use "sbx volume rm" to delete retained volumes. Sandbox removal
+  cannot be undone. With --cloud, deletes
   the sandbox in Docker Sandboxes Cloud. This action cannot be undone. Once the
   server accepts the request, rm waits up to 60 seconds per sandbox for the
   deletion. A removal still completing after that exits 0. Verify it later with
@@ -1203,14 +1207,28 @@ Global Flags:
 ## sbx volume --help
 ```
 Description:
-  Manage persistent volumes for cloud sandboxes.
+  Manage retained local Kit storage and persistent cloud volumes.
 
-  Volumes provide persistent storage that survives across sandbox runs.
-  Data is saved as a snapshot when a sandbox exits, not continuously
-  synced. If multiple sandboxes mount the same volume concurrently, the
-  last sandbox to exit wins — its snapshot overwrites the others.
+  Locally, the block volumes a Kit declares with volume@1 belong to a sandbox
+  name and survive sandbox removal: a sandbox created under the same name
+  reattaches them. Volumes of earlier Kit formats are removed with the sandbox. List them
+  with volume ls, and remove them by name with volume rm once the sandbox is
+  removed. They are never removed automatically.
 
-  Volumes are a cloud-only feature; every subcommand requires --cloud.
+  Local volumes are stored on this host only and are not replicated. Losing
+  the host disk, or resetting sbx storage, destroys them.
+
+  A Kit volume's size is its capacity limit, 512 MiB when the Kit declares
+  none. Host disk space is not reserved: the volume takes space as data is
+  written, so it can fill before reaching its size when the host disk is full.
+
+  With --cloud, volumes belong to your cloud account. They provide
+  persistent storage that survives across sandbox runs. Data is saved as a
+  snapshot when a sandbox exits, not continuously synced. If multiple
+  sandboxes mount the same volume concurrently, the last sandbox to exit
+  wins and its snapshot overwrites the others.
+
+  Creating and inspecting named volumes requires --cloud.
 
 Usage:
   sbx volume COMMAND
@@ -1219,7 +1237,7 @@ Available Commands:
   create      Create a new persistent volume
   inspect     Show volume details
   ls          List persistent volumes
-  rm          Remove a persistent volume
+  rm          Remove persistent volumes
 
 Flags:
   -h, --help   help for volume
@@ -1306,7 +1324,7 @@ Usage:
   sbx kit COMMAND
 
 Available Commands:
-  add         Add a mixin to a sandbox
+  add         Add a mixin to a sandbox (deprecated)
   builder     Manage the kit builder sandbox
   inspect     Show kit artifact details
   pack        Package a directory as a kit artifact
