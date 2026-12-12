@@ -304,8 +304,7 @@ sbx mcp add docker --command (Get-Command docker).Source --args "run,-i,--rm,-v,
   `ask`-Prompt aus. Der Startup-Check (`mcp-check.sh`) ruft seit 0.13.0 `docker_status` auf: `mcp-docker:OK`
   bedeutet dann **auch**, dass der Host-Daemon erreichbar ist (`status: ok`); `degraded` → `mcp-docker:FAIL`
   mit Diagnostic auf stderr.
-- **Nach Phase 2:** `host.docker.internal:2375` (+ `localhost`/`127.0.0.1`) aus allen `spec.yaml` +
-  `network-policy.md` entfernt; der `docker-host`-Check (`run-checks.sh` 5b) ersetzt/entfernt.
+- **Nach Phase 2:** `host.docker.internal:2375` (+ `localhost`/`127.0.0.1`) aus allen `spec.yaml` (Descriptor-Allowlist) entfernt; der `docker-host`-Check (`run-checks.sh` 5b) ersetzt/entfernt.
 
 ## Sicherheit (Kurz)
 

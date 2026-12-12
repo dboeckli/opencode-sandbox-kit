@@ -362,9 +362,7 @@ Versions: do not assume the installed or latest version. Check the installed ver
 
 ## Network policy
 
-Deny-by-default: the sandbox only reaches the hosts listed in `network-policy.md` (in this directory). Check it before any outbound request (`curl`, `npm`, `git clone`, `websearch`, `webfetch`, ...). Anything not listed is blocked (HTTP 403).
-
-The list is enforced by the sandbox proxy (`mcp-gateway`, the "mcp-gateway Connected" entry in the MCP list) — `network-policy.md` only informs you so you avoid blocked calls.
+Deny-by-default: the sandbox only reaches hosts on this kit's network allowlist (`network-policy@1` in the kit descriptor), enforced by the sandbox proxy (`mcp-gateway`, the "mcp-gateway Connected" entry in the MCP list). Anything not on the allowlist is blocked (HTTP 403).
 
 ## Startup checks
 

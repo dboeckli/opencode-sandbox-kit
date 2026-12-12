@@ -104,7 +104,7 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 ## Netzwerk (Sandbox, Deny-by-Default)
 
 Nur Hosts aus `network-policy@1` im jeweiligen v3-Descriptor (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi) sind erreichbar.
-Doku: `network-policy.md` in den `files/home/`-Kopien der Kits. Enforced durch den
+Die Allowlist steht direkt im Descriptor (`permissions.network.allow`). Enforced durch den
 Sandbox-Proxy (`mcp-gateway`), der auch die `proxy-managed`-Credential-Injection übernimmt.
 
 ## Verifikation
