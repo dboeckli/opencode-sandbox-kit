@@ -57,6 +57,13 @@ VIBE_END = "# <<< GENERATED ALLOW <<<"
 PI_BEGIN = "// >>> GENERATED ALLOW (tools/gen-mcp-permissions.py) >>>"
 PI_END = "// <<< GENERATED ALLOW <<<"
 
+# Curator proxy meta-tools (see tools/mcp-curator/curator.mjs) are NOT part of the
+# gateway tool inventory, so the inventory-based effect map misses them. The
+# enumerated-list agents (Claude/Vibe/Pi) render from that map, so add them
+# explicitly (effect from the policy rules) -> lazy-group discovery via
+# search_tools/enable_group stays callable on those agents too.
+CURATOR_META_TOOLS = ("search_tools", "enable_group")
+
 K8S_PREFIXES = ("pods_", "namespaces_", "events_", "resources_", "nodes_", "helm_",
                 "api_resources_", "projects_", "configuration_", "vm_", "tekton_",
                 "kiali_", "netobserv_", "kcp_",
@@ -420,15 +427,21 @@ def outputs() -> dict[str, str]:
     policy = load_policy()
     inventory = load_inventory()
     effects = effect_map(policy, inventory)
+    # Enumerated-list agents (Claude/Vibe/Pi) render from `effects`; add the curator
+    # meta-tools (not in the gateway inventory) so search_tools/enable_group stay
+    # callable. The report/catalog keep the pure inventory (`effects`/`inventory`).
+    guard_effects = dict(effects)
+    for meta in CURATOR_META_TOOLS:
+        guard_effects[meta] = effect_for(meta, policy)
     catalog = build_catalog(policy, inventory)
     rendered = {
         OPENCODE_V3: render_opencode(OPENCODE_V3, policy),
         MAMMOUTH: render_opencode(MAMMOUTH, policy),
         OPENCODE2: render_opencode2(OPENCODE2, policy),
-        CLAUDE_SETTINGS: render_claude(CLAUDE_SETTINGS, effects),
-        CLAUDE_KIT: render_claude(CLAUDE_KIT, effects),
-        VIBE_GUARD: render_vibe(VIBE_GUARD, effects),
-        PI_POLICY: render_pi(PI_POLICY, effects),
+        CLAUDE_SETTINGS: render_claude(CLAUDE_SETTINGS, guard_effects),
+        CLAUDE_KIT: render_claude(CLAUDE_KIT, guard_effects),
+        VIBE_GUARD: render_vibe(VIBE_GUARD, guard_effects),
+        PI_POLICY: render_pi(PI_POLICY, guard_effects),
         REPORT: render_report(policy, effects, catalog),
         CATALOG: render_catalog(policy, inventory),
     }
