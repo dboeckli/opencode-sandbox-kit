@@ -193,6 +193,18 @@
       {"action": "mcp-gateway_test_database_connection", "resource": "*", "effect": "allow"},
       {"action": "mcp-gateway_validate_inspection_kts", "resource": "*", "effect": "allow"},
       {"action": "mcp-gateway_xdebug_get_*", "resource": "*", "effect": "allow"},
-      {"action": "mcp-gateway_xdebug_list_*", "resource": "*", "effect": "allow"}
+      {"action": "mcp-gateway_xdebug_list_*", "resource": "*", "effect": "allow"},
+      {"action": "mcp-gateway_korrel8r_*", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_loki_*", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_tempo_*", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_otelcol_*", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_*alert*", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_*silence*", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_get_label_*", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_get_series", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_list_metrics", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_show_timeseries", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_execute_instant_query", "resource": "*", "effect": "deny"},
+      {"action": "mcp-gateway_execute_range_query", "resource": "*", "effect": "deny"}
     ]
 }
