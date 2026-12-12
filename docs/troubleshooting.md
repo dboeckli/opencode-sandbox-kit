@@ -190,7 +190,7 @@ sbx run ./opencode-v3-agent/ `
   MCP-Server seinen Port **dynamisch wählt** (YouTrack IJPL-248682). Ein Neustart kann also einen neuen Port
   vergeben → nach jedem Neustart Port prüfen und Registration anpassen (s.o.). Dauerlösung steht aus:
   **IJPL-207839** („Configurable MCP Server Port") ist ein offener Feature-Request — **beobachten**.
-  Vollständige Analyse + Issue-Referenzen: [`intellij-mcp-port.md`](intellij-mcp-port.md).
+  Vollständige Analyse + Issue-Referenzen: [`intellij-mcp-port.md`](mcp/intellij-mcp-port.md).
 
 > **Wichtig (seit Issue #163):** Die Sandbox erreicht den IntelliJ-MCP **ausschließlich über den Gateway**.
 > `host.docker.internal:64615`/`:64342` sind bewusst **nicht** allow-listed (Proxy → HTTP 403), damit kein

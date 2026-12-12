@@ -94,6 +94,9 @@ SBX_DOC_FILES = ("mammouth-agent/files/home/sbx-cli.md",
                  "claude-v3-agent/files/home/sbx-cli.md")
 SBX_VALIDATE_YML = ".github/workflows/validate.yml"
 
+DOC_LINK_RE = re.compile(r"\[[^\]]*\]\(\s*(?P<target>[^)]+)\)")
+DOC_EXTERNAL_LINK_PREFIXES = ("http://", "https://", "mailto:", "data:", "//", "#")
+
 # Die Install-Skripte liegen als identische Kopien in den files/home/.local/bin-
 # Bundles aller Kits. Mammouth/Pi mcp-check.sh weichen bewusst ab (Agent-Config-Pfade
 # ~/.pi/agent/mcp.json + pi-CLI im Deep-Probe-Fallback) und ist daher NICHT gepaart. `setup.install` konsumiert sie aus dem Sandbox-Home. Alle
@@ -912,6 +915,40 @@ def check_workflow_job_references():
     pass_(f"workflow references (e2e.yml: needs/uses aufgeloest, {len(jobs)} Top-Level-Keys)")
 
 
+def check_docs_relative_links(root=ROOT):
+    """Prueft alle relativen Markdown-Links im Repo auf existierende Zieldateien.
+    Fingt Drift wie Issue #202 (docs/troubleshooting.md -> docs/mcp/intellij-mcp-port.md)
+    im Validate-Lauf. Externe Links, Anker und optionale Titel werden ignoriert."""
+    broken = []
+    checked = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "target", "node_modules")]
+        for name in filenames:
+            if not name.endswith(".md"):
+                continue
+            path = os.path.join(dirpath, name)
+            with open(path, encoding="utf-8", errors="replace") as f:
+                content = f.read()
+            for match in DOC_LINK_RE.finditer(content):
+                raw = match.group("target").strip()
+                if raw.startswith("<"):
+                    target = raw[1:].split(">", 1)[0]
+                else:
+                    target = raw.split()[0] if raw else ""
+                if not target or target.startswith(DOC_EXTERNAL_LINK_PREFIXES):
+                    continue
+                file_part = target.split("#", 1)[0].split("?", 1)[0]
+                if not file_part:
+                    continue
+                checked += 1
+                if not os.path.exists(os.path.normpath(os.path.join(dirpath, file_part))):
+                    line = content.count("\n", 0, match.start()) + 1
+                    broken.append(f"{os.path.relpath(path, root)}:{line} -> {target}")
+    if broken:
+        fail("relative docs links (Zieldatei fehlt)", "; ".join(broken))
+    else:
+        pass_(f"relative docs links OK ({checked} Links)")
+
 
 def _docker_template_node_major(image):
     """Node-Major-Version aus einem Basis-Template-Image (best-effort via `docker run`).
@@ -1556,6 +1593,9 @@ def main():
         print()
         info("==> e2e.yml Workflow-Referenzen (needs/uses)")
         check_workflow_job_references()
+        print()
+        info("==> Relative Markdown-Links (Datei-Existenz)")
+        check_docs_relative_links()
         print()
         info("==> OpenCode-v3 Base/CLI-Check (shell-docker-image + OPENCODE_VERSION, 1.x)")
         check_opencode_v3_cli_version()
