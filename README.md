@@ -322,11 +322,13 @@ schlägt bei Drift der geteilten Tooling-/Basis-Pins fehl.
 bzw. `CLAUDE_VERSION` (Claude v3) bzw. die Agent-Version (Mammouth/Mistral Vibe/Pi), `<branch-slug>` = Branch-Name
 (lowercase), `<timestamp>` = UTC `YYYYMMDDHHMMSS`:
 
-| Kontext | Tag(s) |
+| Kontext | Tag(s) / Registry-Push |
 |---------|--------|
-| Lokal (Run-Config `build-and-publish-<name>-image`) | `<version>-<branch-slug>.<timestamp>` + `:local` |
-| master/main (CI) | `<version>` + `:latest` |
-| Feature-Branch / PR (CI) | `<version>-<branch-slug>.<timestamp>` + `<branch-slug>` |
+| Lokal (Run-Config `build-and-publish-<name>-image`) | baut **und pusht**: `<version>-<branch-slug>.<timestamp>` + `:local` |
+| master/main (CI) | baut **und pusht**: `<version>` + `:latest` |
+| Feature-Branch, **manuell** (`workflow_dispatch` von `build-and-publish-<name>-image`; Input `push`, Default `true`) | baut **und pusht**: `<version>-<branch-slug>.<timestamp>` + `<branch-slug>` (mit `push: false` nur Build) |
+| Feature-Branch, **automatisch** (`e2e.yml` bei Push) | **nur Build, kein Push** (`push: false`) — das e2e-Szenario nutzt das lokal gebaute Image |
+| Pull Request | **kein Image-Build** — PRs triggern nur `validate.yml` (`e2e.yml` hat keinen `pull_request`-Trigger) |
 
 Die Images müssen vor dem ersten Start **publiziert** sein — CI via `.github/workflows/build-and-publish-<name>-image.yml`
 (`workflow_dispatch`/Push auf `master`), lokal via Run-Config `build-and-publish-<name>-image`. Für die **lokale
@@ -600,16 +602,17 @@ PyPI `mistral-vibe`). Da `sbx` keinen eingebauten `mistral-vibe`-Agenten kennt u
 
 > **Image-Publish:** Das Image wird in CI gebaut (multi-arch amd64+arm64; native Runner + `imagetools create`). Der e2e-Workflow
 > ruft den (auch manuell per `workflow_dispatch` startbaren) `build-and-publish-mistral-vibe-image.yml` als
-> `publish-image`-Job **vor** der Szenario-Matrix auf. Gepusht wird nur auf `master`/`main`/Nightly (`push: true`);
-> auf Branches/PRs läuft der Build nur (`push: false`) — das `e2e`-Szenario baut dann das **lokale Kit-Verzeichnis**
-> (Branch-Stand). Das **frisch gebaute Branch-Image** prüft der Build-Job selbst: er lädt es (`load`) und vergleicht
-> `vibe --version` im Image mit `ARG VIBE_VERSION` (`docker run --entrypoint vibe <img> --version`). Manuell: Workflow
-> `Publish Mistral Vibe image` → *Run workflow*.
+> `publish-image`-Job **vor** der Szenario-Matrix auf. Über `e2e` wird nur bei **Push auf `master`/`main`** gepusht (`push: true`);
+> auf Branches, `schedule`/Nightly und `workflow_dispatch` läuft der Build nur (`push: false`) — das `e2e`-Szenario baut
+> dann das **lokale Kit-Verzeichnis**. Ein **manueller** `workflow_dispatch` von `build-and-publish-mistral-vibe-image`
+> kann mit `push: true` (Default) auch Branch-Tags pushen. Das **frisch gebaute Branch-Image** prüft der Build-Job selbst:
+> er lädt es (`load`) und vergleicht `vibe --version` im Image mit `ARG VIBE_VERSION`
+> (`docker run --entrypoint vibe <img> --version`). Manuell: Workflow `Publish Mistral Vibe image` → *Run workflow*.
 >
-> **Tags:** `master`/`main` → `<pin>` (z. B. `2.25.5`) **und** `latest`. Feature-Branch/PR (nur gebaut, nicht
-> gepusht) würde semver-Prerelease `<pin>-<branch-slug>.<YYYYMMDDHHMMSS>` plus beweglicher Tag `<branch-slug>`
-> tragen. Das `e2e`-Szenario nutzt auf `master`/Nightly den Release-Tag `<pin>` (Image-Ref
-> `<IMAGE_PREFIX>/sbx-mistral-vibe:<pin>`), auf Branches/PRs das lokale Kit-Verzeichnis. Der Pin steht in
+> **Tags:** `master`/`main` → `<pin>` (z. B. `2.25.5`) **und** `latest`. Branch-Tags (nur bei manuellem `workflow_dispatch`
+> mit `push: true`) sind `<pin>-<branch-slug>.<YYYYMMDDHHMMSS>` + beweglicher Tag `<branch-slug>`; der `e2e`-Build auf
+> Branches/PRs pusht nichts. Das `e2e`-Szenario nutzt auf `master`-Push den Release-Tag `<pin>` (Image-Ref
+> `<IMAGE_PREFIX>/sbx-mistral-vibe:<pin>`), sonst (`schedule`, Branches, PRs) das lokale Kit-Verzeichnis. Der Pin steht in
 > `mistral-vibe-agent/mistral-vibe-agent.yaml` (`args.version.default`) und im Dockerfile (`ARG VIBE_VERSION`).
 >
 > **Lokal (Windows-Host):** IntelliJ-Run-Config **`build-and-publish-mistral-vibe-image`** (baut + pusht) — Tag wie beim
@@ -659,7 +662,9 @@ v3 benötigt `sbx` ≥ v0.45. **v3-Kits lassen sich nicht mit v1/v2-Kits kombini
 - **Publish**: `.github/workflows/build-and-publish-pi-image.yml` (multi-arch amd64+arm64, native Runner +
   `imagetools create`; Build mit `-f pi-agent/pi-agent.yaml`). Lokal: Run-Config `build-and-publish-pi-image`
   bzw. `python local-test\build-and-publish-pi-image.py` (Tag `<pi-version>-<branch-slug>.<timestamp>` + `local`).
-- **Tags**: master `<pi-version>` + `latest`; Branch/PR `<pi-version>-<slug>.<ts>` + `<slug>`; lokal `local`.
+- **Tags**: master `<pi-version>` + `latest`; Branch (nur bei manuellem `workflow_dispatch` mit `push: true`)
+  `<pi-version>-<slug>.<ts>` + `<slug>`; lokal (Run-Config) semver + `local`. PRs bauen kein Image (nur `validate.yml`);
+  `e2e` auf Branches ist build-only.
   Der e2e-Workflow zieht auf master/schedule das Release-Image, auf Branches/PRs baut `sbx` das lokale Kit-Verzeichnis.
 
 > **Auth / Secret / Verifikation:** siehe [`INSTALL.md`](INSTALL.md) — `sbx secret set deepseek` (Default), weitere
@@ -756,7 +761,7 @@ Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows
   Fork-PRs laufen nicht (keine Secrets-Exposition).
 - **`build-and-publish-mistral-vibe-image.yml`** — baut/publiziert das gepinnte Vibe-Image (multi-arch amd64+arm64 über native Runner + `imagetools create`)
   unter `<IMAGE_PREFIX>` (Repo-Variable `IMAGE_PREFIX`, Default `docker.io/domboeckli`). Wird vom `e2e`-Workflow als `publish-image`-Job vor der Matrix aufgerufen; zusätzlich manuell
-  via `workflow_dispatch` (Build-only möglich über den `push`-Input). Bei `push: false` (Branch/PR) lädt der Build das Image (`load`) und ein Verify-Step prüft die eingebackene Vibe-Version gegen `ARG VIBE_VERSION`
+  via `workflow_dispatch` (Build-only möglich über den `push`-Input). Bei `push: false` (Branches, `schedule`) lädt der Build das Image (`load`) und ein Verify-Step prüft die eingebackene Vibe-Version gegen `ARG VIBE_VERSION`
   (`docker run --entrypoint vibe <img> --version`); analog prüft `build-and-publish-mammouth-image.yml` die Mammouth-CLI-Version gegen `ARG MAMMOUTH_VERSION`.
   (Tag-Muster `<basever>-<branch-slug>.<YYYYMMDDHHMMSS>` + Moving-Tag `<slug>`; Master-Images
   `<basever>`/`latest` bleiben). Auslöser: **push auf `master`** (Feature-Images nach dem Merge

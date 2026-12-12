@@ -172,30 +172,30 @@ und `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`op
 `vars.IMAGE_PREFIX` (CI, Fallback im Workflow = Docker Hub), Env `IMAGE_PREFIX` (`local-test-kits.py` + `local-test/build-and-publish-*.py`),
 `args.imagePrefix` (`mammouth-agent`/`mistral-vibe-agent` spec, via `--kit-arg imagePrefix=…`). Umschalten = Repo-Variable/Env setzen (Default = Docker Hub).
 
-| Kontext | Auslöser | Tag(s) |
-|---------|----------|--------|
-| Lokal | Run-Config `build-and-publish-<name>-image` | `<basever>-<slug>.<ts>` + `:local` |
-| CI – master/main | Push/Merge auf `master`, `workflow_dispatch` auf master | `<basever>` + `:latest` |
-| CI – Feature-Branch | Push auf Branch, `workflow_dispatch` auf Branch | `<basever>-<slug>.<ts>` + `<slug>` |
-| CI – PR (gleiches Repo) | `pull_request` | wie Feature-Branch (`GITHUB_HEAD_REF` = Quell-Branch) |
-| CI – Fork-PR | `pull_request` aus Fork | kein Publish (keine Docker-Hub-Secrets → Job übersprungen) |
+| Kontext | Auslöser | Registry-Push |
+|---------|----------|---------------|
+| Lokal | Run-Config `build-and-publish-<name>-image` | ja: `<basever>-<slug>.<ts>` + `:local` |
+| CI – master/main | Push/Merge auf `master`, `workflow_dispatch` auf master | ja: `<basever>` + `:latest` |
+| CI – Feature-Branch (manuell) | `workflow_dispatch` von `build-and-publish-<name>-image` (Input `push`, Default `true`) | ja: `<basever>-<slug>.<ts>` + `<slug>` (mit `push: false` build-only) |
+| CI – Feature-Branch (e2e) | Push auf Branch → `e2e.yml` | **nein** (build-only, `push: false`; Szenario baut/läuft das lokale Kit-Verzeichnis) |
+| CI – PR | `pull_request` | **kein Image** — PRs triggern nur `validate.yml` (`e2e.yml` hat keinen `pull_request`-Trigger) |
 
 Verwendung:
 - `:local` → `local-test-kits-{opencode-v3,opencode2,claude-v3,mammouth,mistral-vibe,pi}` (Default von `OPENCODE_V3_IMAGE_TAG`, `OPENCODE2_IMAGE_TAG`,
   `CLAUDE_V3_IMAGE_TAG`, `MAMMOUTH_IMAGE_TAG`, `VIBE_IMAGE_TAG`, `PI_IMAGE_TAG`).
 - Release-Tag `<basever>` bzw. Remote `:latest` (`<basever>` = jeweiliger CLI-Pin aus dem Dockerfile-`ARG`;
   Startcommands nutzen `:latest`/`<tag>` statt fixer Release-Nummern).
-- e2e-Szenario (`<AGENT>_IMAGE_TAG`): auf `master`/`schedule` der Release-Tag `<basever>` (= `version_tag`-Output
-  des Publish-Jobs), auf **Branches/PRs das publizierte Master-`:latest`** (Branch-Images werden nicht gepusht).
-  Das frisch gebaute Branch-Image prüft stattdessen der Build-Job selbst auf den Pin (`load` +
-  `docker run --entrypoint <tool> <img> --version` == Pin, nur `push: false`). Übergabe per
+- e2e-Szenario (`<AGENT>_IMAGE_TAG`): auf `master`-Push der Release-Tag `<basever>` (baut+pusht); bei
+  `schedule`/`workflow_dispatch` und Branch-Push **build-only** (`push: false`) — das Szenario baut/läuft dann
+  das lokale Kit-Verzeichnis (kein Registry-Pull). Das frisch gebaute Branch-Image prüft der Build-Job selbst auf
+  den Pin (`docker run --entrypoint <tool> <img> --version` == Pin). Übergabe per
   Image-Ref `<IMAGE_PREFIX>/sbx-<name>:<tag>` (alle Kits sind v3-Workloads).
 
 Eigenschaften:
 - **Nicht inhaltsgebunden:** Der Tag hängt nur an `<basever>`. Tool-/CLI-Versionsbumps ändern ihn nicht —
   ein Master-Publish **überschreibt** `<basever>` und `:latest` (Tags sind nicht unveränderlich).
-- Feature-/PR-Tags sind durch `<slug>.<ts>` eindeutig; der bewegliche `<slug>`-Tag zeigt auf den letzten
-  Build des Branch. `:latest` gibt es nur auf master.
+- **Manuell** gepushte Feature-Branch-Tags sind durch `<slug>.<ts>` eindeutig; der bewegliche `<slug>`-Tag zeigt auf
+  den letzten manuellen Branch-Publish. `e2e` auf Branches und PRs pusht nichts; `:latest` gibt es nur auf master.
 
 ## Testing (lokale Verifikation per IntelliJ Run-Configs)
 

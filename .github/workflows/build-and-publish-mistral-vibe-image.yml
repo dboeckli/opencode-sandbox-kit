@@ -17,8 +17,10 @@ name: Build and publish Mistral Vibe image
 # Tags (the image tag must stay a valid Docker tag, so the timestamp is a semver
 # prerelease identifier, not build metadata — `+` is not allowed in a tag):
 #   - master / main: `<VIBE_VERSION>` (release tag) plus `latest`
-#   - feature/PR:    `<VIBE_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` (semver
-#                    prerelease) plus the moving tag `<branch-slug>`
+#   - feature branch (manual workflow_dispatch, input push=true by default):
+#                    `<VIBE_VERSION>-<branch-slug>.<YYYYMMDDHHMMSS>` (semver
+#                    prerelease) plus the moving tag `<branch-slug>`; e2e on branch
+#                    pushes is build-only (push=false); PRs never trigger this workflow
 #
 # Multi-arch (linux/amd64 + linux/arm64) via NATIVE runners: `uv tool install`
 # does not run under QEMU arm64 emulation (buildx exit 1), so each arch is built
