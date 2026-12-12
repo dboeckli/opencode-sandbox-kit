@@ -14,7 +14,7 @@
 #
 # allow/ask/total = tools advertised by default (allow = usable without a
 # prompt, ask = on-the-fly approval; Vibe/Pi would deny these). lazy = tools
-# available on demand via enable_group (not in the model's tool list yet). The
+# available on demand via curator_enable_group (not in the model's tool list yet). The
 # counts come from ~/.config/sandbox-kit/mcp-policy.json, generated from
 # permissions.yaml.
 #

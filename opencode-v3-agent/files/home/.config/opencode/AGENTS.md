@@ -16,7 +16,7 @@ Vollständige Sandbox-/Kit-Regeln (Umgebung, Netzwerk-Policy, MCP-Whitelist, Aut
 
 Wenn eine Aufgabe eine Faehigkeit braucht, die nicht in den Default-Tools liegt
 (Kubernetes, Docker, Debugger, DB/Query, Inspections), rufe **proaktiv** zuerst
-`mcp-gateway_search_tools` (welche Gruppe?) und dann `mcp-gateway_enable_group` mit dem
+`mcp-gateway_curator_search_tools` (welche Gruppe?) und dann `mcp-gateway_curator_enable_group` mit dem
 Gruppennamen auf, **bevor** du antwortest. Die Tools erscheinen dann per
 `tools/list_changed` (kein Neustart noetig; gilt fuer die Session). So erreichst du
 lazy-Tools selbst — ohne dass der Nutzer es extra anstossen muss.

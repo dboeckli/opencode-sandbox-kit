@@ -143,8 +143,9 @@ Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.
 | `chrome` | never | 2 | 0 |
 | `profiler` | never | 12 | 0 |
 | `gateway-meta` | never | 2 | 0 |
+| `curator` | default | 0 | 0 |
 
-**Default beworbene Tools insgesamt: 22.** `lazy`-Gruppen via `enable_group`; `never`/`deny` werden nie beworben.
+**Default beworbene Tools insgesamt: 22.** `lazy`-Gruppen via `curator_enable_group`; `never`/`deny` werden nie beworben.
 
 ## Unkategorisiert (fail-closed -> `never`, bitte zuordnen)
 

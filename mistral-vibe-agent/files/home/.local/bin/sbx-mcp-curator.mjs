@@ -7,13 +7,13 @@
 // live gateway tools/list and advertises only the curated surface:
 //
 //   - default groups : always advertised
-//   - lazy groups    : advertised after enable_group(name)
+//   - lazy groups    : advertised after curator_enable_group(name)
 //   - never groups   : never advertised
 //   - effective deny : never advertised (a tool we refuse to run must not cost
 //                      schema tokens)
 //
 // It also enforces the policy on tools/call (allow/ask/deny) and exposes two
-// meta-tools: search_tools(query) and enable_group(name).
+// meta-tools: curator_search_tools(query) and curator_enable_group(name).
 //
 // The proxy is an agent guardrail, not a sandbox boundary (Issue #229): the
 // gateway stays directly reachable, so direct JSON-RPC can bypass it.
@@ -284,10 +284,10 @@ function reapSessions() {
 }
 
 const SEARCH_TOOL = {
-  name: "search_tools",
+  name: "curator_search_tools",
   description:
     "Search the MCP tool catalog by name/description, including lazy groups. " +
-    "Use it to discover which group a tool belongs to before enable_group.",
+    "Use it to discover which group a tool belongs to before curator_enable_group.",
   inputSchema: {
     type: "object",
     properties: { query: { type: "string", description: "substring to match" } },
@@ -296,7 +296,7 @@ const SEARCH_TOOL = {
 };
 
 const ENABLE_TOOL = {
-  name: "enable_group",
+  name: "curator_enable_group",
   description:
     "Enable a lazy tool group for this session (debugger, db, inspections, k8s, " +
     "docker). New tools appear via notifications/tools/list_changed.",
@@ -364,7 +364,7 @@ function toolAllowed(sess, name) {
   const { group, vis } = classify(name);
   if (vis === "never") return `tool '${name}' is not available`;
   if (vis === "lazy" && !sess.enabled.has(group)) {
-    return `tool '${name}' is in lazy group '${group}'; call enable_group('${group}') first`;
+    return `tool '${name}' is in lazy group '${group}'; call curator_enable_group('${group}') first`;
   }
   if (effectOf(name) === "ask" && ASK_MODE === "deny") {
     return `tool '${name}' requires approval and ask_mode=deny for agent '${AGENT}'`;
