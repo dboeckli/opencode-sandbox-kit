@@ -56,6 +56,11 @@ jobs:
         if: env.CAN_VALIDATE == 'true'
         run: |
           set -euo pipefail
+          # The GHA runner image ships a Microsoft apt source
+          # (packages.microsoft.com/ubuntu/<release>/prod) that can 403 for an
+          # unsupported Ubuntu release and break `apt-get update`. It is not needed
+          # for gnome-keyring/dbus (Ubuntu archive), so drop those sources first.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure*
           sudo apt-get update -qq
           sudo apt-get install -y -qq gnome-keyring dbus
 
