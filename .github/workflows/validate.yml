@@ -11,16 +11,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     env:
-      # Pins (Renovate-managed):
-      #  - OPENCODE_VERSION: OpenCode-v3-CLI (npm opencode-ai, bewusst 1.x). Die Basis ist die
-      #    Docker-verwaltete `docker.io/sbx/shell-docker-image:latest` (Issue #254, kein Semver-Pin).
-      #  - OPENCODE2_VERSION: OpenCode-2-CLI (npm @opencode/cli, 2.x; Issue #266); dieselbe Basis.
-      #  - CLAUDE_VERSION: Claude-Code-CLI (npm @anthropic-ai/claude-code); dieselbe Basis (Issue #254).
-      # Source of Truth fuer die CLI-Pins der v3-Workload-Kits; Updates via Renovate
-      # (customManager in .github/renovate.json).
-      OPENCODE_VERSION: 1.19.6
-      OPENCODE2_VERSION: 2.4.6
-      CLAUDE_VERSION: 2.1.341
+      # CLI-Pins (OPENCODE_VERSION/OPENCODE2_VERSION/CLAUDE_VERSION) liegen ausschliesslich
+      # in den Kit-Dockerfiles (ARG, Renovate-managed) — nicht mehr hier dupliziert (Issue #184).
       # sbx >= v0.47.0 refuses `sbx kit validate` without a Docker account
       # session ("not signed in to Docker"); that session needs a Secret Service
       # on the headless runner (see the setup step below). Fork PRs get no
@@ -64,6 +56,11 @@ jobs:
         if: env.CAN_VALIDATE == 'true'
         run: |
           set -euo pipefail
+          # The GHA runner image ships a Microsoft apt source
+          # (packages.microsoft.com/ubuntu/<release>/prod) that can 403 for an
+          # unsupported Ubuntu release and break `apt-get update`. It is not needed
+          # for gnome-keyring/dbus (Ubuntu archive), so drop those sources first.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure*
           sudo apt-get update -qq
           sudo apt-get install -y -qq gnome-keyring dbus
 

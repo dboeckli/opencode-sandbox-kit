@@ -312,12 +312,11 @@ CLI — **`OPENCODE_VERSION`** (npm `opencode-ai`, bewusst 1.x), **`OPENCODE2_VE
 - **Mistral Vibe**: `docker.io/domboeckli/sbx-mistral-vibe:<tag>` — eigenes Image, baut auf `docker.io/sbx/shell-docker-image:latest` auf (`<tag>` = Vibe-Version)
 - **Pi**: `docker.io/domboeckli/sbx-pi-agent:<tag>` — v3-Workload (Descriptor + Dockerfile), baut auf `docker.io/sbx/shell-docker-image:latest` auf (schmale Shell-Basis; `<tag>` = Pi-Version)
 
-Die Pins werden auf Konsistenz geprüft: `OPENCODE_VERSION`/`OPENCODE2_VERSION`/`CLAUDE_VERSION` als Dockerfile-`ARG`, Konstante in
-`local-test/local-test-kits.py` und Variable in `.github/workflows/validate.yml` + `e2e.yml` (Renovate-managed). Die
+Die CLI-Pins (`OPENCODE_VERSION`/`OPENCODE2_VERSION`/`CLAUDE_VERSION`) haben ihre **einzige Quelle im jeweiligen Kit-Dockerfile** (`ARG`, Renovate-managed; Issue #184): CI und Tests lesen die Version von dort, Duplikate in den Workflows oder in `local-test-kits.py` gibt es nicht mehr. Die
 Basis aller Custom-Workload-Kits (OpenCode v3, OpenCode 2, Claude v3, Mammouth, Mistral Vibe, Pi) ist bewusst die von Docker
 empfohlene, nightly neu gebaute `docker.io/sbx/shell-docker-image:latest` (datierter Tag + Digest gepinnt — Renovate aktualisiert beides, wenn das Nightly weiterzieht; der datierte Tag zeigt das Build-Datum im PR).
 `python local-test/local-test-kits.py --validate-only` **warnt** (gelb) bei neueren Docker-Hub-/npm-Versionen und
-schlägt bei Drift fehl.
+schlägt bei Drift der geteilten Tooling-/Basis-Pins fehl.
 
 **Image-Tags** — Schema für alle Agent-Images; `<version>` = `OPENCODE_VERSION` (OpenCode v3) bzw. `OPENCODE2_VERSION` (OpenCode 2)
 bzw. `CLAUDE_VERSION` (Claude v3) bzw. die Agent-Version (Mammouth/Mistral Vibe/Pi), `<branch-slug>` = Branch-Name
@@ -511,12 +510,13 @@ Die mehrzeiligen Start-Commands stehen im [Quickstart](#quickstart) oben.
 > Sandbox per `curl` erreichbar (Restrisiko, Issue #229). Dasselbe gilt für die mitgelieferte MCP-Inspector-CLI
 > (`mcp-inspector --cli`, Issue #231): sie spricht den Gateway direkt an und ist damit ebenfalls ein Weg an der
 > Whitelist vorbei — Werkzeug, keine Grenze.
-> Alle fünf erhalten dieselben Tools (JDK, Maven, Docker CLI, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
+> Alle sechs erhalten dieselben Tools (JDK, Maven, Docker CLI, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
 > Host-MCP-Server (IntelliJ/Kubernetes/Docker) über den Gateway
-> (`mcp-gateway_<tool>` in OpenCode/OpenCode v3/Mammouth/Mistral Vibe, `mcp__mcp-gateway__<tool>` in Claude Code, `mcp__mcp_gateway__<tool>` in Pi). Die jeweilige
+> (`mcp-gateway_<tool>` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp-gateway__<tool>` in Claude Code, `mcp__mcp_gateway__<tool>` in Pi). Die jeweilige
 > Konfiguration wird automatisch gelesen:
 
 - **OpenCode v3**: `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — Modell `deepseek/deepseek-flash` (DeepSeek V4.1 Flash); Zusatz-Provider `openrouter`, `google`, `zai` (GLM-5.3-Flash/GLM-5.3 sowie das **gratis** GLM-4.7-Flash via `ZAI_API_KEY`, `sbx secret set zai`) und `mistral` (Mistral-hosted GLM-5.3 `zai-glm-5-3` via `MISTRAL_API_KEY`, `sbx secret set mistral`). Der Model-Picker startet mit einer **Favorites**-Sektion der direkt angebundenen Modelle (DeepSeek V4.1 Flash/V4 Pro, GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash (gratis) via Z.AI, Mistral-hosted GLM-5.3), geseedet im Entrypoint/Build in `~/.local/state/opencode/model.json` (bestehende Favoriten/Reihenfolge bleiben erhalten, fehlende Seed-Modelle werden bei jedem Start ergänzt)
+- **OpenCode 2**: `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — Modell `deepseek/deepseek-flash`
 - **Claude Code v3**: `~/.claude/settings.json` + `~/.claude/CLAUDE.md` + `~/.claude.json` (MCP-Gateway)
 - **Mammouth Code**: `~/.config/mammouth/opencode.jsonc` + `~/.config/mammouth/AGENTS.md`
 - **Mistral Vibe**: `~/.vibe/config.toml` (MCP-Gateway) + `~/.vibe/hooks.toml` (Read-only-Guard) + `~/.vibe/AGENTS.md`
@@ -689,7 +689,7 @@ Die StatusLine (`~/.claude/statusline.sh`) wird beim Sandbox-Build aus
 
 ## Automatisierter Kit-Test
 
-Die 5 Agent-Szenarien (OpenCode v3, Claude v3, Mammouth, Mistral Vibe, Pi) lassen sich lokal automatisiert testen —
+Die 6 Agent-Szenarien (OpenCode v3, OpenCode 2, Claude v3, Mammouth, Mistral Vibe, Pi) lassen sich lokal automatisiert testen —
 `local-test-kits.py` (cross-platform, Windows + Linux/macOS) validiert alle Kits, prüft die
 Secrets, baut pro Szenario eine Sandbox, prüft Tools/Config/Startup-Checks und räumt danach auf.
 
@@ -697,7 +697,7 @@ Als **Workspace** mounten die Szenarien den **Repo-Root** (`--workspace <pfad>` 
 übersteuert; Default ist nicht das Aufrufverzeichnis). Der Test startet den Agenten nicht und schreibt
 nichts ins Workspace.
 
-Alle 5 Szenarien (ohne `--keep`: Sandboxes werden wieder entfernt):
+Alle 6 Szenarien (ohne `--keep`: Sandboxes werden wieder entfernt):
 
 ```bash
 python local-test/local-test-kits.py
@@ -717,7 +717,7 @@ python local-test/local-test-kits.py --validate-only
 
 Lokales Testen in **Windows PowerShell** (Docker Desktop nativ):
 
-Alle 5 Szenarien (ohne `--keep`: Sandboxes werden wieder entfernt):
+Alle 6 Szenarien (ohne `--keep`: Sandboxes werden wieder entfernt):
 
 ```powershell
 python .\local-test\local-test-kits.py
@@ -752,7 +752,7 @@ Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows
   (`files/home/.local/bin/`) in allen Kits identisch sind, sowie dass der Vibe-Image-Tag in
   `args.version.default` im Descriptor zum `ARG VIBE_VERSION` im Dockerfile passt.
 - **`e2e.yml`** — bei jedem Push/PR + wöchentlich Montag (03:05 UTC, nach `validate.yml`): baut echte Sandboxes für
-  alle 5 Szenarien (`local-test-kits.py opencode-v3|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) mit KVM-Zugriff,
+  alle 6 Szenarien (`local-test-kits.py opencode-v3|opencode2|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) mit KVM-Zugriff,
   Fork-PRs laufen nicht (keine Secrets-Exposition).
 - **`build-and-publish-mistral-vibe-image.yml`** — baut/publiziert das gepinnte Vibe-Image (multi-arch amd64+arm64 über native Runner + `imagetools create`)
   unter `<IMAGE_PREFIX>` (Repo-Variable `IMAGE_PREFIX`, Default `docker.io/domboeckli`). Wird vom `e2e`-Workflow als `publish-image`-Job vor der Matrix aufgerufen; zusätzlich manuell
@@ -780,8 +780,7 @@ Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows
 > (inkl. Hinweis aufs Regen-Skript).
 >
 > `--validate-only` prüft zusätzlich die **CLI-Pins**: `OPENCODE_VERSION` (npm `opencode-ai`, 1.x), `OPENCODE2_VERSION` (npm `@opencode/cli`, 2.x) und
-> `CLAUDE_VERSION` (npm `@anthropic-ai/claude-code`) als Konstanten in `local-test-kits.py`, Drift-Check gegen die
-> gleichnamigen Variablen in `.github/workflows/validate.yml`/`e2e.yml` und die Dockerfile-Pins; die gemeinsame Basis der
+> `CLAUDE_VERSION` (npm `@anthropic-ai/claude-code`) direkt am jeweiligen Dockerfile-`ARG` (Single Source of Truth, Issue #184; keine Konstanten/Workflow-Variablen mehr); die gemeinsame Basis der
 > Custom-Workload-Kits (`docker.io/sbx/shell-docker-image:latest`) wird gegen die erwartete Docker-verwaltete Basis
 > geprüft (Konstante `SHELL_BASE_IMAGE_EXPECTED` und die Doku-Digests werden per Renovate-Custom-Manager im selben
 > gruppierten PR wie die Dockerfiles mitgezogen), die **Mammouth-CLI-Pin** (`VERSION=` im spec-install) gegen das latest GitHub-Release (`mammouth-ai/code`)
@@ -821,26 +820,27 @@ Der Agent bestätigt den Status in der ersten Antwort und schlägt bei einem `FA
 
 | Tool | Version | Installiert in |
 |------|---------|---------------|
-| Node.js | 26.13.1 | `/opt/node` → Symlinks in `/usr/local/bin` (npm-CLIs wie renovate ≥43) |
+| Node.js | 26.15.0 | `/opt/node` → Symlinks in `/usr/local/bin` (npm-CLIs wie renovate ≥43) |
 | Liberica JDK | 25.0.5+11 | `/usr/local/java` |
-| Apache Maven | 3.10.1 | `/opt/maven` |
-| uv | 0.13.8 (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv 0.13.4 — Issue #284) |
-| Docker CLI | 29.9.3 | `/usr/local/bin/docker` (opencode-v3 aus Base; sonst 27.5.1) |
+| Apache Maven | 3.10.2 | `/opt/maven` |
+| uv | 0.13.14 (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv 0.13.4 — Issue #284) |
+| Docker CLI | 29.10.1 | `/usr/local/bin/docker` (aus dem Base-Image, alle Kits) |
 | Docker Compose | variabel (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
 | kubectl | latest stable | `/usr/local/bin/kubectl` (Build: v1.37.2) |
-| Helm | 4.3.2 | `/usr/local/bin/helm` (+ `helm4` Symlink) |
+| Helm | 4.3.3 | `/usr/local/bin/helm` (+ `helm4` Symlink) |
 | Apache Kafka CLI | 4.4.0 (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
 | ctx7 | latest | npm global |
 | skills | 1.5.21 | npm global (vercel-labs) |
 | renovate | latest | npm global |
-| Bruno CLI (`bru`) | 4.3.0 | npm global (`@usebruno/cli`, gepinnt; Renovate) |
-| MCP Inspector CLI (`mcp-inspector`) | 2.13.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
-| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) | 2.13.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
+| Bruno CLI (`bru`) | 4.4.0 | npm global (`@usebruno/cli`, gepinnt; Renovate) |
+| MCP Inspector CLI (`mcp-inspector`) | 2.19.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
+| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) | 2.19.0 | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
 | jq | distro | apt (StatusLine-Abhängigkeit) |
 
-> **opencode-v3/mammouth/mistral-vibe/pi (Issue #254):** Alle vier basieren auf `docker.io/sbx/shell-docker-image:latest` —
-> Node/npm, Docker CLI, Compose und Buildx kommen aus dem Base-Image; Liberica JDK, Maven, uv (inkl. `uvx`,
-> Issue #284), Node-Pin usw. installiert weiterhin `install-tooling.sh` (wie in allen Kits).
+> **Alle sechs v3-Kits (Issue #254):** Alle basieren auf `docker.io/sbx/shell-docker-image:latest` —
+> Docker CLI, Compose und Buildx kommen aus dem Base-Image; Node (der Installer überspringt den Download, wenn das
+> Base-Image schon Node >= 24 mitbringt), Liberica JDK, Maven, uv (inkl. `uvx`, Issue #284) usw. installiert
+> weiterhin `install-tooling.sh` (wie in allen Kits).
 
 `JAVA_HOME` wird via Kit-`environment.variables` in jeder Shell verfügbar gemacht (Java/Maven liegen über
 Symlinks bereits in `/usr/local/bin` und damit auf dem PATH).

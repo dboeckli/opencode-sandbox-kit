@@ -258,16 +258,6 @@ jobs:
         # Betroffene Szenarien aus `changes` (nie leer: bei any=false enthaelt die
         # Matrix ersatzweise alle sechs, der Job wird dann aber via `if` uebersprungen).
         scenario: ${{ fromJSON(needs.changes.outputs.matrix) }}
-    env:
-      # Pins (muessen mit validate.yml identisch sein, Renovate-managed):
-      #  - OPENCODE_VERSION: OpenCode-v3-CLI (npm opencode-ai, 1.x); Basis ist die Docker-verwaltete
-      #    `docker.io/sbx/shell-docker-image:latest` (Issue #254).
-      #  - OPENCODE2_VERSION: OpenCode-2-CLI (npm @opencode/cli, 2.x; Issue #266); dieselbe Basis.
-      #  - CLAUDE_VERSION: Claude-Code-CLI (npm @anthropic-ai/claude-code); dieselbe Basis (Issue #254).
-      #  - Mammouth/Vibe/Pi nutzen dieselbe shell-docker-image-Basis und pinnen ihre CLI (Issue #254).
-      OPENCODE_VERSION: 1.19.6
-      OPENCODE2_VERSION: 2.4.6
-      CLAUDE_VERSION: 2.1.341
     steps:
       - uses: actions/checkout@v7
 
@@ -319,6 +309,11 @@ jobs:
         #   5. Poll until org.freedesktop.secrets is owned on D-Bus.
         run: |
           set -euo pipefail
+          # The GHA runner image ships a Microsoft apt source
+          # (packages.microsoft.com/ubuntu/<release>/prod) that can 403 for an
+          # unsupported Ubuntu release and break `apt-get update`. It is not needed
+          # for gnome-keyring/dbus (Ubuntu archive), so drop those sources first.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure*
           sudo apt-get update -qq
           sudo apt-get install -y -qq gnome-keyring dbus
 

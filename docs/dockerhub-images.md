@@ -1,6 +1,6 @@
 # Images von Docker Hub (Default)
 
-Kurzreferenz: `sbx run`-Kommandos für die **5 Szenarien**, die die Images aus **Docker Hub**
+Kurzreferenz: `sbx run`-Kommandos für die **6 Szenarien**, die die Images aus **Docker Hub**
 (`docker.io/domboeckli/sbx-…`) ziehen — dem Default-Registry. Hintergrund und Umschalter:
 
 Es gibt **lokale** Kommandos (Tag `:local`, zuvor lokal gebaut/gepusht) und **remote**
