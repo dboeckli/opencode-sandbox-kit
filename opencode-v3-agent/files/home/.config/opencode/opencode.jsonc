@@ -180,6 +180,18 @@
     "mcp-gateway_test_database_connection": "allow",
     "mcp-gateway_validate_inspection_kts": "allow",
     "mcp-gateway_xdebug_get_*": "allow",
-    "mcp-gateway_xdebug_list_*": "allow"
+    "mcp-gateway_xdebug_list_*": "allow",
+    "mcp-gateway_korrel8r_*": "deny",
+    "mcp-gateway_loki_*": "deny",
+    "mcp-gateway_tempo_*": "deny",
+    "mcp-gateway_otelcol_*": "deny",
+    "mcp-gateway_*alert*": "deny",
+    "mcp-gateway_*silence*": "deny",
+    "mcp-gateway_get_label_*": "deny",
+    "mcp-gateway_get_series": "deny",
+    "mcp-gateway_list_metrics": "deny",
+    "mcp-gateway_show_timeseries": "deny",
+    "mcp-gateway_execute_instant_query": "deny",
+    "mcp-gateway_execute_range_query": "deny"
   }
 }

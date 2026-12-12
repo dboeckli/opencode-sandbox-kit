@@ -132,6 +132,7 @@ Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.
 | Gruppe | Sichtbarkeit | Tools | default beworben |
 |---|---:|---:|---:|
 | `k8s` | lazy | 24 | 0 |
+| `observability` | never | 0 | 0 |
 | `docker` | lazy | 44 | 0 |
 | `core` | default | 34 | 22 |
 | `debugger` | lazy | 25 | 0 |

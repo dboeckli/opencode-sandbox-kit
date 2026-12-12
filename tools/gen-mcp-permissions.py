@@ -59,7 +59,17 @@ PI_END = "// <<< GENERATED ALLOW <<<"
 
 K8S_PREFIXES = ("pods_", "namespaces_", "events_", "resources_", "nodes_", "helm_",
                 "api_resources_", "projects_", "configuration_", "vm_", "tekton_",
-                "kiali_", "netobserv_", "kcp_")
+                "kiali_", "netobserv_", "kcp_",
+                # kubernetes-mcp-server 0.2.0 observability/korrel8r toolsets
+                # (prefixed ones; the metrics/alert-management tools have no shared
+                # prefix and are listed as exact names below)
+                "korrel8r_", "loki_", "tempo_", "otelcol_",
+                "get_alerts", "get_silences", "get_label_names", "get_label_values",
+                "get_series", "list_metrics", "show_timeseries",
+                "execute_instant_query", "execute_range_query",
+                "list_alerts", "list_alert_rules", "preview_alert_rule",
+                "create_alert_rule", "update_alert_rule", "delete_alert_rules",
+                "create_silence", "update_silence", "delete_silence")
 
 
 def server_of(tool: str) -> str:

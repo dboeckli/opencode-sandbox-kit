@@ -21,6 +21,23 @@
         "configuration_view"
       ]
     },
+    "observability": {
+      "visibility": "never",
+      "match": [
+        "korrel8r_*",
+        "loki_*",
+        "tempo_*",
+        "otelcol_*",
+        "*alert*",
+        "*silence*",
+        "get_label_*",
+        "get_series",
+        "list_metrics",
+        "show_timeseries",
+        "execute_instant_query",
+        "execute_range_query"
+      ]
+    },
     "docker": {
       "visibility": "lazy",
       "match": [
@@ -514,6 +531,54 @@
     {
       "match": "xdebug_list_*",
       "effect": "allow"
+    },
+    {
+      "match": "korrel8r_*",
+      "effect": "deny"
+    },
+    {
+      "match": "loki_*",
+      "effect": "deny"
+    },
+    {
+      "match": "tempo_*",
+      "effect": "deny"
+    },
+    {
+      "match": "otelcol_*",
+      "effect": "deny"
+    },
+    {
+      "match": "*alert*",
+      "effect": "deny"
+    },
+    {
+      "match": "*silence*",
+      "effect": "deny"
+    },
+    {
+      "match": "get_label_*",
+      "effect": "deny"
+    },
+    {
+      "match": "get_series",
+      "effect": "deny"
+    },
+    {
+      "match": "list_metrics",
+      "effect": "deny"
+    },
+    {
+      "match": "show_timeseries",
+      "effect": "deny"
+    },
+    {
+      "match": "execute_instant_query",
+      "effect": "deny"
+    },
+    {
+      "match": "execute_range_query",
+      "effect": "deny"
     }
   ],
   "resolved": {
@@ -641,6 +706,10 @@
           "visibility": "lazy"
         }
       ]
+    },
+    "observability": {
+      "visibility": "never",
+      "tools": []
     },
     "docker": {
       "visibility": "lazy",
