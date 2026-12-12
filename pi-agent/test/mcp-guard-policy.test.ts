@@ -35,6 +35,12 @@ test("allows the generated read-only allow-list", () => {
 	assert.equal(isAllowedTool(pi("docker_status"), {}).allowed, true);
 });
 
+test("allows the curator meta-tools (lazy-group discovery)", () => {
+	for (const name of ["search_tools", "enable_group"]) {
+		assert.equal(isAllowedTool(pi(name), {}).allowed, true, name);
+	}
+});
+
 test("blocks Pi-prefixed write and exec tools", () => {
 	for (const name of [
 		"pods_delete",
