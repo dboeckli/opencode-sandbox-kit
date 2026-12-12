@@ -93,6 +93,11 @@ SBX_DOC_FILES = ("mammouth-agent/files/home/sbx-cli.md",
                  "opencode2-v3-agent/files/home/sbx-cli.md",
                  "claude-v3-agent/files/home/sbx-cli.md")
 SBX_VALIDATE_YML = ".github/workflows/validate.yml"
+SBX_E2E_YML = ".github/workflows/e2e.yml"
+# The sbx CLI pin (SBX_VERSION) is duplicated in both workflows and MUST stay
+# identical; otherwise e2e can run a different sbx than the one validated/
+# documented (Issue #201). Enforced by check_sbx_doc_update() + the CI drift job.
+SBX_VERSION_FILES = (SBX_VALIDATE_YML, SBX_E2E_YML)
 
 DOC_LINK_RE = re.compile(r"\[[^\]]*\]\(\s*(?P<target>[^)]+)\)")
 DOC_EXTERNAL_LINK_PREFIXES = ("http://", "https://", "mailto:", "data:", "//", "#")
@@ -670,18 +675,29 @@ def _sbx_doc_version(rel=None):
 
 def check_sbx_doc_update(installed_ver=""):
     """Vergleicht die im Kit dokumentierte sbx-CLI-Version (sbx-cli.md-Header) in allen
-    alle Kit-Kopien mit dem gepinnten SBX_VERSION (validate.yml) und stellt sicher, dass
-    die Kopien identisch sind. Schlaegt fehl bei Abweichung — die Doku muss den Pin
-    spiegeln und wird per regenerate-sbx-doc.py neu erzeugt (Default liest denselben Pin).
-    Kein GitHub-API-Zugriff: Source of Truth ist der lokale Pin.
+    alle Kit-Kopien mit dem gepinnten SBX_VERSION (validate.yml + e2e.yml, identisch)
+    und stellt sicher, dass die Kopien identisch sind. Schlaegt fehl bei Abweichung —
+    die Doku muss den Pin spiegeln und wird per regenerate-sbx-doc.py neu erzeugt
+    (Default liest denselben Pin). Kein GitHub-API-Zugriff: Source of Truth ist der
+    lokale Pin.
 
     Zusaetzlich wird die installierte CLI-Version (sofern ermittelbar) gegen den Pin
     geprueft — eine aeltere installierte sbx erzeugt nur eine Warnung (kein FAIL), da
     dieser Check offline ist und den Host-Stand nicht erzwingen soll."""
-    pin_version = _sbx_pin_version()
-    if not pin_version:
-        fail("sbx CLI version (SBX_VERSION nicht in validate.yml gefunden)")
+    pins = {rel: _sbx_version_in(rel) for rel in SBX_VERSION_FILES}
+    missing = [rel for rel, ver in pins.items() if not ver]
+    if missing:
+        fail(f"sbx CLI version (SBX_VERSION nicht gefunden: {', '.join(missing)})")
         return
+    unique = set(pins.values())
+    if len(unique) != 1:
+        detail = ", ".join(f"{rel}=v{ver}" for rel, ver in pins.items())
+        fail(
+            f"SBX_VERSION drift zwischen Workflows ({detail})",
+            "validate.yml und e2e.yml auf denselben Pin setzen (Renovate bumpt beide gemeinsam)",
+        )
+        return
+    pin_version = unique.pop()
     blobs = {}
     ok = True
     for rel in SBX_DOC_FILES:
@@ -720,8 +736,9 @@ def check_sbx_doc_update(installed_ver=""):
         )
 
 
-def _sbx_pin_version():
-    path = os.path.join(ROOT, SBX_VALIDATE_YML)
+def _sbx_version_in(rel):
+    """Return the SBX_VERSION pin (x.y.z) from a workflow file, or None."""
+    path = os.path.join(ROOT, rel)
     if not os.path.isfile(path):
         return None
     with open(path, encoding="utf-8") as f:
