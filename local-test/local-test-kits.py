@@ -255,8 +255,8 @@ DOCKER_MCP_FILES = (DOCKER_MCP_DOC, "README.md")
 DOCKER_MCP_PIN_RE = re.compile(r"mcp-server-docker-dboeckli==(?P<v>[0-9]+(?:\.[0-9]+)+)")
 DOCKER_MCP_LATEST_URL = "https://pypi.org/pypi/mcp-server-docker-dboeckli/json"
 
-# Bruno CLI (Issue #257 im spring-6-gateway-Repo): Pin `@usebruno/cli@<v>` in allen drei
-# Kit-Specs (setup.install) und in den Tooling-Images (Dockerfile). Der Validate-Check
+# Bruno CLI (Issue #257 im spring-6-gateway-Repo): Pin `@usebruno/cli@<v>` in allen
+# Kit-Dockerfiles. Der Validate-Check
 # prueft die Gleichheit aller Vorkommen und warnt (gelb) bei einer neueren npm-Version —
 # der Bump kommt via Renovate-Custom-Manager (.github/renovate.json).
 BRUNO_PIN_FILES = [
@@ -265,12 +265,13 @@ BRUNO_PIN_FILES = [
     "opencode-v3-agent/opencode-v3-agent.dockerfile",
     "opencode2-v3-agent/opencode2-v3-agent.dockerfile",
     "claude-v3-agent/claude-v3-agent.dockerfile",
+    "mistral-vibe-agent/mistral-vibe-agent.dockerfile",
 ]
 BRUNO_PIN_RE = re.compile(r"@usebruno/cli@(?P<v>[0-9]+(?:\.[0-9]+)+)")
 BRUNO_NPM_URL = "https://registry.npmjs.org/@usebruno/cli/latest"
 
 # MCP Inspector CLI (Issue #231): Pin `@modelcontextprotocol/inspector@<v>` in denselben
-# Dateien wie der Bruno-Pin (vier Kit-Specs + Tooling-Image-Dockerfiles). Nur die CLI ist
+# Dateien wie der Bruno-Pin (alle Kit-Dockerfiles). Nur die CLI ist
 # nutzbar (Web/TUI brauchen Browser bzw. Ports). Drift = fail, neueres npm-Release = warn;
 # der Bump kommt via Renovate-Custom-Manager (.github/renovate.json).
 INSPECTOR_PIN_FILES = [
@@ -279,6 +280,7 @@ INSPECTOR_PIN_FILES = [
     "opencode-v3-agent/opencode-v3-agent.dockerfile",
     "opencode2-v3-agent/opencode2-v3-agent.dockerfile",
     "claude-v3-agent/claude-v3-agent.dockerfile",
+    "mistral-vibe-agent/mistral-vibe-agent.dockerfile",
 ]
 INSPECTOR_PIN_RE = re.compile(r"@modelcontextprotocol/inspector@(?P<v>[0-9]+(?:\.[0-9]+)+)")
 INSPECTOR_NPM_URL = "https://registry.npmjs.org/@modelcontextprotocol/inspector/latest"
