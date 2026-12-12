@@ -285,16 +285,42 @@ der volle Server-Umfang (`read_only = false`) — sonst existieren die Tools gar
   bzw. abgelehnt; bei Bedarf in der `config.toml` hochsetzen (`0` = aus).
 - **MCP Apps:** `apps_enabled = true` liefert interaktive `ui://`-Views; OpenCode/Claude Code rendern
   sie nicht (Text-Fallback bleibt) — Default `false` beibehalten.
-- **Neue Tools:** `vm_console_screenshot` (KubeVirt, read-only; nur mit `kubevirt`-Toolset sichtbar); Kiali-Tools lassen sich per
-  `experimental_enable_target_compatibility_tool_filters = true` + `[toolset_configs.kiali].url`
-  auf Erreichbarkeit filtern.
-- **Nur mit Backend sinnvoll:** Kiali/NetObserv/Tekton/KCP-Tools sind ohne installiertes Backend
-  registriert, schlagen beim Aufruf aber fehl („kiali client not initialized", DNS-Fehler) und blähen
-  die Tool-Liste auf — daher nicht mehr im Default-Toolset. `kubevirt` ist aus demselben Grund nicht
-  Default (kein KubeVirt auf dem Dev-Cluster): es fügt 7 `vm_*`-Tools hinzu (23 → 30 Tools);
-  bei Bedarf `-Toolsets core,config,helm,kubevirt`.
-- **Tool-Anzahl (zuletzt gemessen):** Default `core,config,helm` = 23 Tools; mit `kubevirt` = 30;
-  mit allen 8 Toolsets = 52.
+- **Neue Tools:** `vm_console_screenshot` (KubeVirt, read-only; nur mit `kubevirt`-Toolset sichtbar).
+
+### Ab v0.2.0
+
+> Geprüft: `config.toml` bleibt kompatibel — es wurden nur Toolset-Defaults/Filter angepasst,
+> keine Pflicht-Keys umbenannt. Unser Skript schreibt weiterhin `toolsets = ["core", "config", "helm"]`.
+
+- **Target-Compatibility-Filter standardmäßig an (Default-Flip):** `experimental_enable_target_compatibility_tool_filters`
+  heißt jetzt `enable_target_compatibility_tool_filters` und ist **per Default `true`**. Tools, deren
+  benötigte API fehlt (z. B. `projects_list` außerhalb OpenShift, `pods_top`/`nodes_top` ohne
+  metrics-server), werden jetzt standardmäßig **ausgeblendet** statt beim Aufruf zu scheitern. Opt-out:
+  `enable_target_compatibility_tool_filters = false`. Der alte `experimental_…`-Key wird noch gelesen
+  (Deprecation-Warnung) — in der eigenen `config.toml` auf den neuen Key umstellen.
+- **Kiali-Erreichbarkeit:** Das Kiali-Toolset prüft die Erreichbarkeit jetzt selbst und registriert
+  seine Tools nur dann (kein separates `experimental_…`-Flag mehr nötig, `[toolset_configs.kiali].url`
+  bleibt optional).
+- **Observability-Toolsets (opt-in, brauchen Backend):** Neue Toolsets `observability/alert-management`
+  (OpenShift-Alerts, Alert-Rules), `observability/korrel8r` (Korrelation von K8s-Ressourcen mit
+  Logs/Metrics/Alerts/Traces), `observability/logs` (Loki), `observability/metrics` (Prometheus/Alertmanager
+  inkl. Silences), `observability/traces` (Tempo), `observability/otelcol`. Wie Kiali/NetObserv/Tekton/KCP
+  ohne installiertes Backend nutzlos → **nicht** im Default-Toolset.
+- **Kit-Permission für die neuen Toolsets:** eigene Curation-Gruppe **`observability`** (`visibility: never`) statt
+  in `k8s` einsortiert, und per Regel **`deny`** (wir brauchen die Toolsets nicht). Muster in Gruppe und Regeln
+  identisch: `korrel8r_*`, `loki_*`, `tempo_*`, `otelcol_*`, `*alert*`, `*silence*`, `get_label_*`, `get_series`,
+  `list_metrics`, `show_timeseries`, `execute_instant_query`, `execute_range_query` (Inventar-kollisionsfrei;
+  `execute_sql_query`/`execute_cross_db_query` bleiben unberührt). Deny-Regeln stehen **am Ende** der Regel-Liste
+  (last match wins), damit die breiten IDE-`get_*`/`list_*`-Allows die unprefixten Namen nicht durchlassen.
+  Effektives `deny` ⇒ Curation **`never`** (nie beworben); die `K8S_PREFIXES` im Generator ordnen sie im Report
+  trotzdem dem Kubernetes-Server zu. In der aktuellen Gateway-Inventur (`tools/mcp-tools.json`) sind sie noch
+  nicht enthalten, weil die Toolsets serverseitig nicht aktiviert sind.
+- **Nur mit Backend sinnvoll:** Kiali/NetObserv/Tekton/KCP und die neuen `observability/*`-Toolsets sind
+  ohne installiertes Backend registriert/nicht erreichbar und blähen die Tool-Liste auf — daher nicht im
+  Default-Toolset. `kubevirt` ist aus demselben Grund nicht Default (kein KubeVirt auf dem Dev-Cluster):
+  es fügt 7 `vm_*`-Tools hinzu; bei Bedarf `-Toolsets core,config,helm,kubevirt`.
+- **Tool-Anzahl:** Durch den Default-Filter (siehe oben) und die neuen opt-in-Toolsets verschieben sich
+  die Zählungen; die genaue Zahl hängt vom Cluster ab (`mcp-tool-counts.py` zeigt sie zur Laufzeit).
 
 ## Betrieb
 

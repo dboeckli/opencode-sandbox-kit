@@ -48,6 +48,17 @@ groups:
                   match: ["pods_*", "resources_*", "helm_*", "namespaces_*", "nodes_*",
                           "events_list", "api_resources_*", "projects_*", "configuration_view"] }
 
+  # Opt-in Observability-/Korrel8r-Toolsets des kubernetes-mcp-server 0.2.0 —
+  # eigene Gruppe (statt in `k8s`), damit die Kern-k8s-Tools schlank bleiben. Die
+  # Regeln setzen sie auf `deny` (siehe HARD-DENY unten) -> effektiv `never`
+  # (nie beworben). Die breiten Muster (`*alert*`, `*silence*`) sind bewusst: kein
+  # bestehender Tool-Name kollidiert damit (per Inventar geprueft).
+  observability: { visibility: never,
+                  match: ["korrel8r_*", "loki_*", "tempo_*", "otelcol_*",
+                          "*alert*", "*silence*", "get_label_*", "get_series",
+                          "list_metrics", "show_timeseries",
+                          "execute_instant_query", "execute_range_query"] }
+
   # ===================================================================
   # MCP-Server: Docker (mcp-server-docker) — lazy (enable_group)
   # ===================================================================
@@ -215,6 +226,28 @@ rules:
   - { match: "validate_inspection_kts", effect: allow }
   - { match: "xdebug_get_*", effect: allow }
   - { match: "xdebug_list_*", effect: allow }
+
+  # ===================================================================
+  # HARD DENY (letzte Regeln, gewinnen): opt-in Observability-/Korrel8r-Toolsets
+  # des kubernetes-mcp-server 0.2.0 — wir brauchen sie nicht. Muss NACH den breiten
+  # IDE-`get_*`/`list_*`-Allows stehen (last match wins), sonst wuerden die
+  # unprefixten Namen (get_alerts, list_metrics, ...) als IDE-Tools durchgelassen.
+  # Effektives deny -> Curation "never" (nie beworben); K8S_PREFIXES im Generator
+  # ordnet sie im Report weiterhin dem Kubernetes-Server zu (nicht IDE).
+  # Muster = gleiche wie in der `observability`-Gruppe (Inventar-kollisionsfrei).
+  # ===================================================================
+  - { match: "korrel8r_*", effect: deny }
+  - { match: "loki_*", effect: deny }
+  - { match: "tempo_*", effect: deny }
+  - { match: "otelcol_*", effect: deny }
+  - { match: "*alert*", effect: deny }
+  - { match: "*silence*", effect: deny }
+  - { match: "get_label_*", effect: deny }
+  - { match: "get_series", effect: deny }
+  - { match: "list_metrics", effect: deny }
+  - { match: "show_timeseries", effect: deny }
+  - { match: "execute_instant_query", effect: deny }
+  - { match: "execute_range_query", effect: deny }
 
 # ===================================================================
 # Proxy-Verhalten (Issue #378)
