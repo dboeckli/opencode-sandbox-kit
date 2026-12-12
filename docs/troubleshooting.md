@@ -113,7 +113,7 @@ uv python install 3.12.16
 ```
 
 Ältere, bereits gebaute Images: Image neu bauen/pullen (Kit-Update). Workaround ohne Rebuild
-(aus Issue #284): uv 0.13.14 nach `~/.local/bin` entpacken und `export PATH="$HOME/.local/bin:$PATH"`
+(aus Issue #284): das gepinnte uv (`UV_VER` in `install-tooling.sh`, ≥ 0.13.8) nach `~/.local/bin` entpacken und `export PATH="$HOME/.local/bin:$PATH"`
 setzen.
 
 ### Veraltete CA-Zertifikate in bestehenden Sandboxes (Issue #202)
@@ -243,7 +243,7 @@ in allen Kits in den always-loaded Agent-Profilen und in `context.md` verankert 
 ### Kit-Spec v3 und die sbx-Version
 
 Alle Kits sind **v3-Workloads** (`schemaVersion: "3"`, `kind: workload`, Descriptor + Dockerfile) und
-brauchen **sbx v0.45+** (Repo-Pin `v0.56.0`). v3-Kits sind nicht mit v1/v2-Kits kombinierbar
+brauchen **sbx v0.45+**. v3-Kits sind nicht mit v1/v2-Kits kombinierbar
 (`--template`/`--kit` entfallen). Validierung über den Kit-Builder:
 
 ```bash
