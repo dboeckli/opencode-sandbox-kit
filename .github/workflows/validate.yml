@@ -224,3 +224,21 @@ jobs:
             | head -1 | grep -oE '[0-9]+(\.[0-9]+)+')
           echo "VIBE_VERSION=${version}  descriptor args.version.default=${default}"
           test "$version" = "$default"
+
+  drift:
+    # Deterministic, OFFLINE drift gate for generated files + pins (Issue #199):
+    #  - gen-mcp-permissions.py --check   (permissions.yaml -> 6 agent configs, report, mcp-policy.json)
+    #  - gen-network-policy-md.py --check (descriptor network-policy@1 -> network-policy.md)
+    #  - install-script sync + sbx-doc<->SBX_VERSION pin
+    # Needs no sbx, Docker, secrets, or network -> also runs for fork PRs.
+    # Make "drift" a required status check in branch protection to block merges on drift.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install PyYAML
+        run: python -m pip install --disable-pip-version-check pyyaml
+      - name: Drift checks (generated files + pins, offline)
+        run: python local-test/local-test-kits.py --checks-only

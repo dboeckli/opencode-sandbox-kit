@@ -817,6 +817,22 @@ def check_curator_meta_tools():
         pass_("curator meta-tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
 
 
+def check_network_policy_md():
+    """Die files/home/**/network-policy.md (auch Pi) sind aus dem jeweiligen Kit-
+    Descriptor generiert (tools/gen-network-policy-md.py). Drift = fail (Issue #203)."""
+    script = os.path.join(ROOT, "tools", "gen-network-policy-md.py")
+    if not os.path.isfile(script):
+        fail("network-policy.md sync (tools/gen-network-policy-md.py fehlt)")
+        return
+    run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
+    out = (run.stdout + run.stderr).strip()
+    if run.returncode == 0:
+        pass_("network-policy.md in sync (generated from kit descriptors)")
+    else:
+        fail("network-policy.md drift", out or "python tools/gen-network-policy-md.py")
+
+
 def _http_get(url):
     """Text eines HTTP-GET mit TLS-Fallback abrufen (kein API-Key noetig)."""
     try:
@@ -1515,6 +1531,34 @@ def check_kafka_distro_availability():
         )
 
 
+def _run_offline_checks():
+    """Deterministische, offline Drift-Checks (kein sbx/Docker/Netz/node).
+    Genutzt vom CI-Drift-Job (validate.yml), damit „Quelle geaendert, generierte
+    Datei/Pin vergessen" rot wird (Issue #199)."""
+    info("==> sbx CLI Offline-Referenz (Header vs. SBX_VERSION-Pin)")
+    check_sbx_doc_update("")
+    print()
+    info("==> Install-Skripte (Single Source of Truth) sync check")
+    check_install_scripts_sync()
+    print()
+    info("==> MCP permissions sync (permissions.yaml -> 6 Agent-Configs + Deny-Report)")
+    check_mcp_permissions_sync()
+    print()
+    info("==> Curator-Meta-Tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
+    check_curator_meta_tools()
+    print()
+    info("==> network-policy.md sync (generated from kit descriptors)")
+    check_network_policy_md()
+    print()
+    if failed:
+        print(_color("31", f"DRIFT-CHECKS FEHLGESCHLAGEN: {len(failed)} Check(s)"))
+        for msg in failed:
+            print("  - " + _color("31", msg))
+        return 1
+    print(_color("32", f"DRIFT-CHECKS OK ({len(passed)} Checks)"))
+    return 0
+
+
 def main():
     enable_ansi()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1531,7 +1575,12 @@ def main():
     parser.add_argument("--skip-v3-builder", action="store_true",
                         help="v3-Kits nur per Offline-Probe pruefen statt ueber den Kit-Builder "
                              "(schnell; fuer CI-Szenario-Laeufe, volle Validierung via --validate-only)")
+    parser.add_argument("--checks-only", action="store_true",
+                        help="Nur deterministische Offline-Drift-Checks (kein sbx/Docker/Netz) — "
+                             "fuer den CI-Drift-Job (Issue #199)")
     args = parser.parse_args()
+    if args.checks_only:
+        sys.exit(_run_offline_checks())
     ci = args.ci
     agent = args.agent
     log_path = _start_test_log(agent)
@@ -1630,6 +1679,9 @@ def main():
         print()
         info("==> Curator-Meta-Tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
         check_curator_meta_tools()
+        print()
+        info("==> network-policy.md sync (generated from kit descriptors)")
+        check_network_policy_md()
         print()
         info("==> e2e.yml Workflow-Referenzen (needs/uses)")
         check_workflow_job_references()
