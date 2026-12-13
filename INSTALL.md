@@ -1,6 +1,6 @@
 # Installation
 
-Setup für das opencode-sandbox-kit (OpenCode / Claude Code / Mammouth Code / Mistral Vibe / Pi in Docker-Sandboxes).
+Setup für das opencode-sandbox-kit (OpenCode / OpenCode 2 / Claude Code / Mammouth Code / Mistral Vibe / Pi in Docker-Sandboxes).
 Ausführliche Doku: [`README.md`](README.md) (Architektur, Kits, Auth-Details),
 [`docs/prerequisites.md`](docs/prerequisites.md) (kompakte Gesamtübersicht), [`AGENTS.md`](AGENTS.md) (alle Befehle).
 
@@ -617,7 +617,7 @@ Weitere Varianten (Remote-Git-Kit/Registry-Image, Ubuntu-WSL-Pfade): [`AGENTS.md
 
 ```powershell
 python local-test\local-test-kits.py --validate-only   # Kit-Validierung (alle Kits) + Drift-Checks
-python local-test\local-test-kits.py                   # Volltest (OpenCode v3/Claude v3/Mammouth/Mistral Vibe/Pi)
+python local-test\local-test-kits.py                   # Volltest (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi)
 ```
 
 IntelliJ Run-Configs (alternativ): `local-test-kits-validate-only`, `local-test-kits-full` (siehe `.run/`).

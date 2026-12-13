@@ -469,11 +469,11 @@ flowchart TB
 
 ## MCP-Server (Host)
 
-Vier host-seitige MCP-Server werden über den **sbx MCP Gateway** in die Sandbox geliefert. Die Client-Verdrahtung
-(`mcp-gateway` → `http://mcp-gateway.docker.internal/mcp`) legt `sbx` nur für die **unterstützten** Agenten an
-**OpenCode v3** (`~/.config/opencode/opencode.jsonc`), **Claude Code v3** (`~/.claude.json`), **Mammouth**
-(`mammouth-agent/files/home/.config/mammouth/opencode.jsonc`) und **Mistral Vibe**
-(`mistral-vibe-agent/files/home/.vibe/config.toml`, Issue #139) bringen sie in ihrer Kit-Config selbst mit.
+Vier host-seitige MCP-Server werden über den **sbx MCP Gateway** in die Sandbox geliefert. Die Gateway-Client-Verdrahtung
+(`mcp-gateway` → `http://mcp-gateway.docker.internal/mcp`) legt `sbx` für seine **unterstützten** Agenten (OpenCode,
+Claude Code) automatisch an. **Mammouth** (`mammouth-agent/files/home/.config/mammouth/opencode.jsonc`),
+**Mistral Vibe** (`mistral-vibe-agent/files/home/.vibe/config.toml`, Issue #139) und **Pi**
+(`pi-agent/files/home/.pi/agent/mcp.json`) bringen sie in ihrer Kit-Config selbst mit.
 Einmalig host-seitig registrieren, dann die Sandbox mit `--static-mcp` erzeugen:
 
 | Server | Host | Registrierung (einmalig, PowerShell) |
@@ -489,7 +489,7 @@ sbx run ./opencode-v3-agent/ `
     --static-mcp idea,k8s,docker,browser
 ```
 
-Nachträglich in eine laufende Sandbox laden: `sbx mcp load <name> --sandbox <sandbox-name>`. Die Tools erscheinen als `mcp-gateway_<tool>` (OpenCode/Mammouth/Mistral Vibe), `mcp__mcp-gateway__<tool>` (Claude Code) bzw. `mcp__mcp_gateway__<tool>` (Pi).
+Nachträglich in eine laufende Sandbox laden: `sbx mcp load <name> --sandbox <sandbox-name>`. Die Tools erscheinen als `mcp-gateway_<tool>` (OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe), `mcp__mcp-gateway__<tool>` (Claude Code) bzw. `mcp__mcp_gateway__<tool>` (Pi).
 
 **Permission-Modell:** Deny-by-default — nur lesende MCP-Tools sind `allow`; K8s-/Docker-Schreib-/Exec-Tools sind bei OpenCode/Mammouth/Claude `ask` (Freigabe pro Aufruf), bei Mistral Vibe hart `deny` (auto-approve-Hook). `configuration_view` ist gesperrt (würde die Host-`kubeconfig` in die Sandbox liefern). Browser-Aktionen (`browser_*`) sind `ask`, read-only `browser_snapshot`/`browser_find`/… `allow`, `browser_evaluate`/`browser_run_code_unsafe`/`browser_file_upload`/`browser_drop` `deny`.
 
@@ -497,7 +497,7 @@ Details: [Kubernetes-MCP-Server](docs/mcp/kubernetes-mcp-server.md) · [Docker-M
 
 ## Dual Agent Support
 
-Das Kit funktioniert mit **OpenCode v3, Claude Code v3, Mammouth Code, Mistral Vibe und Pi** (alles v3-Workloads) –
+Das Kit funktioniert mit **OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe und Pi** (alles v3-Workloads) –
 der Agent wird vom jeweiligen Kit-Image beim `sbx run` bestimmt:
 
 | Agent | Template | Kit |
@@ -824,6 +824,7 @@ Report als `[startup-checks] ...` an. MCP-/Curator-Status steht live in der **MC
 - **Claude Code**: Ein `SessionStart`-Hook übergibt den Report als System-Message (registriert in `managed-settings.json` unter `/etc/claude-code/`).
 - **Mammouth Code** (Agent-Kit): Da Fork von OpenCode, werden dieselben Server-/TUI-Plugins aus `~/.config/mammouth/plugins/` geladen.
 - **Mistral Vibe** (Agent-Kit): Kein Auto-Hook (Vibe hat keinen Session-Hook für den Report) — die Checks laufen manuell; `check-infra.sh` ist nur der Parity wegen enthalten.
+- **Pi** (Agent-Kit): Noch kein Startup-Checks-Plugin/Hook im Kit (Lücke, siehe #245) — die Check-Box erscheint daher derzeit nicht in der Sidebar.
 - **Manuell**: `bash ~/.config/sandbox-kit/run-checks.sh`
 - **Referenz**: `~/.config/sandbox-kit/startup-checks.md`
 
