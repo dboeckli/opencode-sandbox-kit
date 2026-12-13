@@ -82,6 +82,8 @@ K8S_PREFIXES = ("pods_", "namespaces_", "events_", "resources_", "nodes_", "helm
 def server_of(tool: str) -> str:
     if tool.startswith("docker_"):
         return "Docker"
+    if tool.startswith("browser_"):
+        return "Browser"
     if tool.startswith(K8S_PREFIXES):
         return "Kubernetes"
     return "IntelliJ/IDE"
@@ -170,8 +172,8 @@ def group_of(tool: str, policy: dict) -> tuple[str | None, str]:
 
 
 def server_key(tool: str) -> str:
-    """Map a tool to the TUI counter server bucket (idea/k8s/docker)."""
-    return {"Docker": "docker", "Kubernetes": "k8s"}.get(server_of(tool), "idea")
+    """Map a tool to the TUI counter server bucket (idea/k8s/docker/browser)."""
+    return {"Docker": "docker", "Kubernetes": "k8s", "Browser": "browser"}.get(server_of(tool), "idea")
 
 
 def build_counts(resolved: dict) -> dict:
@@ -183,7 +185,7 @@ def build_counts(resolved: dict) -> dict:
     """
     vis = ("default", "lazy", "never")
     servers = {k: {v: {"allow": 0, "ask": 0, "deny": 0, "total": 0} for v in vis}
-               for k in ("idea", "k8s", "docker")}
+               for k in ("idea", "k8s", "docker", "browser")}
     gateway = {v: {"allow": 0, "ask": 0, "deny": 0, "total": 0} for v in vis}
     for group in resolved.values():
         for tool in group["tools"]:
@@ -389,7 +391,7 @@ def render_report(policy: dict, effects: dict[str, str], catalog: dict) -> str:
         "> passen, landen hier unter `deny` — das ist die Drift-Anzeige.",
         "",
     ]
-    for server in ("Kubernetes", "Docker", "IntelliJ/IDE"):
+    for server in ("Kubernetes", "Docker", "Browser", "IntelliJ/IDE"):
         group = sorted(t for t in deny if server_of(t) == server)
         lines.append(f"## Effektiv `deny` — {server} ({len(group)})")
         lines.append("")

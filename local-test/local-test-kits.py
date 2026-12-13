@@ -293,6 +293,13 @@ INSPECTOR_PIN_FILES = [
 INSPECTOR_PIN_RE = re.compile(r"@modelcontextprotocol/inspector@(?P<v>[0-9]+(?:\.[0-9]+)+)")
 INSPECTOR_NPM_URL = "https://registry.npmjs.org/@modelcontextprotocol/inspector/latest"
 
+# Playwright MCP (Issue #217): host-seitig via npx registrierter Browser-MCP-Server
+# (@playwright/mcp@<v>, Firefox). Pin in docs/mcp/browser-mcp-server.md + README;
+# Drift = fail, neueres npm-Release = warn (Renovate-Custom-Manager).
+PLAYWRIGHT_PIN_FILES = ["docs/mcp/browser-mcp-server.md", "README.md"]
+PLAYWRIGHT_PIN_RE = re.compile(r"@playwright/mcp@(?P<v>[0-9]+(?:\.[0-9]+)+)")
+PLAYWRIGHT_NPM_URL = "https://registry.npmjs.org/@playwright/mcp/latest"
+
 # Matt Pocock skills ("grill skills", mattpocock/skills): Pin als Git-Ref
 # (Release-Tag v<ver>) im Install-Skript. Der Validate-Check prueft den Ref und
 # warnt (gelb) bei einem neueren GitHub-Release — der Bump erfolgt im Install-Skript
@@ -1513,6 +1520,47 @@ def check_inspector_cli_update():
         pass_(f"mcp-inspector version up-to-date (Pin v{pin}, npm latest v{latest})")
 
 
+def check_playwright_mcp_update():
+    """Prueft den Playwright-MCP-Pin (`@playwright/mcp@<v>` in docs/mcp/browser-mcp-server.md
+    + README) auf Gleichheit und vergleicht ihn mit der latest npm-Version.
+    Drift = fail; neueres npm-Release = warn (Renovate-Bump)."""
+    pins = {}
+    for rel in PLAYWRIGHT_PIN_FILES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            fail(f"playwright MCP pin ({rel} fehlt)")
+            return
+        with open(path, encoding="utf-8") as f:
+            m = PLAYWRIGHT_PIN_RE.search(f.read())
+        if not m:
+            fail(f"playwright MCP pin (@playwright/mcp@<version> nicht in {rel} gefunden)")
+            return
+        pins[rel] = m.group("v")
+    unique = sorted(set(pins.values()))
+    if len(unique) != 1:
+        detail = ", ".join(f"{rel}={v}" for rel, v in pins.items())
+        fail(
+            f"playwright MCP pin drift ({detail})",
+            "docs/mcp/browser-mcp-server.md + README auf dieselbe @playwright/mcp-Version setzen",
+        )
+        return
+    pin = unique[0]
+    try:
+        data = json.loads(_http_get(PLAYWRIGHT_NPM_URL))
+        latest = str(data["version"])
+    except Exception as e:
+        fail("playwright MCP version (npm latest nicht abrufbar)", str(e))
+        return
+    if _version_newer(latest, pin):
+        warn(
+            f"playwright MCP update available (Pin v{pin}, npm latest v{latest})",
+            "Optional: @playwright/mcp-Pin in docs/mcp/browser-mcp-server.md + README auf "
+            f"v{latest} heben (Renovate-Custom-Manager uebernimmt den Bump)",
+        )
+    else:
+        pass_(f"playwright MCP version up-to-date (Pin v{pin}, npm latest v{latest})")
+
+
 def check_mattpocock_skills_update():
     """Vergleicht den gepinnten Matt-Pocock-Skills-Ref (mattpocock/skills.git#v<tag>
     im Install-Skript) mit dem latest GitHub-Release. Pin nicht gefunden / Release
@@ -1782,6 +1830,9 @@ def main():
         print()
         info("==> MCP-Inspector Version Update-Check (npm + Pin-Drift)")
         check_inspector_cli_update()
+        print()
+        info("==> Playwright-MCP Version Update-Check (npm + Pin-Drift)")
+        check_playwright_mcp_update()
         print()
         info("==> Matt-Pocock-Skills Version Update-Check (GitHub Release + Pin)")
         check_mattpocock_skills_update()
@@ -2143,6 +2194,14 @@ def main():
             sfail("intellij-mcp via sbx MCP gateway (mcp-idea)",
                  "Gateway/IntelliJ nicht erreichbar — sbx mcp add idea + --static-mcp idea pruefen; "
                  f"status={out.strip()}")
+
+        # Issue #217: Playwright browser MCP is host-side and optional. PASS when the host
+        # registration is present, otherwise SKIP (GitHub CI has no host browser) — never fail.
+        if "mcp-browser:OK" in out:
+            pass_("browser-mcp via sbx MCP gateway (mcp-browser)")
+        else:
+            print("  " + _color("33", "[SKIP] browser-mcp via sbx MCP gateway (mcp-browser) — "
+                                     "expected: Host-Registrierung `sbx mcp add browser` (nicht im CI)"))
 
         direct_cmd = (
             'blocked=1; '

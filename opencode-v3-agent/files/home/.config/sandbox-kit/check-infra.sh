@@ -10,6 +10,7 @@
 #   mcp-idea:OK:<allow>:<ask>:<total>:<lazy>
 #   mcp-k8s:OK:<allow>:<ask>:<total>:<lazy>
 #   mcp-docker:OK:<allow>:<ask>:<total>:<lazy>
+#   mcp-browser:OK:<allow>:<ask>:<total>:<lazy>
 #   mcp-client:OK                                  (unchanged)
 #
 # allow/ask/total = tools advertised by default (allow = usable without a

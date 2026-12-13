@@ -94,7 +94,7 @@ Beispiel lokal mit Ressourcen-Limits (empfohlen):
 ```powershell
 sbx run ./opencode-v3-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     -m 6g --cpus 4 `
     . `
     "C:\development\maven-repo:ro"
@@ -114,7 +114,7 @@ Vor dem lokalen Start einmalig die Run-Config `build-and-publish-<agent>-image` 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode:local `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -124,7 +124,7 @@ Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
 ```powershell
 sbx run ./opencode-v3-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -134,7 +134,7 @@ sbx run ./opencode-v3-agent/ `
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode2:local `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -144,7 +144,7 @@ Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
 ```powershell
 sbx run ./opencode2-v3-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -154,7 +154,7 @@ sbx run ./opencode2-v3-agent/ `
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:local `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -164,7 +164,7 @@ Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
 ```powershell
 sbx run ./claude-v3-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -174,7 +174,7 @@ sbx run ./claude-v3-agent/ `
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:local `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -184,7 +184,7 @@ Alternativ baut `sbx` das Kit direkt aus dem Verzeichnis:
 ```powershell
 sbx run ./mammouth-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -194,7 +194,7 @@ sbx run ./mammouth-agent/ `
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -204,7 +204,7 @@ Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
 ```powershell
 sbx run ./mistral-vibe-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -214,7 +214,7 @@ sbx run ./mistral-vibe-agent/ `
 ```powershell
 sbx run docker.io/domboeckli/sbx-pi-agent:local `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -224,7 +224,7 @@ Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
 ```powershell
 sbx run ./pi-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -244,7 +244,7 @@ cd C:\development\projects\mein-projekt
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode:latest `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -254,7 +254,7 @@ sbx run docker.io/domboeckli/sbx-opencode:latest `
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode2:latest `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -264,7 +264,7 @@ sbx run docker.io/domboeckli/sbx-opencode2:latest `
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:latest `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -274,7 +274,7 @@ sbx run docker.io/domboeckli/sbx-claude:latest `
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:latest `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -284,7 +284,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:latest `
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -294,7 +294,7 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
 ```powershell
 sbx run docker.io/domboeckli/sbx-pi-agent:latest `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -348,7 +348,7 @@ cd /mnt/c/development/projects/spring-6-reactive
 ```bash
 sbx run docker.io/domboeckli/sbx-opencode:latest \
     --skills=off \
-    --static-mcp idea,k8s,docker \
+    --static-mcp idea,k8s,docker,browser \
     . \
     "/mnt/c/development/maven-repo:ro"
 ```
@@ -358,7 +358,7 @@ sbx run docker.io/domboeckli/sbx-opencode:latest \
 ```bash
 sbx run docker.io/domboeckli/sbx-opencode2:latest \
     --skills=off \
-    --static-mcp idea,k8s,docker \
+    --static-mcp idea,k8s,docker,browser \
     . \
     "/mnt/c/development/maven-repo:ro"
 ```
@@ -368,7 +368,7 @@ sbx run docker.io/domboeckli/sbx-opencode2:latest \
 ```bash
 sbx run docker.io/domboeckli/sbx-claude:latest \
     --skills=off \
-    --static-mcp idea,k8s,docker \
+    --static-mcp idea,k8s,docker,browser \
     . \
     "/mnt/c/development/maven-repo:ro"
 ```
@@ -378,7 +378,7 @@ sbx run docker.io/domboeckli/sbx-claude:latest \
 ```bash
 sbx run docker.io/domboeckli/sbx-mammouth:latest \
     --skills=off \
-    --static-mcp idea,k8s,docker \
+    --static-mcp idea,k8s,docker,browser \
     . \
     "/mnt/c/development/maven-repo:ro"
 ```
@@ -388,7 +388,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:latest \
 ```bash
 sbx run docker.io/domboeckli/sbx-mistral-vibe:latest \
     --skills=off \
-    --static-mcp idea,k8s,docker \
+    --static-mcp idea,k8s,docker,browser \
     . \
     "/mnt/c/development/maven-repo:ro"
 ```
@@ -398,7 +398,7 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:latest \
 ```bash
 sbx run docker.io/domboeckli/sbx-pi-agent:latest \
     --skills=off \
-    --static-mcp idea,k8s,docker \
+    --static-mcp idea,k8s,docker,browser \
     . \
     "/mnt/c/development/maven-repo:ro"
 ```
@@ -474,18 +474,19 @@ Einmalig host-seitig registrieren, dann die Sandbox mit `--static-mcp` erzeugen:
 | **IntelliJ MCP** | IntelliJ IDEA (JetBrains MCP Server, Port `64615` seit IDEA 2026.2.2, Endpoint `/stream`) | `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check` |
 | **Kubernetes** | `kubernetes-mcp-server` (voller Umfang, Toolsets `core,config,helm`; keine Sandbox-Credentials) | `sbx mcp add k8s --command "$env:USERPROFILE\.local\bin\kubernetes-mcp-server.exe" --args "--config,$env:USERPROFILE\.config\kubernetes-mcp-server\config.toml"` |
 | **Docker** | `dboeckli/mcp-server-docker`-Fork als PyPI-Wheel (`mcp-server-docker-dboeckli==0.14.0`: steuert den Host-Docker-Daemon + Docker-/Buildx-Introspektion, alle Tools mit `docker_`-Präfix, Listen-Tools `format=summary\|full`, Logs auf 20 KiB gekappt, `docker_recreate_container` mit `preserve_configuration`, `docker_status`-Health-Probe, seit 0.14.0 `docker_container_exec`/`docker_buildx_build`/Prune-Tools mit Timeouts, Issue #250/#286) | `sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"` |
+| **Browser** | Playwright MCP (`@playwright/mcp@0.0.87`, Firefox, host-seitig via `npx`; Accessibility-Snapshots statt Screenshots, `--headless --isolated`, `browser_*`-Tools, Issue #217) | `sbx mcp add browser --command (Get-Command npx).Source --args "-y,@playwright/mcp@0.0.87,--browser,firefox,--headless,--isolated,--ignore-roots,--image-responses,omit,--output-dir,$env:LOCALAPPDATA\sbx-browser\output"` |
 
 ```powershell
 sbx run ./opencode-v3-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker
+    --static-mcp idea,k8s,docker,browser
 ```
 
 Nachträglich in eine laufende Sandbox laden: `sbx mcp load <name> --sandbox <sandbox-name>`. Die Tools erscheinen als `mcp-gateway_<tool>` (OpenCode/Mammouth/Mistral Vibe), `mcp__mcp-gateway__<tool>` (Claude Code) bzw. `mcp__mcp_gateway__<tool>` (Pi).
 
-**Permission-Modell:** Deny-by-default — nur lesende MCP-Tools sind `allow`; K8s-/Docker-Schreib-/Exec-Tools sind bei OpenCode/Mammouth/Claude `ask` (Freigabe pro Aufruf), bei Mistral Vibe hart `deny` (auto-approve-Hook). `configuration_view` ist gesperrt (würde die Host-`kubeconfig` in die Sandbox liefern).
+**Permission-Modell:** Deny-by-default — nur lesende MCP-Tools sind `allow`; K8s-/Docker-Schreib-/Exec-Tools sind bei OpenCode/Mammouth/Claude `ask` (Freigabe pro Aufruf), bei Mistral Vibe hart `deny` (auto-approve-Hook). `configuration_view` ist gesperrt (würde die Host-`kubeconfig` in die Sandbox liefern). Browser-Aktionen (`browser_*`) sind `ask`, read-only `browser_snapshot`/`browser_find`/… `allow`, `browser_evaluate`/`browser_run_code_unsafe`/`browser_file_upload`/`browser_drop` `deny`.
 
-Details: [Kubernetes-MCP-Server](docs/mcp/kubernetes-mcp-server.md) · [Docker-MCP-Server (Host)](docs/mcp/docker-mcp-server.md) · [IntelliJ MCP Port-Analyse](docs/mcp/intellij-mcp-port.md).
+Details: [Kubernetes-MCP-Server](docs/mcp/kubernetes-mcp-server.md) · [Docker-MCP-Server (Host)](docs/mcp/docker-mcp-server.md) · [Browser-MCP-Server (Playwright, Firefox)](docs/mcp/browser-mcp-server.md) · [IntelliJ MCP Port-Analyse](docs/mcp/intellij-mcp-port.md).
 
 ## Dual Agent Support
 
@@ -503,8 +504,8 @@ der Agent wird vom jeweiligen Kit-Image beim `sbx run` bestimmt:
 Die mehrzeiligen Start-Commands stehen im [Quickstart](#quickstart) oben.
 
 > **Host-MCP-Server via sbx MCP Gateway:** IntelliJ MCP einmalig `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
-> (Host-Loopback, SSRF-Guard umgehen); Kubernetes und Host-Docker via `sbx mcp add k8s …`/`sbx mcp add docker …`
-> (`docs/mcp/kubernetes-mcp-server.md`, `docs/mcp/docker-mcp-server.md`). Dann `--static-mcp idea,k8s,docker` beim Erzeugen
+> (Host-Loopback, SSRF-Guard umgehen); Kubernetes, Host-Docker und Browser via `sbx mcp add k8s …`/`sbx mcp add docker …`/`sbx mcp add browser …`
+> (`docs/mcp/kubernetes-mcp-server.md`, `docs/mcp/docker-mcp-server.md`, `docs/mcp/browser-mcp-server.md`). Dann `--static-mcp idea,k8s,docker,browser` beim Erzeugen
 > oder `sbx mcp load <name> --sandbox <sandbox-name>`.
 > Die direkten IntelliJ-Host-Ports (`64615`/`64342`) sind bewusst **nicht** in der Sandbox-Allowlist — Zugriff nur
 > über den Gateway (sonst wäre die `mcp-gateway_*`-Whitelist per `curl` umgehbar, Issue #163).
@@ -802,7 +803,7 @@ Beim Start jeder Session prüft das Kit automatisch die Tooling-Verfügbarkeit
 Report als `[startup-checks] ...` an:
 
 ```
-[startup-checks] ctx7:OK gh:OK java/maven:OK docker:OK kubectl:OK mcp-gateway:OK mcp-idea:OK mcp-k8s:OK mcp-docker:OK mcp-client:OK mcp-tools:OK helm:OK kafka:OK bruno:OK mcp-inspector:OK skills:OK sonar:OK
+[startup-checks] ctx7:OK gh:OK java/maven:OK docker:OK kubectl:OK mcp-gateway:OK mcp-idea:OK mcp-k8s:OK mcp-docker:OK mcp-browser:OK mcp-client:OK mcp-tools:OK helm:OK kafka:OK bruno:OK mcp-inspector:OK skills:OK sonar:OK
 ```
 
 - **OpenCode**: Ein Server-Plugin führt die Checks sofort beim Start aus, injiziert den Report in den
@@ -811,7 +812,7 @@ Report als `[startup-checks] ...` an:
   **Skills** und **MCP & Host Systems** sofort sichtbar ist – ohne ersten Prompt. Der
   **MCP & Host Systems**-Block zeigt live (alle 10s, via `~/.config/sandbox-kit/check-infra.sh`) die
   **MCP-Server** über den sbx-Gateway (`~/.local/bin/mcp-check.sh`: ein MCP-Handshake → `mcp-gateway`, `mcp-idea`,
-  `mcp-k8s`, `mcp-docker` (Docker-MCP + Host-Daemon-Health via `docker_status`, 0.13.0+; ältere Host-Registrierungen: Tool-Presence), `mcp-client` (Agent-Config deklariert den Gateway) und `mcp-tools` (Startup-Report: `mammouth`/`opencode mcp list` verbindet real über den Agent-Client; die 10s-TUI-Box nutzt die schnelle Variante); die Sandbox hält **keine** kubeconfig (Issue #40) und **keinen** Host-Docker-Port
+  `mcp-k8s`, `mcp-docker` (Docker-MCP + Host-Daemon-Health via `docker_status`, 0.13.0+; ältere Host-Registrierungen: Tool-Presence), `mcp-browser` (Playwright-MCP-Tools vorhanden, erkannt über `browser_snapshot`; host-seitig, Firefox), `mcp-client` (Agent-Config deklariert den Gateway) und `mcp-tools` (Startup-Report: `mammouth`/`opencode mcp list` verbindet real über den Agent-Client; die 10s-TUI-Box nutzt die schnelle Variante); die Sandbox hält **keine** kubeconfig (Issue #40) und **keinen** Host-Docker-Port
   (Issue #165)). MCP-Server stehen in einer Zeile. Zusätzlich zeigt der Block je MCP-Server `allow/ask/Total` (z. B. `mcp-gateway: OK allow:<a>, ask:<b>, Total:<t>`), berechnet aus dem generierten Permission-Block + Gateway-`tools/list`; `ask` ist bei Vibe/Pi faktisch `deny`. Gebounded per `timeout`.
 - **Claude Code**: Ein `SessionStart`-Hook übergibt den Report als System-Message (registriert in `managed-settings.json` unter `/etc/claude-code/`).
 - **Mammouth Code** (Agent-Kit): Da Fork von OpenCode, werden dieselben Server-/TUI-Plugins aus `~/.config/mammouth/plugins/` geladen.

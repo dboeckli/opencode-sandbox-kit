@@ -6,10 +6,10 @@ Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.
 
 ## Zusammenfassung
 
-- Tools im Inventar: **183**
-- `allow`: **80**
-- `ask`: **46** (auf Vibe/Pi ohne Prompt -> `deny`)
-- `deny`: **57**
+- Tools im Inventar: **255**
+- `allow`: **101**
+- `ask`: **93** (auf Vibe/Pi ohne Prompt -> `deny`)
+- `deny`: **61**
 
 > Neue Tools, die im Inventar auftauchen und auf keine `allow`/`ask`-Regel
 > passen, landen hier unter `deny` — das ist die Drift-Anzeige.
@@ -21,6 +21,13 @@ Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.
 ## Effektiv `deny` — Docker (0)
 
 _keine_
+
+## Effektiv `deny` — Browser (4)
+
+- `browser_drop`
+- `browser_evaluate`
+- `browser_file_upload`
+- `browser_run_code_unsafe`
 
 ## Effektiv `deny` — IntelliJ/IDE (56)
 
@@ -83,6 +90,53 @@ _keine_
 
 ## `ask`-Tools (kein Prompt auf Vibe/Pi)
 
+- `browser_annotate`
+- `browser_click`
+- `browser_close`
+- `browser_cookie_clear`
+- `browser_cookie_delete`
+- `browser_cookie_set`
+- `browser_drag`
+- `browser_emulate_media`
+- `browser_fill_form`
+- `browser_handle_dialog`
+- `browser_hide_highlight`
+- `browser_highlight`
+- `browser_hover`
+- `browser_localstorage_clear`
+- `browser_localstorage_delete`
+- `browser_localstorage_set`
+- `browser_mouse_click_xy`
+- `browser_mouse_down`
+- `browser_mouse_drag_xy`
+- `browser_mouse_move_xy`
+- `browser_mouse_up`
+- `browser_mouse_wheel`
+- `browser_navigate`
+- `browser_navigate_back`
+- `browser_network_state_set`
+- `browser_pdf_save`
+- `browser_press_key`
+- `browser_resize`
+- `browser_resume`
+- `browser_route`
+- `browser_select_option`
+- `browser_sessionstorage_clear`
+- `browser_sessionstorage_delete`
+- `browser_sessionstorage_set`
+- `browser_set_storage_state`
+- `browser_start_recording`
+- `browser_start_tracing`
+- `browser_start_video`
+- `browser_stop_recording`
+- `browser_stop_tracing`
+- `browser_stop_video`
+- `browser_tabs`
+- `browser_type`
+- `browser_unroute`
+- `browser_video_chapter`
+- `browser_video_hide_actions`
+- `browser_video_show_actions`
 - `cancel_sql_query`
 - `code-mode`
 - `docker_build_image`
@@ -141,6 +195,7 @@ Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.
 | `k8s` | lazy | 24 | 0 |
 | `observability` | never | 0 | 0 |
 | `docker` | lazy | 44 | 0 |
+| `browser` | lazy | 72 | 0 |
 | `core` | default | 34 | 22 |
 | `debugger` | lazy | 25 | 0 |
 | `db` | lazy | 18 | 0 |

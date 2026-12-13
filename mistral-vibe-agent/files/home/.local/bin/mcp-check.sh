@@ -16,6 +16,8 @@
 #   mcp-k8s:OK       Kubernetes tools present (pods_list)
 #   mcp-docker:OK    Docker MCP + host daemon healthy (docker_status, 0.13.0+);
 #                    older hosts fall back to docker_list_containers presence
+#   mcp-browser:OK   Playwright MCP tools present (browser_snapshot; host-side
+#                    Firefox via the sbx gateway)
 #   mcp-client:OK    the agent config declares the gateway (url = MCP_URL)
 #   mcp-tools:OK     (deep) the agent's own MCP client reports the gateway CONNECTED;
 #                    falls back to mcp-client when no supported CLI exists
@@ -50,6 +52,7 @@ gateway="mcp-gateway:FAIL"
 idea="mcp-idea:FAIL"
 k8s="mcp-k8s:FAIL"
 docker="mcp-docker:FAIL"
+browser="mcp-browser:FAIL"
 client="mcp-client:FAIL"
 
 # Agent-side wiring: does any agent config declare the gateway URL? JSON agents store
@@ -125,6 +128,9 @@ if [ -n "$mcp_sid" ]; then
       printf 'mcp-docker hint: docker_status missing (host server < 0.13.0), checked tool presence only\n' >&2
       ;;
   esac
+  case "$mcp_tools" in
+    *'"name":"browser_snapshot"'*) browser="mcp-browser:OK" ;;
+  esac
   curl -s -m 2 -o /dev/null -X DELETE "$MCP_URL" -H "mcp-session-id: $mcp_sid" 2>/dev/null
 fi
 
@@ -186,7 +192,7 @@ if [ "${MCP_CHECK_DEEP:-0}" = "1" ]; then
     fi
   done
   [ "$probed" = "0" ] && tools="mcp-tools:${client#mcp-client:}"
-  echo "$gateway $idea $k8s $docker $client $tools"
+  echo "$gateway $idea $k8s $docker $browser $client $tools"
 else
-  echo "$gateway $idea $k8s $docker $client"
+  echo "$gateway $idea $k8s $docker $browser $client"
 fi

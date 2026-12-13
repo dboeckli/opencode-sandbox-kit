@@ -54,67 +54,67 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
 
 - `python local-test/local-test-kits.py --validate-only` — validate all kits (v3 via kit builder); run it after every change and report the output as evidence before committing
 - `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check` — einmalig (IntelliJ MCP auf dem Host registrieren; Voraussetzung für `--static-mcp idea`, siehe Abschnitt "IntelliJ MCP")
-- `sbx mcp add k8s …` / `sbx mcp add docker …` — einmalig (host-seitigen Kubernetes- bzw. lokalen Docker-MCP-Server am sbx MCP Gateway registrieren; Voraussetzung für `--static-mcp …k8s…`/`…docker…`, siehe `docs/mcp/kubernetes-mcp-server.md` bzw. `docs/mcp/docker-mcp-server.md`)
+- `sbx mcp add k8s …` / `sbx mcp add docker …` / `sbx mcp add browser …` — einmalig (host-seitigen Kubernetes-, lokalen Docker- bzw. Browser-MCP-Server (Playwright, Firefox) am sbx MCP Gateway registrieren; Voraussetzung für `--static-mcp …k8s…`/`…docker…`/`…browser…`, siehe `docs/mcp/kubernetes-mcp-server.md`, `docs/mcp/docker-mcp-server.md` bzw. `docs/mcp/browser-mcp-server.md`)
 - Test the OpenCode v3 workload (Kit-Spec v3, eigenes Image `docker.io/domboeckli/sbx-opencode`): Image bauen (Run-Config `build-and-publish-opencode-v3-image`, Tag `:local`) oder direkt aus dem Verzeichnis starten:
   ```powershell
   sbx run ./opencode-v3-agent/ `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Test the OpenCode 2 workload (Kit-Spec v3, eigenes Image `docker.io/domboeckli/sbx-opencode2`, Issue #266): Image bauen (Run-Config `build-and-publish-opencode2-image`, Tag `:local`) oder direkt aus dem Verzeichnis starten:
   ```powershell
   sbx run ./opencode2-v3-agent/ `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Test the Claude Code v3 workload (Kit-Spec v3, eigenes Image `docker.io/domboeckli/sbx-claude`): Image bauen (Run-Config `build-and-publish-claude-v3-image`, Tag `:local`) oder direkt aus dem Verzeichnis starten:
   ```powershell
   sbx run ./claude-v3-agent/ `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Run the dedicated Mammouth agent kit (v3 workload, entrypoint `mammouth-entrypoint` — seedet die Model-Picker-Favoriten vor dem TUI-Start, dann `exec mammouth`; eigenes Image `docker.io/domboeckli/sbx-mammouth`, Tooling + CLI vorgebacken — kein `--template`). Für die lokale Entwicklung `:local` verwenden (vorher Run-Config `build-and-publish-mammouth-image`); Release via `build-and-publish-mammouth-image.yml` (`workflow_dispatch`/Push auf `master`):
   ```powershell
   sbx run docker.io/domboeckli/sbx-mammouth:local `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Run the dedicated Mistral Vibe agent kit (v3 workload; eigenes gepinntes Image `docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>`, Descriptor + Dockerfile — kein `--template` nötig). Für die lokale Entwicklung `:local` verwenden (vorher Run-Config `build-and-publish-mistral-vibe-image`); Release-Image via `build-and-publish-mistral-vibe-image.yml` (`workflow_dispatch`/Push auf `master`):
   ```powershell
   sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Run the dedicated Pi agent kit (Kit-Spec v3, `kind: workload`; eigenes Image `docker.io/domboeckli/sbx-pi-agent:<pi-version>`, Descriptor + Dockerfile, Entrypoint `pi` — kein `--template`, kein `--kit-arg`). Für die lokale Entwicklung `:local` verwenden (vorher Run-Config `build-and-publish-pi-image`); Release-Image via `build-and-publish-pi-image.yml` (`workflow_dispatch`/Push auf `master`). Alternativ baut `sbx` direkt aus dem Verzeichnis:
   ```powershell
   sbx run ./pi-agent/ `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Run the OpenCode v3 workload from a published registry image:
   ```powershell
   sbx run docker.io/domboeckli/sbx-opencode:latest `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Run the OpenCode 2 workload from a published registry image:
   ```powershell
   sbx run docker.io/domboeckli/sbx-opencode2:latest `
       --skills=off `
-      --static-mcp idea,k8s,docker
+      --static-mcp idea,k8s,docker,browser
   ```
 - Use the kit with another project:
   ```powershell
   sbx run ./opencode-v3-agent/ `
       --skills=off `
-      --static-mcp idea,k8s,docker `
+      --static-mcp idea,k8s,docker,browser `
       "C:\development\projects\spring-6-reactive"
   ```
-- Kubernetes- + Host-Docker-Support + Maven-Host-Cache: Kubernetes über den host-seitigen Kubernetes-MCP-Server und Host-Docker über den lokalen Docker-MCP-Server (`--static-mcp idea,k8s,docker`, kein kubeconfig-Mount, kein offener `2375`-Port) und Host-Maven-Repo (read-only) mounten (kubectl/helm im Sandbox-Cluster; Maven nutzt den lokalen Cache, Issue #87):
+- Kubernetes- + Host-Docker-Support + Maven-Host-Cache: Kubernetes über den host-seitigen Kubernetes-MCP-Server und Host-Docker über den lokalen Docker-MCP-Server (`--static-mcp idea,k8s,docker,browser`, kein kubeconfig-Mount, kein offener `2375`-Port) und Host-Maven-Repo (read-only) mounten (kubectl/helm im Sandbox-Cluster; Maven nutzt den lokalen Cache, Issue #87):
   ```powershell
   sbx run ./opencode-v3-agent/ `
       --skills=off `
-      --static-mcp idea,k8s,docker `
+      --static-mcp idea,k8s,docker,browser `
       . `
       "C:\development\maven-repo:ro"
   ```
@@ -122,7 +122,7 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
   ```powershell
   sbx run ./claude-v3-agent/ `
       --skills=off `
-      --static-mcp idea,k8s,docker `
+      --static-mcp idea,k8s,docker,browser `
       . `
       "C:\development\maven-repo:ro"
   ```
@@ -130,7 +130,7 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
   ```powershell
   sbx run docker.io/domboeckli/sbx-mammouth:local `
       --skills=off `
-      --static-mcp idea,k8s,docker `
+      --static-mcp idea,k8s,docker,browser `
       . `
       "C:\development\maven-repo:ro"
   ```
@@ -138,7 +138,7 @@ Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
   ```powershell
   sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
       --skills=off `
-      --static-mcp idea,k8s,docker `
+      --static-mcp idea,k8s,docker,browser `
       . `
       "C:\development\maven-repo:ro"
   ```
@@ -403,7 +403,7 @@ Jede Sandbox lädt Dependencies neu. Um den **lokal gefüllten** Maven-Cache des
 ```powershell
 sbx run ./opencode-v3-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker `
+    --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
@@ -654,19 +654,19 @@ sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check
 
 sbx run ./opencode-v3-agent/ `
     --skills=off `
-    --static-mcp idea,k8s,docker
+    --static-mcp idea,k8s,docker,browser
 sbx run docker.io/domboeckli/sbx-mammouth:local `
     --skills=off `
-    --static-mcp idea,k8s,docker
+    --static-mcp idea,k8s,docker,browser
 sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
     --skills=off `
-    --static-mcp idea,k8s,docker
+    --static-mcp idea,k8s,docker,browser
 ```
 
 Alle sechs erhalten dieselben Tools (JDK, Maven, Docker CLI, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
-Host-MCP-Server (IntelliJ / Kubernetes / Docker) via **sbx MCP Gateway**
-(Voraussetzung: einmalig `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, `sbx mcp add k8s …`
-und `sbx mcp add docker …`, Sandbox mit `--static-mcp idea,k8s,docker` erzeugen oder `sbx mcp load <name> --sandbox`).
+Host-MCP-Server (IntelliJ / Kubernetes / Docker / Browser) via **sbx MCP Gateway**
+(Voraussetzung: einmalig `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, `sbx mcp add k8s …`,
+`sbx mcp add docker …` und `sbx mcp add browser …`, Sandbox mit `--static-mcp idea,k8s,docker,browser` erzeugen oder `sbx mcp load <name> --sandbox`).
 Die jeweilige Config wird automatisch gelesen:
 - OpenCode v3 (Workload `opencode-v3-agent/`): `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — Modell `deepseek/deepseek-flash` (DeepSeek V4.1 Flash)
 - OpenCode 2 (Workload `opencode2-v3-agent/`): `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — Modell `deepseek/deepseek-flash`

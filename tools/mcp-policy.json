@@ -53,6 +53,12 @@
         "docker_*"
       ]
     },
+    "browser": {
+      "visibility": "lazy",
+      "match": [
+        "browser_*"
+      ]
+    },
     "core": {
       "visibility": "default",
       "match": [
@@ -419,6 +425,110 @@
     {
       "match": "docker_list_*",
       "effect": "allow"
+    },
+    {
+      "match": "browser_*",
+      "effect": "ask"
+    },
+    {
+      "match": "browser_snapshot",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_find",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_console_messages",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_network_requests",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_network_request",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_get_config",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_route_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_cookie_get",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_cookie_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_localstorage_get",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_localstorage_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_sessionstorage_get",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_sessionstorage_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_storage_state",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_element_visible",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_list_visible",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_text_visible",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_value",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_generate_locator",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_wait_for",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_take_screenshot",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_evaluate",
+      "effect": "deny"
+    },
+    {
+      "match": "browser_run_code_unsafe",
+      "effect": "deny"
+    },
+    {
+      "match": "browser_file_upload",
+      "effect": "deny"
+    },
+    {
+      "match": "browser_drop",
+      "effect": "deny"
     },
     {
       "match": "execute_run_configuration",
@@ -1012,6 +1122,371 @@
         {
           "name": "docker_volume_prune",
           "effect": "ask",
+          "visibility": "lazy"
+        }
+      ]
+    },
+    "browser": {
+      "visibility": "lazy",
+      "tools": [
+        {
+          "name": "browser_annotate",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_click",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_close",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_console_messages",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_cookie_clear",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_cookie_delete",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_cookie_get",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_cookie_list",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_cookie_set",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_drag",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_drop",
+          "effect": "deny",
+          "visibility": "never"
+        },
+        {
+          "name": "browser_emulate_media",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_evaluate",
+          "effect": "deny",
+          "visibility": "never"
+        },
+        {
+          "name": "browser_file_upload",
+          "effect": "deny",
+          "visibility": "never"
+        },
+        {
+          "name": "browser_fill_form",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_find",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_generate_locator",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_get_config",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_handle_dialog",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_hide_highlight",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_highlight",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_hover",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_localstorage_clear",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_localstorage_delete",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_localstorage_get",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_localstorage_list",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_localstorage_set",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_mouse_click_xy",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_mouse_down",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_mouse_drag_xy",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_mouse_move_xy",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_mouse_up",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_mouse_wheel",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_navigate",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_navigate_back",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_network_request",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_network_requests",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_network_state_set",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_pdf_save",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_press_key",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_resize",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_resume",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_route",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_route_list",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_run_code_unsafe",
+          "effect": "deny",
+          "visibility": "never"
+        },
+        {
+          "name": "browser_select_option",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_sessionstorage_clear",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_sessionstorage_delete",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_sessionstorage_get",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_sessionstorage_list",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_sessionstorage_set",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_set_storage_state",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_snapshot",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_start_recording",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_start_tracing",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_start_video",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_stop_recording",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_stop_tracing",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_stop_video",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_storage_state",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_tabs",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_take_screenshot",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_type",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_unroute",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_verify_element_visible",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_verify_list_visible",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_verify_text_visible",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_verify_value",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_video_chapter",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_video_hide_actions",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_video_show_actions",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "browser_wait_for",
+          "effect": "allow",
           "visibility": "lazy"
         }
       ]
@@ -1702,6 +2177,26 @@
           "deny": 0,
           "total": 0
         }
+      },
+      "browser": {
+        "default": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 0,
+          "total": 0
+        },
+        "lazy": {
+          "allow": 21,
+          "ask": 47,
+          "deny": 0,
+          "total": 68
+        },
+        "never": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 4,
+          "total": 4
+        }
       }
     },
     "gateway": {
@@ -1712,16 +2207,16 @@
         "total": 22
       },
       "lazy": {
-        "allow": 61,
-        "ask": 42,
+        "allow": 82,
+        "ask": 89,
         "deny": 0,
-        "total": 103
+        "total": 171
       },
       "never": {
         "allow": 0,
         "ask": 1,
-        "deny": 57,
-        "total": 58
+        "deny": 61,
+        "total": 62
       }
     }
   },

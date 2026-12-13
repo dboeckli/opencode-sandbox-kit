@@ -308,6 +308,14 @@
     },
     {
       "customType": "regex",
+      "description": "Playwright MCP (@playwright/mcp) Pin — host-seitige Registrierung via npx in Doku + README (`@playwright/mcp@<v>`, Firefox); Issue #217",
+      "managerFilePatterns": ["docs/mcp/browser-mcp-server.md", "README.md"],
+      "matchStrings": ["@playwright/mcp@(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"],
+      "depNameTemplate": "@playwright/mcp",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
       "description": "Pi Coding Agent version (pi-agent/pi-agent.yaml args.version.default; npm @earendil-works/pi-coding-agent)",
       "managerFilePatterns": ["pi-agent/pi-agent.yaml"],
       "matchStrings": ["version:\\s*\\n\\s+default: \"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""],

@@ -299,7 +299,7 @@ const ENABLE_TOOL = {
   name: "curator_enable_group",
   description:
     "Enable a lazy tool group for this session (debugger, db, inspections, k8s, " +
-    "docker). New tools appear via notifications/tools/list_changed.",
+    "docker, browser). New tools appear via notifications/tools/list_changed.",
   inputSchema: {
     type: "object",
     properties: { name: { type: "string", description: "lazy group name" } },

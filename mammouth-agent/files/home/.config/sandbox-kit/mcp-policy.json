@@ -53,6 +53,12 @@
         "docker_*"
       ]
     },
+    "browser": {
+      "visibility": "lazy",
+      "match": [
+        "browser_*"
+      ]
+    },
     "core": {
       "visibility": "default",
       "match": [
@@ -421,6 +427,110 @@
       "effect": "allow"
     },
     {
+      "match": "browser_*",
+      "effect": "ask"
+    },
+    {
+      "match": "browser_snapshot",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_find",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_console_messages",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_network_requests",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_network_request",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_get_config",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_route_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_cookie_get",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_cookie_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_localstorage_get",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_localstorage_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_sessionstorage_get",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_sessionstorage_list",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_storage_state",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_element_visible",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_list_visible",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_text_visible",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_verify_value",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_generate_locator",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_wait_for",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_take_screenshot",
+      "effect": "allow"
+    },
+    {
+      "match": "browser_evaluate",
+      "effect": "deny"
+    },
+    {
+      "match": "browser_run_code_unsafe",
+      "effect": "deny"
+    },
+    {
+      "match": "browser_file_upload",
+      "effect": "deny"
+    },
+    {
+      "match": "browser_drop",
+      "effect": "deny"
+    },
+    {
       "match": "execute_run_configuration",
       "effect": "ask"
     },
@@ -722,6 +832,26 @@
           "deny": 0,
           "total": 0
         }
+      },
+      "browser": {
+        "default": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 0,
+          "total": 0
+        },
+        "lazy": {
+          "allow": 21,
+          "ask": 47,
+          "deny": 0,
+          "total": 68
+        },
+        "never": {
+          "allow": 0,
+          "ask": 0,
+          "deny": 4,
+          "total": 4
+        }
       }
     },
     "gateway": {
@@ -732,16 +862,16 @@
         "total": 22
       },
       "lazy": {
-        "allow": 61,
-        "ask": 42,
+        "allow": 82,
+        "ask": 89,
         "deny": 0,
-        "total": 103
+        "total": 171
       },
       "never": {
         "allow": 0,
         "ask": 1,
-        "deny": 57,
-        "total": 58
+        "deny": 61,
+        "total": 62
       }
     }
   },
