@@ -32,7 +32,17 @@ sbx run docker.io/domboeckli/sbx-opencode:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**2) Claude Code v3** (Kit-Spec v3, `kind: workload`, Release-Image)
+**2) OpenCode 2** (Kit-Spec v3, `kind: workload`, Release-Image)
+
+```powershell
+sbx run docker.io/domboeckli/sbx-opencode2:latest `
+    --skills=off `
+    --static-mcp idea,k8s,docker `
+    . `
+    "C:\development\maven-repo:ro"
+```
+
+**3) Claude Code v3** (Kit-Spec v3, `kind: workload`, Release-Image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:latest `
@@ -42,7 +52,7 @@ sbx run docker.io/domboeckli/sbx-claude:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**3) Mammouth Code** (Kit-Spec v3, `kind: workload`, Release-Image)
+**4) Mammouth Code** (Kit-Spec v3, `kind: workload`, Release-Image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:latest `
@@ -52,7 +62,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**4) Mistral Vibe** (Kit-Spec v3, `kind: workload`, Release-Image)
+**5) Mistral Vibe** (Kit-Spec v3, `kind: workload`, Release-Image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
@@ -63,7 +73,7 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
 ```
 
 
-**5) Pi Coding Agent** (Kit-Spec v3, `kind: workload`, Release-Image)
+**6) Pi Coding Agent** (Kit-Spec v3, `kind: workload`, Release-Image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-pi-agent:latest `
@@ -121,7 +131,7 @@ sbx run docker.io/domboeckli/sbx-opencode2:local `
 
 Ohne publiziertes Image: `sbx run ./opencode2-v3-agent/ ...` (gleiche Optionen).
 
-**2) Claude Code v3** (v3-Workload)
+**3) Claude Code v3** (v3-Workload)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:local `
@@ -141,7 +151,7 @@ sbx run ./claude-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**3) Mammouth Code** (v3-Workload)
+**4) Mammouth Code** (v3-Workload)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:local `
@@ -151,7 +161,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:local `
     "C:\development\maven-repo:ro"
 ```
 
-**4) Mistral Vibe** (v3-Workload)
+**5) Mistral Vibe** (v3-Workload)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
@@ -172,7 +182,7 @@ sbx run ./mistral-vibe-agent/ `
 ```
 
 
-**5) Pi Coding Agent** (v3-Workload)
+**6) Pi Coding Agent** (v3-Workload)
 
 ```powershell
 sbx run ./pi-agent/ `
