@@ -209,35 +209,32 @@ Schreibende/ausführende Tools und die Gateway-Meta-Tools (`code-mode`, `mcp-exe
 > Host-Pfad sein (z. B. `C:\development\projects\opencode-sandbox-kit`), nicht der Sandbox-Pfad
 > (`/Users/...`). Sonst liefert `mcp-gateway_get_run_configurations` eine leere Liste.
 
-### Sandbox-Startup-Hooks debuggen
+### Sandbox-Startup (Lifecycle) debuggen
 
-Beim Start laufen Hooks aus `/etc/durable-startup.d/*` — Ergebnis im Dispatcher-Log:
+In v3-Workloads laufen die Startup-Schritte aus dem `lifecycle@1`-Block des Descriptors
+(`<kit>.yaml` → `lifecycle: startup:`), **nicht** mehr aus Base-Template-Hooks. Ergebnis im Startup-Log:
 
 ```bash
 cat /var/log/sbx-kit-startup.log
-# === dispatcher run ... ===
-# > /etc/durable-startup.d/002-startup-opencode-sandbox-kit/000-cmd.sh
-# ok ...   ← "ok" = Hook erfolgreich
 ```
 
-Kein `ok` / Abbruch = Hook fehlgeschlagen. Das Log-Format (`> ` / `ok ` / `=== dispatcher run ===`)
-schreibt der **Dispatcher des Base-Templates** — Timestamps pro Zeile kann das Kit hier nicht ergänzen
-(anders als beim Install-Log, das `install-tooling.sh` selbst schreibt). Der einzige Timestamp ist die
-`=== dispatcher run <UTC> ===`-Startzeit oben.
+Kein `ok` / Abbruch = Startup-Schritt fehlgeschlagen. Welche Schritte laufen, steht im Descriptor; das
+Kit ergänzt (anders als beim Install-Log, das `install-tooling.sh` selbst schreibt) keine Zeitstempel pro Zeile.
 
-| Hook | Quelle | Was passiert |
-|------|--------|--------------|
-| `001-startup-opencode/000-cmd.sh` | Base-Template (root) | `apt-get update` (Paketlisten vorwärmen, Fehler toleriert) |
-| `001-startup-opencode/001-cmd.sh` | Base-Template (agent) | `~/.config/opencode/opencode.json` schreiben → registriert den `mcp-gateway` (Proxy) als Remote-MCP-Server |
-| `002-startup-opencode-sandbox-kit/000-cmd.sh` | Kit `setup.startup` (agent) | `~/.claude/settings.json` mit `settings.kit.json` mergen (nach Template-Overwrite — Python-Merge, korrekte Array-Behandlung) |
+Beispiel **opencode-v3** (`opencode-v3-agent/opencode-v3-agent.yaml` → `lifecycle@1.startup`):
 
-Das `002-…-sandbox-kit`-Verzeichnis wird vom Template aus dem `setup.startup`-Abschnitt der Kit-Spec
-generiert (`lifecycle@1`-Capabilities in den v3-Deskriptoren); die
-Hook-Skripte landen als `000-cmd.sh`, `001-cmd.sh`, … in Namensreihenfolge.
+| Startup-Command | User | Was passiert |
+|-----------------|------|--------------|
+| `opencode-startup-ca.sh` | `0` (root) | Proxy-CA in die JDK-`cacerts` importieren (Maven-TLS-Trust) |
+| `opencode-startup-maven.sh` | `1000` (agent) | `~/.m2/settings.xml` schreiben (Proxy-Routing, GitHub Packages, Host-Cache-Profil) |
 
-### Kit-Spec v2 / sbx-Version
+Die übrigen Kits definieren ihre eigenen `lifecycle@1`-Startup-Skripte (z. B. CA/Maven je Kit); maßgeblich
+ist immer der jeweilige Descriptor.
 
-v2-Grammatik verlangt **sbx v0.38+** — ein v1-Feld in einer `"2"`-Spec ist ein harter Decode-Fehler.
+### Kit-Spec v3 / sbx-Version
+
+v3-Workloads (`schemaVersion: "3"`, `kind: workload`) verlangen **sbx ≥ v0.45** und sind **nicht** mit
+v1/v2-Kits kombinierbar (`--template`/`--kit` entfallen).
 Diagnose: `sbx kit validate ./opencode-v3-agent` + `sbx kit inspect ./opencode-v3-agent --json | jq '.warnings'` (erwartet `[]`).
 
 ## Zusammenfassung der Kommandos
