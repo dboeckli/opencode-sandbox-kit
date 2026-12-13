@@ -1,6 +1,6 @@
 # opencode-sandbox-kit
 
-Sandbox Kit (mixin) for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi with ctx7 and IntelliJ MCP; OpenCode v3 workload as migration pilot.
+Sandbox Kit (v3 workloads) for OpenCode / OpenCode 2 / Claude Code / Mammouth Code / Mistral Vibe / Pi with ctx7 and IntelliJ/Kubernetes/Docker/Browser MCP via the sbx MCP Gateway.
 Repo: https://github.com/dboeckli/opencode-sandbox-kit (kanonisch)
 
 ## Harte Regeln (immer befolgen)
