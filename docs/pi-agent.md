@@ -48,7 +48,7 @@ Das Image nutzt dieselben Skripte und Versionen wie die anderen Kits:
 - Node (via `install-tooling.sh node`; die shell-docker-image-Basis bringt eine ältere Node-Version mit)
 - npm: `ctx7`, `skills`, `prettier`, `renovate`, `@usebruno/cli`, `@modelcontextprotocol/inspector`,
   `@earendil-works/pi-coding-agent`
-- Agent-User: git-`commit-msg`-Hook, Superpowers + dboeckli-Skills (`~/.agents/skills`, Pi erkennt
+- Agent-User: git-`commit-msg`-Hook, Matt-Pocock + dboeckli-Skills (`~/.agents/skills`, Pi erkennt
   das nativ), Repsy-Docs-Clone (`~/docs/repsy-docs`)
 - Fail-closed-Verify im Build (alle Tools + `pi --version` == Pin)
 

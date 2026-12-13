@@ -856,23 +856,19 @@ Symlinks bereits in `/usr/local/bin` und damit auf dem PATH).
 
 Das Kit installiert zwei Skill-Bundles nach `~/.agents/skills/` (als `user: "1000"`, via `skills add -g`).
 
-### Superpowers ([obra/superpowers](https://github.com/obra/superpowers))
+### Matt Pocock ([mattpocock/skills](https://github.com/mattpocock/skills), „grill skills")
 
-- **brainstorming** — Spezifikation/Brainstorming vor kreativer Arbeit
-- **writing-plans** — Implementierungsplan aus Spec/Requirements
-- **executing-plans** — Plan inline (ohne Subagents) selbst ausführen
-- **test-driven-development** — echtes Red/Green-TDD vor Implementierung
-- **systematic-debugging** — Bugs/Testfehler systematisch analysieren, bevor Fixes vorgeschlagen werden
-- **verification-before-completion** — Beweis vor Erfolgsmeldung (Verifikationskommandos laufen lassen)
-- **requesting-code-review** — Review anfordern vor Merge
-- **receiving-code-review** — Review-Feedback technisch prüfen statt blind umsetzen
-- **subagent-driven-development** — Plan über Subagents ausführen
-- **dispatching-parallel-agents** — unabhängige Aufgaben parallel verteilen
-- **using-git-worktrees** — isolierter Workspace via Git-Worktree
-- **finishing-a-development-branch** — Branch-Integration abschließen
-- **diagnosing-superpowers** — Fehlerdiagnose im Superpowers-Ablauf
-- **using-superpowers** — Einstieg: Skills finden und anwenden
-- **writing-skills** — neue Skills schreiben/prüfen
+Komplettes Repo, **gepinnt auf Release-Tag `v1.3.2`** (`skills add -g -y --all '…#v1.3.2'`; Update-/Pin-Check
+`check_mattpocock_skills_update` in `local-test-kits.py`). 38 Skills, u. a.:
+
+- **grilling** — Interview-Runden (Design-Tree) zum Schärfen von Plänen/Entscheidungen
+- **grill-me** — Wrapper auf `grilling` (ohne Repo-Kontext)
+- **grill-with-docs** — `grilling` + `domain-modeling`, legt ADR/Glossar an
+- **domain-modeling** — Domänenmodell/`GLOSSARY.md`/ADR
+- **tdd**, **diagnosing-bugs**, **code-review**, **pr**, **research**, **retro**
+- **to-spec**/**to-tickets**, **implement**/**implement-spec**, **prototype**, **triage**, **wayfinder**
+- **ask-matt** (Router), **writing-for-agents**, **setup-matt-pocock-skills**
+- plus `in-progress/`- und `misc/`-Skills (komplettes Repo; teils kurs-/TS-spezifisch)
 
 ### Meine Skills ([dboeckli/ai-agent-skills](https://github.com/dboeckli/ai-agent-skills))
 
@@ -882,11 +878,11 @@ Das Kit installiert zwei Skill-Bundles nach `~/.agents/skills/` (als `user: "100
 - **project-references** — Referenzprojekt-Suche
 - **skill-best-practices** — SKILL.md Schreib-Guide
 
-> **Superpowers nur als Skills, kein Plugin:** Das OpenCode-Plugin von Superpowers wird bewusst
-> **nicht** aktiviert — es gibt also keine automatische Methodik-Injektion/Auto-Trigger beim
-> Session-Start; Skills werden bei Bedarf über das `skill`-Tool geladen. So bleiben die Kit-Regeln
-> (Feature-Branch, kein Auto-Commit, `target/review`-Diff, MCP-Permission-Policy aus `permissions.yaml`) maßgeblich. Update:
-> `skills update`.
+> **Skills statt Plugin:** Es wird kein Agent-Plugin/Hook aktiviert — es gibt also keine automatische
+> Methodik-Injektion/Auto-Trigger beim Session-Start; Skills werden bei Bedarf über das `skill`-Tool
+> geladen. So bleiben die Kit-Regeln (Feature-Branch, kein Auto-Commit, `target/review`-Diff,
+> MCP-Permission-Policy aus `permissions.yaml`) maßgeblich. Der Pocock-Pin (`v1.3.2`) wird nicht per
+> `skills update` bewegt, sondern über den Tag im Install-Skript (Validate-Check warnt bei neuerem Release).
 
 Skills landen in `~/.agents/skills/` (werden als `user: "1000"` installiert).
 

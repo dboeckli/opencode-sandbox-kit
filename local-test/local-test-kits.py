@@ -293,6 +293,14 @@ INSPECTOR_PIN_FILES = [
 INSPECTOR_PIN_RE = re.compile(r"@modelcontextprotocol/inspector@(?P<v>[0-9]+(?:\.[0-9]+)+)")
 INSPECTOR_NPM_URL = "https://registry.npmjs.org/@modelcontextprotocol/inspector/latest"
 
+# Matt Pocock skills ("grill skills", mattpocock/skills): Pin als Git-Ref
+# (Release-Tag v<ver>) im Install-Skript. Der Validate-Check prueft den Ref und
+# warnt (gelb) bei einem neueren GitHub-Release — der Bump erfolgt im Install-Skript
+# (alle sechs Kit-Kopien angleichen).
+MATTPOCOCK_INSTALL_SCRIPT = "opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh"
+MATTPOCOCK_REF_RE = re.compile(r"mattpocock/skills\.git#(?P<ref>v[0-9]+(?:\.[0-9]+)+)")
+MATTPOCOCK_LATEST_URL = "https://api.github.com/repos/mattpocock/skills/releases/latest"
+
 # Apache Kafka-Distribution: install-tooling.sh laedt den Tarball von dlcdn
 # (haelt nur die aktuellen Releases) mit Fallback auf archive.apache.org (alle
 # Releases). Der Validate-Check stellt sicher, dass KAFKA_VER als Tarball
@@ -1505,6 +1513,42 @@ def check_inspector_cli_update():
         pass_(f"mcp-inspector version up-to-date (Pin v{pin}, npm latest v{latest})")
 
 
+def check_mattpocock_skills_update():
+    """Vergleicht den gepinnten Matt-Pocock-Skills-Ref (mattpocock/skills.git#v<tag>
+    im Install-Skript) mit dem latest GitHub-Release. Pin nicht gefunden / Release
+    nicht abrufbar = fail; neueres Release = warn (Bump im Install-Skript)."""
+    path = os.path.join(ROOT, MATTPOCOCK_INSTALL_SCRIPT)
+    if not os.path.isfile(path):
+        fail(f"mattpocock skills version ({MATTPOCOCK_INSTALL_SCRIPT} fehlt)")
+        return
+    with open(path, encoding="utf-8") as f:
+        m = MATTPOCOCK_REF_RE.search(f.read())
+    if not m:
+        fail(
+            "mattpocock skills version (Pin nicht als mattpocock/skills.git#v<tag> "
+            f"in {MATTPOCOCK_INSTALL_SCRIPT} gefunden)"
+        )
+        return
+    pin = m.group("ref").lstrip("v")
+    try:
+        data = json.loads(_http_get(MATTPOCOCK_LATEST_URL))
+        latest = str(data.get("tag_name", "")).lstrip("v")
+    except Exception as e:
+        fail("mattpocock skills version (GitHub latest Release nicht abrufbar)", str(e))
+        return
+    if not latest:
+        fail("mattpocock skills version (kein tag_name im GitHub latest Release)")
+        return
+    if _version_newer(latest, pin):
+        warn(
+            f"mattpocock skills update available (Pin v{pin}, latest v{latest})",
+            f"Optional: mattpocock/skills.git#v{latest} in {MATTPOCOCK_INSTALL_SCRIPT} setzen "
+            "(alle sechs Kit-Kopien angleichen)",
+        )
+    else:
+        pass_(f"mattpocock skills up-to-date (Pin v{pin}, latest v{latest})")
+
+
 def _kafka_pin():
     """(KAFKA_VER, KAFKA_SCALA_VER) aus install-tooling.sh, oder (None, None)."""
     path = os.path.join(ROOT, KAFKA_INSTALL_SCRIPT)
@@ -1738,6 +1782,9 @@ def main():
         print()
         info("==> MCP-Inspector Version Update-Check (npm + Pin-Drift)")
         check_inspector_cli_update()
+        print()
+        info("==> Matt-Pocock-Skills Version Update-Check (GitHub Release + Pin)")
+        check_mattpocock_skills_update()
         print()
         info("==> Apache-Kafka-Distro Verfuegbarkeit (Tarball auf dlcdn ODER archive.apache.org)")
         check_kafka_distro_availability()
@@ -2115,14 +2162,14 @@ def main():
 
         skills_cmd = (
             "for sk in camel-matrix cc-best-practices project-references skill-best-practices "
-            "using-superpowers systematic-debugging verification-before-completion; do "
+            "grilling grill-me grill-with-docs domain-modeling; do "
             "skills ls -g | grep -q \"$sk\" || echo \"MISSING:$sk\"; done; echo SKILLS-DONE"
         )
         c2, out = exec_sandbox(s["name"], skills_cmd)
         if c2 == 0 and "MISSING" not in out:
-            pass_("skills installed (dboeckli bundle + superpowers)")
+            pass_("skills installed (dboeckli bundle + matt-pocock)")
         else:
-            sfail("skills installed (dboeckli bundle + superpowers)", out)
+            sfail("skills installed (dboeckli bundle + matt-pocock)", out)
 
         ctx7_env_cmd = 'echo "CONTEXT7_API_KEY=${CONTEXT7_API_KEY:-<unset>}"'
         c2, out = exec_sandbox(s["name"], ctx7_env_cmd)

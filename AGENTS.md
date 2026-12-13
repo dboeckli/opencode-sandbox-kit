@@ -566,29 +566,29 @@ Clone läuft über `opencode-v3-agent/files/home/.local/bin/install-tooling-user
 greift automatisch) — `github.com` ist bereits in der Network-Allowlist, keine spec.yaml-Änderung
 nötig.
 
-## Skills (Superpowers + eigene Skills)
+## Skills (Matt Pocock „grill skills" + eigene Skills)
 
 Beim `setup.install` (User 1000) werden zwei Skill-Bundles nach `~/.agents/skills/` installiert
 (`skills add -g -y …`; das CLI legt zusätzlich Symlinks in den Agent-Verzeichnissen an, u. a.
 `~/.claude/skills/` und `~/.vibe/skills/`).
 
-### Superpowers ([obra/superpowers](https://github.com/obra/superpowers))
+### Matt Pocock ([mattpocock/skills](https://github.com/mattpocock/skills), „grill skills")
 
-- **brainstorming** — Spezifikation/Brainstorming vor kreativer Arbeit
-- **writing-plans** — Implementierungsplan aus Spec/Requirements
-- **executing-plans** — Plan inline (ohne Subagents) selbst ausführen
-- **test-driven-development** — echtes Red/Green-TDD vor Implementierung
-- **systematic-debugging** — Bugs/Testfehler systematisch analysieren, bevor Fixes vorgeschlagen werden
-- **verification-before-completion** — Beweis vor Erfolgsmeldung (Verifikationskommandos laufen lassen)
-- **requesting-code-review** — Review anfordern vor Merge
-- **receiving-code-review** — Review-Feedback technisch prüfen statt blind umsetzen
-- **subagent-driven-development** — Plan über Subagents ausführen
-- **dispatching-parallel-agents** — unabhängige Aufgaben parallel verteilen
-- **using-git-worktrees** — isolierter Workspace via Git-Worktree
-- **finishing-a-development-branch** — Branch-Integration abschließen
-- **diagnosing-superpowers** — Fehlerdiagnose im Superpowers-Ablauf
-- **using-superpowers** — Einstieg: Skills finden und anwenden
-- **writing-skills** — neue Skills schreiben/prüfen
+Komplettes Repo, **gepinnt auf Release-Tag `v1.3.2`** (`skills add -g -y --all '…#v1.3.2'`; Update-/Pin-Check
+`check_mattpocock_skills_update` in `local-test-kits.py`). Enthält 38 Skills, u. a.:
+
+- **grilling** — Interview-Runden (Design-Tree) zum Schärfen von Plänen/Entscheidungen
+- **grill-me** — Wrapper auf `grilling` (ohne Repo-Kontext)
+- **grill-with-docs** — `grilling` + `domain-modeling`, legt dabei ADR/Glossar an
+- **domain-modeling** — Domänenmodell/`GLOSSARY.md`/ADR
+- **tdd**, **diagnosing-bugs**, **code-review**, **pr**, **research**, **retro**
+- **to-spec**/**to-tickets**, **implement**/**implement-spec**, **prototype**, **triage**, **wayfinder**
+- **ask-matt** (Router), **writing-for-agents**, **setup-matt-pocock-skills**
+- plus `in-progress/`- und `misc/`-Skills (komplettes Repo; teils kurs-/TS-spezifisch)
+
+Hinweis: Das `skills`-CLI und OpenCode kennen **kein** natives Gruppieren/Namespacing. `skills ls -g` zeigt
+pro Skill nur die `Source` (`mattpocock/skills` vs. `dboeckli/ai-agent-skills`); `--rename`-Präfixe würden die
+internen Skill-Aufrufe (z. B. `grill-me`→`grilling`) brechen.
 
 ### Meine Skills ([dboeckli/ai-agent-skills](https://github.com/dboeckli/ai-agent-skills))
 
@@ -598,18 +598,17 @@ Beim `setup.install` (User 1000) werden zwei Skill-Bundles nach `~/.agents/skill
 - **project-references** — Referenzprojekt-Suche
 - **skill-best-practices** — SKILL.md Schreib-Guide
 
-**Superpowers nur als Skill-Bundle, kein Plugin (bewusst, „Option A“):** Superpowers' OpenCode-Plugin
-(`"plugin": ["superpowers@git+…"]` in `opencode.jsonc`) wird **nicht** verwendet. Damit fehlen die
-automatische Methodik-Injektion beim Session-Start/Auto-Trigger — die Skills werden bei Bedarf über
-das `skill`-Tool geladen. Das vermeidet konkurrierende Instruktionen zu den Kit-Regeln
-(Feature-Branch-Pflicht, kein Auto-Commit, `target/review`-Diff, MCP-Permission-Policy aus `permissions.yaml`); **bei Konflikt gelten
-die Kit-Regeln**. Kein Versions-Pin (Upstream-`main`, Update via `skills update`).
+**Skill-Bundle statt Agent-Plugin (bewusst):** Wie zuvor bei Superpowers wird kein Agent-Plugin/Hook
+verwendet — die Skills werden bei Bedarf über das `skill`-Tool geladen. Das vermeidet konkurrierende
+Instruktionen zu den Kit-Regeln (Feature-Branch-Pflicht, kein Auto-Commit, `target/review`-Diff,
+MCP-Permission-Policy aus `permissions.yaml`); **bei Konflikt gelten die Kit-Regeln**. Der Pocock-Pin
+wird nicht per `skills update` bewegt, sondern über den Tag im Install-Skript (Validate-Check zeigt ein
+neueres Release an).
 
 Die Installation läuft über `opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh` (alle
-Kit-Kopien, Drift-Check) mit eigenem Guard (`~/.agents/skills/using-superpowers`), damit
-vorgebackene Images ohne Superpowers beim Sandbox-Start nachinstallieren; `github.com` ist in der
-Network-Allowlist. Der e2e-Check (`local-test-kits.py`) prüft `using-superpowers` sowie
-`systematic-debugging`/`verification-before-completion`.
+Kit-Kopien, Drift-Check) mit eigenem Guard (`~/.agents/skills/grilling`), damit vorgebackene Images ohne
+den Pin beim Sandbox-Start nachinstallieren; `github.com` ist in der Network-Allowlist. Der e2e-Check
+(`local-test-kits.py`) prüft `grilling`/`grill-me`/`grill-with-docs` sowie `domain-modeling`.
 
 ## Layout
 
@@ -840,7 +839,7 @@ Offizielle Docker-Doku für Sandbox-Kits, Templates und Custom Agents:
 
 - **Docker Socket**: Jede Sandbox hat einen **isolierten Docker Daemon** im eigenen MicroVM (`docker info` zeigt den Sandbox-Namen als Servername) – kein Host-Socket-Mount nötig. Host-Docker-Zugriff (Container des Hosts sehen/steuern) läuft über einen **lokalen Docker-MCP-Server** (PyPI-Wheel `mcp-server-docker-dboeckli` via `uvx`, host-seitig via `sbx mcp add docker …` registriert; siehe `docs/mcp/docker-mcp-server.md`, Issue #165) — **kein offener `2375`-Port** mehr; die Permission-Whitelist gatet die Tools (read-only `allow`, Write `ask`).
 - **Pre-installed opencode**: Das Base-Image enthält eine eigene OpenCode CLI. `npm install -g` überschreibt sie, aber bei Abweichungen ist die Base-Image-Version die Ursache.
-- **Skills in `~/.agents/skills/`**: Werden via `skills add -g` mit `user: "1000"` installiert (dboeckli-Bundle + Superpowers, siehe „Skills“), damit sie beim `agent`-User landen.
+- **Skills in `~/.agents/skills/`**: Werden via `skills add -g` mit `user: "1000"` installiert (dboeckli-Bundle + Matt-Pocock, siehe „Skills"), damit sie beim `agent`-User landen.
 - **Mammouth Code**: Wird vom Agent-Kit (`mammouth-agent/`) automatisch installiert und ausschließlich über das Agent-Kit betrieben (`sbx run --skills=off ./mammouth-agent/`).
 - **Claude Code v3**: `claude-v3-agent/` ist ein v3-Workload (Issue #242). v3 braucht sbx >= v0.45, ist nicht mit v1/v2 kombinierbar; Start per Image-Ref (`sbx run <IMAGE_PREFIX>/sbx-claude:<tag>`) oder Verzeichnis. Image-Bootstrap: `build-and-publish-claude-v3-image.yml`.
 - **OpenCode 2**: `opencode2-v3-agent/` ist ein eigener v3-Workload (Issue #266, `@opencode/cli` 2.x) parallel zum 1.x-Kit. V2 bricht die V1-Plugin-API (`@opencode/plugin`, `Plugin.define`, `ctx.*`-Hooks), nutzt native Config-Keys (`providers`/`permissions`/`mcp.servers`) und `cli.json` statt `tui.json`; Start per Image-Ref (`sbx run <IMAGE_PREFIX>/sbx-opencode2:<tag>`) oder Verzeichnis. Image-Bootstrap: `build-and-publish-opencode2-image.yml`.
