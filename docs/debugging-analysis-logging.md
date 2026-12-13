@@ -164,7 +164,7 @@ API-Version mit dem offiziellen Change-Log — schlägt fehl, wenn eine neuere V
 ### IntelliJ: Probleme statisch analysieren
 
 Über den IntelliJ MCP direkt inspizieren (nur lesende Tools, Whitelist; Tools kommen über den sbx MCP Gateway,
-Präfix `mcp-gateway_` in OpenCode/Mammouth/Mistral Vibe bzw. `mcp__mcp-gateway__` in Claude Code):
+Präfix `mcp-gateway_` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp-gateway__` in Claude Code bzw. `mcp__mcp_gateway__` in Pi):
 
 - `mcp-gateway_get_file_problems` — Inspection-Errors/Warnings einer Datei
 - `mcp-gateway_search_symbol` / `mcp-gateway_search_text` — schnelle Suche im Projekt
@@ -191,9 +191,11 @@ Erwartet: `mcp-idea:OK`. Details + WSL/Firewall-Varianten: [`troubleshooting.md`
 
 ### IntelliJ MCP über die Permission-Whitelist
 
-OpenCode/Mammouth: `"mcp-gateway_*": "deny"` zuerst, danach gezielte `allow`-Regeln (Reihenfolge zählt —
-`findLast`-Semantik). Claude Code: explizite `allow`-Whitelist in `settings.json`. Mistral Vibe: `pre_tool`-Hook
-(`~/.vibe/hooks.toml` → `vibe-mcp-guard.py`), da `--agent auto-approve` das Permission-System umgeht.
+OpenCode v3/Mammouth: `"mcp-gateway_*": "deny"` zuerst, danach gezielte `allow`-Regeln (Reihenfolge zählt —
+`findLast`-Semantik). OpenCode 2: `permissions`-Array (`{ action, resource, effect }`, last match wins). Claude Code:
+explizite `allow`-Whitelist in `settings.json`. Mistral Vibe: `pre_tool`-Hook (`~/.vibe/hooks.toml` →
+`vibe-mcp-guard.py`), da `--agent auto-approve` das Permission-System umgeht. Pi: `tool_call`-Hook
+(`~/.pi/agent/extensions/mcp-guard.ts`).
 Schreibende/ausführende Tools und die Gateway-Meta-Tools (`code-mode`, `mcp-exec`, …) sind nicht erlaubt.
 
 ### `mcp-gateway_execute_run_configuration`

@@ -62,9 +62,9 @@ flowchart LR
 
 | Profil | Tools | Verhalten |
 |--------|------:|-----------|
-| **default** (immer an) | core/nav ≈ 22 | direkt im Tool-Menü des Agenten |
+| **default** (immer an) | core/nav ≈ 22, curator | direkt im Tool-Menü des Agenten |
 | **lazy** | debugger, db, inspections, k8s, docker, browser | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`), wieder freigebbar mit `curator_disable_group(name)` |
-| **never** | notebook, coverage, chrome, profiler, gateway-meta | werden nie angeboten |
+| **never** | notebook, coverage, chrome, profiler, observability, gateway-meta | werden nie angeboten |
 
 `permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt
 daraus die Agent-Configs **und** `tools/mcp-policy.json` (Proxy-Katalog/Policy) —
@@ -520,7 +520,7 @@ Die mehrzeiligen Start-Commands stehen im [Quickstart](#quickstart) oben.
 > Sandbox per `curl` erreichbar (Restrisiko, Issue #229). Dasselbe gilt für die mitgelieferte MCP-Inspector-CLI
 > (`mcp-inspector --cli`, Issue #231): sie spricht den Gateway direkt an und ist damit ebenfalls ein Weg an der
 > Whitelist vorbei — Werkzeug, keine Grenze.
-> Alle sechs erhalten dieselben Tools (JDK, Maven, Docker CLI, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
+> Alle sechs erhalten dieselben Tools (JDK, Maven, Docker CLI, kubectl, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
 > Host-MCP-Server (IntelliJ/Kubernetes/Docker/Browser) über den Gateway
 > (`mcp-gateway_<tool>` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp-gateway__<tool>` in Claude Code, `mcp__mcp_gateway__<tool>` in Pi). Die jeweilige
 > Konfiguration wird automatisch gelesen:
@@ -838,6 +838,7 @@ Der Agent bestätigt den Status in der ersten Antwort und schlägt bei einem `FA
 | Liberica JDK | `/usr/local/java` (vollständige JDK-Binaries via Symlink) |
 | Apache Maven | `/opt/maven` |
 | uv (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv — Issue #284) |
+| shfmt | `/usr/local/bin/shfmt` |
 | Docker CLI | `/usr/local/bin/docker` (aus dem Base-Image, alle Kits) |
 | Docker Compose (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
 | kubectl | `/usr/local/bin/kubectl` |
@@ -845,11 +846,13 @@ Der Agent bestätigt den Status in der ersten Antwort und schlägt bei einem `FA
 | Apache Kafka CLI (Scala 2.13) | `/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin` |
 | ctx7 | npm global |
 | skills | npm global (vercel-labs) |
+| prettier | npm global |
 | renovate | npm global |
 | Bruno CLI (`bru`) | npm global (`@usebruno/cli`, gepinnt; Renovate) |
 | MCP Inspector CLI (`mcp-inspector`) | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
 | MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) | npm global (`@modelcontextprotocol/inspector`, gepinnt; Renovate) |
 | jq | apt (StatusLine-Abhängigkeit) |
+| python3 / pip | apt (System-Python) |
 
 > **Konkrete Versionen** sind hier bewusst **nicht** dupliziert (keine Drift) — Single Source of Truth: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` bzw. die `ARG`-Pins in den Kit-Dockerfiles (Renovate-gepflegt).
 
