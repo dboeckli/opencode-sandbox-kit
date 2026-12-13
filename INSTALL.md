@@ -196,7 +196,8 @@ Registry-Prefix ohne Image-Namen) gelesen — Default `docker.io/domboeckli`
 | Anthropic | https://console.anthropic.com/settings/keys | https://console.anthropic.com/settings/billing |
 | OpenRouter | https://openrouter.ai/settings/keys | https://openrouter.ai/settings/credits |
 | DeepSeek | https://platform.deepseek.com/api_keys | https://platform.deepseek.com/top_up |
-| GitHub | https://github.com/settings/tokens | — || Context7 | https://context7.com/dashboard | https://context7.com/dashboard |
+| GitHub | https://github.com/settings/tokens | — |
+| Context7 | https://context7.com/dashboard | https://context7.com/dashboard |
 | Stack Overflow | https://stackapps.com/applications | — |
 
 > **Hinweis:** OpenCode Zen und Direkt-Provider (Google, Anthropic, ...) sind **getrennte Abrechnung**.
