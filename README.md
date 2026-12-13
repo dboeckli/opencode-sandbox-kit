@@ -901,6 +901,7 @@ Skills landen in `~/.agents/skills/` (werden als `user: "1000"` installiert).
 - [IntelliJ MCP Port-Analyse](docs/mcp/intellij-mcp-port.md)
 - [Session-Start-Hook-Fix (Claude)](docs/session-start-hook-fix.md)
 - [sbx CLI Offline-Referenz](opencode-v3-agent/files/home/sbx-cli.md) (`~/sbx-cli.md` in der Sandbox — generiert aus der Release-Binary; Version siehe Header)
+- [Contributing](CONTRIBUTING.md) — issue-first, AI-contribution policy, conventions
 - [GitHub Repo](https://github.com/dboeckli/opencode-sandbox-kit) (kanonisch)
 - [Docker Sandbox Kits](https://docs.docker.com/ai/sandboxes/customize/kits/)
 - [Kit Spec Reference](https://docs.docker.com/ai/sandboxes/customize/kit-reference/)

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contribution guide (read first)
+    url: https://github.com/dboeckli/opencode-sandbox-kit/blob/master/CONTRIBUTING.md
+    about: Issue-first workflow, AI-contribution policy and conventions.
+  - name: Usage / setup documentation
+    url: https://github.com/dboeckli/opencode-sandbox-kit/blob/master/README.md
+    about: How to run the kits, prerequisites and troubleshooting.
