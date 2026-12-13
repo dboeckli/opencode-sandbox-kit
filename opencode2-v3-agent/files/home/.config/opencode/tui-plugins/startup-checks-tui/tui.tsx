@@ -175,6 +175,10 @@ export default Plugin.define({
                     const adv = parts[2] ?? "0"
                     const lazy = Number(parts[3] ?? "0")
                     value = `${status} ${adv}` + (lazy > 0 ? ` (+${lazy} enabled)` : "")
+                  } else if (parts.length >= 6) {
+                    value = `${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]} (+${parts[5]} on demand)`
+                  } else if (parts.length >= 5) {
+                    value = `${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]}`
                   } else {
                     value = status
                   }
