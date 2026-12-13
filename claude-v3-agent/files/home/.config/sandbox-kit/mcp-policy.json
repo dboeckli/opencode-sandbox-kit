@@ -173,7 +173,12 @@
       "visibility": "default",
       "match": [
         "curator_search_tools",
-        "curator_enable_group"
+        "curator_enable_group",
+        "curator_disable_group",
+        "curator_status",
+        "curator_list_groups",
+        "curator_explain_tool",
+        "curator_refresh"
       ]
     }
   },
@@ -188,6 +193,26 @@
     },
     {
       "match": "curator_enable_group",
+      "effect": "allow"
+    },
+    {
+      "match": "curator_disable_group",
+      "effect": "allow"
+    },
+    {
+      "match": "curator_status",
+      "effect": "allow"
+    },
+    {
+      "match": "curator_list_groups",
+      "effect": "allow"
+    },
+    {
+      "match": "curator_explain_tool",
+      "effect": "allow"
+    },
+    {
+      "match": "curator_refresh",
       "effect": "allow"
     },
     {

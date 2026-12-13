@@ -813,40 +813,46 @@ def check_mcp_permissions_sync():
 
 
 def check_curator_meta_tools():
-    """Die Curator-Meta-Tools (curator_search_tools/curator_enable_group) sind NICHT im Gateway-Inventar.
+    """Die Curator-Meta-Tools (curator_*) sind NICHT im Gateway-Inventar.
     Die enumerierten-list-Agenten (Claude/Vibe/Pi) rendern aus dem Inventar und muessen
-    sie daher explizit erlauben — sonst ist die lazy-Gruppen-Erkennung blockiert
-    (Issue #198). Prueft, dass sie in den generierten Allow-Listen stehen."""
+    sie daher explizit erlauben — sonst sind lazy-Gruppen-Lifecycle (enable/disable),
+    Discovery (search/list_groups) und Introspektion (status/explain/refresh) blockiert
+    (Issue #198, erweitert #230). Prueft, dass sie in den generierten Allow-Listen stehen."""
+    meta = [
+        "curator_search_tools", "curator_enable_group", "curator_disable_group",
+        "curator_status", "curator_list_groups", "curator_explain_tool", "curator_refresh",
+    ]
     checks = {
         "claude settings.json": (
             os.path.join(ROOT, "claude-v3-agent/files/home/.claude/settings.json"),
-            '"mcp__mcp-gateway__curator_search_tools"', '"mcp__mcp-gateway__curator_enable_group"'),
+            '"mcp__mcp-gateway__{}"'),
         "claude settings.kit.json": (
             os.path.join(ROOT, "claude-v3-agent/files/home/.claude/settings.kit.json"),
-            '"mcp__mcp-gateway__curator_search_tools"', '"mcp__mcp-gateway__curator_enable_group"'),
+            '"mcp__mcp-gateway__{}"'),
         "vibe-mcp-guard.py": (
             os.path.join(ROOT, "mistral-vibe-agent/files/home/.config/sandbox-kit/vibe-mcp-guard.py"),
-            '"curator_search_tools"', '"curator_enable_group"'),
+            '"{}"'),
         "pi mcp-guard-policy.ts": (
             os.path.join(ROOT, "pi-agent/files/home/.pi/agent/lib/mcp-guard-policy.ts"),
-            '"mcp-gateway_curator_search_tools"', '"mcp-gateway_curator_enable_group"'),
+            '"mcp-gateway_{}"'),
     }
     problems = []
-    for label, (path, *needles) in checks.items():
+    for label, (path, tmpl) in checks.items():
         try:
             with open(path, encoding="utf-8") as f:
                 content = f.read()
         except OSError:
             problems.append(f"{label} (Datei fehlt)")
             continue
-        for needle in needles:
+        for name in meta:
+            needle = tmpl.format(name)
             if needle not in content:
                 problems.append(f"{label} ohne {needle}")
     if problems:
-        fail("curator meta-tools (curator_search_tools/curator_enable_group) nicht erlaubt",
+        fail("curator meta-tools (curator_*) nicht erlaubt",
              "; ".join(problems) + " — python tools/gen-mcp-permissions.py --generate")
     else:
-        pass_("curator meta-tools (curator_search_tools/curator_enable_group) erlaubt (Claude/Vibe/Pi)")
+        pass_("curator meta-tools (curator_*) erlaubt (Claude/Vibe/Pi)")
 
 
 def check_network_policy_md():
