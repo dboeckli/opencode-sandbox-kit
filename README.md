@@ -824,7 +824,7 @@ Report als `[startup-checks] ...` an. MCP-/Curator-Status steht live in der **MC
 - **Claude Code**: Ein `SessionStart`-Hook übergibt den Report als System-Message (registriert in `managed-settings.json` unter `/etc/claude-code/`).
 - **Mammouth Code** (Agent-Kit): Da Fork von OpenCode, werden dieselben Server-/TUI-Plugins aus `~/.config/mammouth/plugins/` geladen.
 - **Mistral Vibe** (Agent-Kit): Kein Auto-Hook (Vibe hat keinen Session-Hook für den Report) — die Checks laufen manuell; `check-infra.sh` ist nur der Parity wegen enthalten.
-- **Pi** (Agent-Kit): Noch kein Startup-Checks-Plugin/Hook im Kit (Lücke, siehe #245) — die Check-Box erscheint daher derzeit nicht in der Sidebar.
+- **Pi** (Agent-Kit): Kein Auto-Hook (Pi hat keinen Session-Hook für den Report) — die Checks laufen manuell via `run-checks.sh`; `check-infra.sh` ist für Parität enthalten.
 - **Manuell**: `bash ~/.config/sandbox-kit/run-checks.sh`
 - **Referenz**: `~/.config/sandbox-kit/startup-checks.md`
 

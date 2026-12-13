@@ -25,6 +25,12 @@ path from there.
 
 Deny-by-default: the sandbox proxy (`mcp-gateway`) only reaches hosts in `network-policy.md` (in `~/.pi/agent/`, generated from the kit descriptor `network-policy@1`). Check it before outbound requests (`curl`, `npm`, `git clone`, ...); anything not listed is blocked (HTTP 403).
 
+## Startup checks
+
+No automatic session hook injects a check report (Pi has none). Run manually:
+`bash ~/.config/sandbox-kit/run-checks.sh` (tooling) and `bash ~/.config/sandbox-kit/check-infra.sh`
+(MCP/gateway reachability). Details: `~/.config/sandbox-kit/startup-checks.md`.
+
 ## Documentation lookup priority
 
 1. **IntelliJ MCP** (`mcp__mcp_gateway__*` tools) for the project itself.
