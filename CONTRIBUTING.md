@@ -2,7 +2,7 @@
 
 _Kurz auf Deutsch:_ Beiträge sind willkommen. Bitte **zuerst ein Issue** öffnen oder abstimmen und **zuweisen** lassen, **AI-Nutzung offenlegen**, **ein Thema pro PR** und die Regeln in [`AGENTS.md`](AGENTS.md) befolgen. Details unten (English).
 
-Thanks for your interest in **opencode-sandbox-kit**! This repository provides sandbox kits for several coding agents (OpenCode, Claude Code, Mammouth, Mistral Vibe, Pi). Please read this guide — and [`AGENTS.md`](AGENTS.md), which contains the hard rules used inside the sandboxes — before opening a PR.
+Thanks for your interest in **opencode-sandbox-kit**! This repository provides sandbox kits for several coding agents (OpenCode, OpenCode 2, Claude Code, Mammouth, Mistral Vibe, Pi). Please read this guide — and [`AGENTS.md`](AGENTS.md), which contains the hard rules used inside the sandboxes — before opening a PR.
 
 ## Before you start: issue first
 

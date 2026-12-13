@@ -1,6 +1,6 @@
 # Prerequisites: Host + Sandbox
 
-Alle Voraussetzungen, damit das Kit (`sbx run opencode|claude|mammouth|mistral-vibe`) funktioniert.
+Alle Voraussetzungen für die Sandbox-Kits (OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe, Pi).
 Host = Windows (PowerShell/CMD, Standard) oder Ubuntu-WSL; Sandbox = Docker-MicroVM, die das Kit installiert.
 
 ## Host (Windows / Ubuntu-WSL)
