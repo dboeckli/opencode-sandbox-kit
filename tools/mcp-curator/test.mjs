@@ -1,10 +1,11 @@
-// Self-test for the sbx MCP curation proxy (Issue #378).
+// Self-test for the sbx MCP curation proxy (Issue #378, extended #230).
 //
 // Starts a fake upstream MCP gateway + a curator child process pointed at it,
 // then drives a real MCP Streamable-HTTP client handshake and asserts the
-// curated surface, lazy curator_enable_group + tools/list_changed, and policy
-// enforcement. Dependency-free (node:assert + global fetch), so it runs in CI
-// without network or sbx.
+// curated surface, the lazy-group lifecycle (enable/disable via list_changed),
+// introspection (status/list_groups/explain_tool/refresh), search filters, and
+// policy enforcement. Dependency-free (node:assert + global fetch), so it runs
+// in CI without network or sbx.
 //
 // Run: node tools/mcp-curator/test.mjs
 import http from "node:http";
@@ -181,6 +182,7 @@ async function spawnCurator(port, upstreamUrl, agent, policy = POLICY) {
 }
 
 const names = (tools) => tools.map((t) => t.name).sort();
+const jsonOf = (res) => JSON.parse(res.msg.result.content[0].text);
 
 async function run() {
   const { server, port: upPort } = await startFakeUpstream();
@@ -199,12 +201,23 @@ async function run() {
     assert.equal(init.msg.result.capabilities.tools.listChanged, true, "listChanged capability");
     await rpc(url, sid, "notifications/initialized", undefined);
 
-    // Default surface: core allowed + meta, no lazy/never/deny.
+    // Default surface: core allowed + all meta-tools, no lazy/never/deny.
     const list = await rpc(url, sid, "tools/list", {});
     const got = names(list.msg.result.tools);
     assert.deepEqual(
       got,
-      ["curator_enable_group", "curator_search_tools", "get_symbol_info", "read_file", "search_text"],
+      [
+        "curator_disable_group",
+        "curator_enable_group",
+        "curator_explain_tool",
+        "curator_list_groups",
+        "curator_refresh",
+        "curator_search_tools",
+        "curator_status",
+        "get_symbol_info",
+        "read_file",
+        "search_text",
+      ],
       `default surface wrong: ${got}`,
     );
 
@@ -244,6 +257,80 @@ async function run() {
     const search = await rpc(url, sid, "tools/call", { name: "curator_search_tools", arguments: { query: "notebook" } });
     assert.match(search.msg.result.content[0].text, /read_notebook/, "curator_search_tools finds notebook");
     assert.match(search.msg.result.content[0].text, /"visibility": "never"/, "curator_search_tools reports never");
+
+    // curator_search_tools: filter by group + enabled/advertised fields.
+    const byGroup = jsonOf(
+      await rpc(url, sid, "tools/call", { name: "curator_search_tools", arguments: { group: "k8s" } }),
+    );
+    assert.equal(byGroup.length, 1, "group filter returns only k8s tools");
+    assert.equal(byGroup[0].name, "pods_list", "group filter -> pods_list");
+    assert.equal(byGroup[0].enabled, true, "k8s tool enabled (group enabled)");
+    assert.equal(byGroup[0].advertised, true, "k8s tool advertised after enable");
+
+    // curator_list_groups: visibility + enabled + counts.
+    const groups = jsonOf(await rpc(url, sid, "tools/call", { name: "curator_list_groups", arguments: {} }));
+    const grp = (n) => groups.find((g) => g.name === n);
+    assert.equal(grp("k8s").enabled, true, "list_groups: k8s enabled");
+    assert.equal(grp("k8s").visibility, "lazy", "list_groups: k8s lazy");
+    assert.equal(grp("debugger").enabled, true, "list_groups: debugger enabled");
+    assert.equal(grp("browser").enabled, false, "list_groups: browser not enabled");
+    assert.equal(grp("notebook").visibility, "never", "list_groups: notebook never");
+
+    // curator_status: runtime introspection.
+    const status = jsonOf(await rpc(url, sid, "tools/call", { name: "curator_status", arguments: {} }));
+    assert.equal(status.agent, "opencode", "status agent");
+    assert.equal(status.upstream, true, "status upstream connected");
+    assert.equal(status.tools, TOOLS.length, "status tool count");
+    assert.equal(status.enabled_groups.debugger, 2, "status enabled debugger count");
+    assert.equal(status.enabled_groups.k8s, 1, "status enabled k8s count");
+    assert.equal(typeof status.last_refresh_age_ms, "number", "status refresh age");
+
+    // curator_explain_tool: reason + matched rule.
+    const explainLazy = jsonOf(
+      await rpc(url, sid, "tools/call", { name: "curator_explain_tool", arguments: { name: "pods_list" } }),
+    );
+    assert.equal(explainLazy.advertised, true, "explain: pods_list advertised (k8s enabled)");
+    assert.equal(explainLazy.reason, "advertised", "explain: pods_list reason");
+    const explainDeny = jsonOf(
+      await rpc(url, sid, "tools/call", { name: "curator_explain_tool", arguments: { name: "apply_patch" } }),
+    );
+    assert.equal(explainDeny.reason, "deny", "explain: apply_patch denied");
+    assert.equal(explainDeny.effect, "deny", "explain: apply_patch effect");
+    assert.ok(explainDeny.matched_rule, "explain: deny has matched rule");
+    const explainNever = jsonOf(
+      await rpc(url, sid, "tools/call", { name: "curator_explain_tool", arguments: { name: "read_notebook" } }),
+    );
+    assert.equal(explainNever.reason, "never", "explain: notebook never");
+
+    // curator_disable_group: enable/disable lifecycle + list_changed.
+    const sse2 = await openSse(url, sid);
+    await sleep(150);
+    const disableDbg = await rpc(url, sid, "tools/call", { name: "curator_disable_group", arguments: { name: "debugger" } });
+    assert.equal(disableDbg.msg.result.isError, undefined, "curator_disable_group(debugger) ok");
+    const note2 = await sse2.next(3000);
+    assert.equal(note2.method, "notifications/tools/list_changed", "disable sends list_changed");
+    sse2.close();
+    const list3 = names((await rpc(url, sid, "tools/list", {})).msg.result.tools);
+    assert.ok(!list3.includes("xdebug_get_stack"), "debugger tools gone after disable");
+    const blockedAgain = await rpc(url, sid, "tools/call", { name: "xdebug_get_stack", arguments: {} });
+    assert.equal(blockedAgain.msg.result.isError, true, "debugger tool blocked after disable");
+    const explainOff = jsonOf(
+      await rpc(url, sid, "tools/call", { name: "curator_explain_tool", arguments: { name: "xdebug_get_stack" } }),
+    );
+    assert.equal(explainOff.reason, "lazy-not-enabled", "explain: disabled lazy group");
+
+    // disable idempotent (no-op) + non-lazy rejected.
+    const disableAgain = await rpc(url, sid, "tools/call", { name: "curator_disable_group", arguments: { name: "debugger" } });
+    assert.match(disableAgain.msg.result.content[0].text, /no-op/, "disable idempotent");
+    const badDisable = await rpc(url, sid, "tools/call", { name: "curator_disable_group", arguments: { name: "core" } });
+    assert.equal(badDisable.msg.result.isError, true, "curator_disable_group(core) rejected");
+
+    // curator_refresh: forced catalog refresh reports the diff.
+    const refresh = jsonOf(await rpc(url, sid, "tools/call", { name: "curator_refresh", arguments: {} }));
+    assert.equal(refresh.before, TOOLS.length, "refresh before count");
+    assert.equal(refresh.total, TOOLS.length, "refresh total");
+    assert.deepEqual(refresh.added, [], "refresh no added");
+    assert.deepEqual(refresh.removed, [], "refresh no removed");
 
     // curator_enable_group on a non-lazy group is rejected.
     const bad = await rpc(url, sid, "tools/call", { name: "curator_enable_group", arguments: { name: "core" } });

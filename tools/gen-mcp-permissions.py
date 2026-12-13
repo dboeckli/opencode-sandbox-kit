@@ -60,9 +60,18 @@ PI_END = "// <<< GENERATED ALLOW <<<"
 # Curator proxy meta-tools (see tools/mcp-curator/curator.mjs) are NOT part of the
 # gateway tool inventory, so the inventory-based effect map misses them. The
 # enumerated-list agents (Claude/Vibe/Pi) render from that map, so add them
-# explicitly (effect from the policy rules) -> lazy-group discovery via
-# curator_search_tools/curator_enable_group stays callable on those agents too.
-CURATOR_META_TOOLS = ("curator_search_tools", "curator_enable_group")
+# explicitly (effect from the policy rules) -> lazy-group lifecycle
+# (enable/disable), discovery (search/list) and introspection (status/explain/
+# refresh) stay callable on those agents too. Issue #230 extended the set.
+CURATOR_META_TOOLS = (
+    "curator_search_tools",
+    "curator_enable_group",
+    "curator_disable_group",
+    "curator_status",
+    "curator_list_groups",
+    "curator_explain_tool",
+    "curator_refresh",
+)
 
 K8S_PREFIXES = ("pods_", "namespaces_", "events_", "resources_", "nodes_", "helm_",
                 "api_resources_", "projects_", "configuration_", "vm_", "tekton_",
@@ -478,8 +487,9 @@ def outputs() -> dict[str, str]:
     inventory = load_inventory()
     effects = effect_map(policy, inventory)
     # Enumerated-list agents (Claude/Vibe/Pi) render from `effects`; add the curator
-    # meta-tools (not in the gateway inventory) so curator_search_tools/curator_enable_group stay
-    # callable. The report/catalog keep the pure inventory (`effects`/`inventory`).
+    # meta-tools (not in the gateway inventory) so the lazy-group lifecycle/discovery/
+    # introspection tools stay callable. The report/catalog keep the pure inventory
+    # (`effects`/`inventory`).
     guard_effects = dict(effects)
     for meta in CURATOR_META_TOOLS:
         guard_effects[meta] = effect_for(meta, policy)

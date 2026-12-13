@@ -26,8 +26,11 @@ Enthält zusätzlich dedizierte Agent-Kits:
 
 Der Agent spricht **nicht** direkt mit dem sbx MCP Gateway, sondern mit dem
 **Curation-Proxy** in der Sandbox. Der Proxy bewirbt nur die kuratierten
-Tool-Schemas, lädt Gruppen on demand (`curator_enable_group`) und erzwingt
-`permissions.yaml` (allow/ask/deny). Details: [Architektur](#architektur) weiter unten.
+Tool-Schemas, lädt Gruppen on demand (`curator_enable_group`) bzw. gibt sie wieder
+frei (`curator_disable_group`) und erzwingt `permissions.yaml` (allow/ask/deny).
+Introspektion (`curator_status`, `curator_list_groups`), Nachvollziehbarkeit
+(`curator_explain_tool`), Katalog-Refresh (`curator_refresh`) und Suche
+(`curator_search_tools`) sind Meta-Tools. Details: [Architektur](#architektur) weiter unten.
 
 ```mermaid
 flowchart LR
@@ -58,7 +61,7 @@ flowchart LR
 | Profil | Tools | Verhalten |
 |--------|------:|-----------|
 | **default** (immer an) | core/nav ≈ 22 | direkt im Tool-Menü des Agenten |
-| **lazy** | debugger, db, inspections, k8s, docker | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`) |
+| **lazy** | debugger, db, inspections, k8s, docker, browser | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`), wieder freigebbar mit `curator_disable_group(name)` |
 | **never** | notebook, coverage, chrome, profiler, gateway-meta | werden nie angeboten |
 
 `permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt

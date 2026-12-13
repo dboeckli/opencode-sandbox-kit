@@ -15,8 +15,11 @@ Vollständige Sandbox-/Kit-Regeln (Umgebung, Netzwerk-Policy, MCP-Whitelist, Aut
 ## MCP-Curation (lazy groups)
 
 Wenn eine Aufgabe eine Faehigkeit braucht, die nicht in den Default-Tools liegt
-(Kubernetes, Docker, Debugger, DB/Query, Inspections), rufe **proaktiv** zuerst
+(Kubernetes, Docker, Debugger, DB/Query, Inspections, Browser), rufe **proaktiv** zuerst
 `mcp-gateway_curator_search_tools` (welche Gruppe?) und dann `mcp-gateway_curator_enable_group` mit dem
 Gruppennamen auf, **bevor** du antwortest. Die Tools erscheinen dann per
-`tools/list_changed` (kein Neustart noetig; gilt fuer die Session). So erreichst du
-lazy-Tools selbst — ohne dass der Nutzer es extra anstossen muss.
+`tools/list_changed` (kein Neustart noetig; gilt fuer die Session). Mit
+`mcp-gateway_curator_disable_group` gibst du eine Gruppe wieder frei; `mcp-gateway_curator_list_groups`
+zeigt den Zustand, `mcp-gateway_curator_explain_tool` erklaert, warum ein Tool (nicht) verfuegbar ist,
+`mcp-gateway_curator_status` liefert die Runtime-Diagnose und `mcp-gateway_curator_refresh` liest den
+Katalog neu ein. So erreichst du lazy-Tools selbst — ohne dass der Nutzer es extra anstossen muss.

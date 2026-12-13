@@ -35,8 +35,16 @@ test("allows the generated read-only allow-list", () => {
 	assert.equal(isAllowedTool(pi("docker_status"), {}).allowed, true);
 });
 
-test("allows the curator meta-tools (lazy-group discovery)", () => {
-	for (const name of ["curator_search_tools", "curator_enable_group"]) {
+test("allows the curator meta-tools (lazy-group lifecycle/discovery/introspection)", () => {
+	for (const name of [
+		"curator_search_tools",
+		"curator_enable_group",
+		"curator_disable_group",
+		"curator_status",
+		"curator_list_groups",
+		"curator_explain_tool",
+		"curator_refresh",
+	]) {
 		assert.equal(isAllowedTool(pi(name), {}).allowed, true, name);
 	}
 });
