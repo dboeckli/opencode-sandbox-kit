@@ -191,15 +191,26 @@ const tui: TuiPlugin = async (api) => {
                   .map((t) => {
                     const parts = t.split(":")
                     const name = parts[0]
-                    const status = parts[1]
+                    const status = parts[1] ?? ""
                     const fg = status === "OK" ? "#5faf5f" : status === "FAIL" ? "#ff5f5f" : skin.muted
-                    const label =
-                      parts.length >= 6
-                        ? `${name}: ${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]} (+${parts[5]} on demand)`
-                        : parts.length >= 5
-                          ? `${name}: ${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]}`
-                          : `${name}: ${status}`
-                    return <text fg={fg}>{label}</text>
+                    let value
+                    if (name === "mcp-curator") {
+                      const adv = parts[2] ?? "0"
+                      const lazy = Number(parts[3] ?? "0")
+                      value = `${status} ${adv}` + (lazy > 0 ? ` (+${lazy} enabled)` : "")
+                    } else if (parts.length >= 6) {
+                      value = `${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]} (+${parts[5]} on demand)`
+                    } else if (parts.length >= 5) {
+                      value = `${status} allow:${parts[2]}, ask:${parts[3]}, Total:${parts[4]}`
+                    } else {
+                      value = status
+                    }
+                    return (
+                      <box flexDirection="row">
+                        <text fg={skin.text}>{name}:</text>
+                        <text fg={fg}> {value}</text>
+                      </box>
+                    )
                   })}
               </box>
             )}

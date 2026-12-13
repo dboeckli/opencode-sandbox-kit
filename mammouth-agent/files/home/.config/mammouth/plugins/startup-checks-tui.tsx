@@ -175,9 +175,24 @@ const tui: TuiPlugin = async (api) => {
                   .split(/\s+/)
                   .filter(Boolean)
                   .map((t) => {
-                    const status = t.split(":")[1]
+                    const parts = t.split(":")
+                    const name = parts[0]
+                    const status = parts[1] ?? ""
                     const fg = status === "OK" ? "#5faf5f" : status === "FAIL" ? "#ff5f5f" : skin.muted
-                    return <text fg={fg}>{t}</text>
+                    let value
+                    if (name === "mcp-curator") {
+                      const adv = parts[2] ?? "0"
+                      const lazy = Number(parts[3] ?? "0")
+                      value = `${status} ${adv}` + (lazy > 0 ? ` (+${lazy} enabled)` : "")
+                    } else {
+                      value = t.slice(name.length + 1)
+                    }
+                    return (
+                      <box flexDirection="row">
+                        <text fg={skin.text}>{name}:</text>
+                        <text fg={fg}> {value}</text>
+                      </box>
+                    )
                   })}
               </box>
             )}

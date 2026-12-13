@@ -183,6 +183,7 @@ async function spawnCurator(port, upstreamUrl, agent, policy = POLICY) {
 
 const names = (tools) => tools.map((t) => t.name).sort();
 const jsonOf = (res) => JSON.parse(res.msg.result.content[0].text);
+const healthOf = async (base) => (await fetch(`${base}/healthz`)).json();
 
 async function run() {
   const { server, port: upPort } = await startFakeUpstream();
@@ -221,6 +222,12 @@ async function run() {
       `default surface wrong: ${got}`,
     );
 
+    // /healthz live pass-through counts (Issue #234): default core tools advertised,
+    // no lazy group enabled yet.
+    const h0 = await healthOf(`http://127.0.0.1:${port}`);
+    assert.equal(h0.advertised, 3, "/healthz advertised = default core tools");
+    assert.equal(h0.enabled_lazy, 0, "/healthz enabled_lazy = 0 before enabling a group");
+
     // Deny / never tools are rejected even by direct call.
     const deny = await rpc(url, sid, "tools/call", { name: "apply_patch", arguments: {} });
     assert.equal(deny.msg.result.isError, true, "deny tool must be rejected");
@@ -252,6 +259,11 @@ async function run() {
     await rpc(url, sid, "tools/call", { name: "curator_enable_group", arguments: { name: "k8s" } });
     const pods = await rpc(url, sid, "tools/call", { name: "pods_list", arguments: {} });
     assert.equal(pods.msg.result.structuredContent.forwarded, "pods_list", "k8s tool forwarded after enable");
+
+    // /healthz advertised grows with the enabled lazy groups (debugger 2 + k8s 1).
+    const h1 = await healthOf(`http://127.0.0.1:${port}`);
+    assert.equal(h1.advertised, 6, "/healthz advertised = core 3 + debugger 2 + k8s 1");
+    assert.equal(h1.enabled_lazy, 3, "/healthz enabled_lazy = debugger 2 + k8s 1");
 
     // curator_search_tools exposes lazy/never metadata.
     const search = await rpc(url, sid, "tools/call", { name: "curator_search_tools", arguments: { query: "notebook" } });
@@ -314,6 +326,11 @@ async function run() {
     assert.ok(!list3.includes("xdebug_get_stack"), "debugger tools gone after disable");
     const blockedAgain = await rpc(url, sid, "tools/call", { name: "xdebug_get_stack", arguments: {} });
     assert.equal(blockedAgain.msg.result.isError, true, "debugger tool blocked after disable");
+
+    // /healthz advertised shrinks after disabling debugger (k8s still enabled).
+    const h2 = await healthOf(`http://127.0.0.1:${port}`);
+    assert.equal(h2.advertised, 4, "/healthz advertised = core 3 + k8s 1 after disabling debugger");
+    assert.equal(h2.enabled_lazy, 1, "/healthz enabled_lazy = k8s 1 after disabling debugger");
     const explainOff = jsonOf(
       await rpc(url, sid, "tools/call", { name: "curator_explain_tool", arguments: { name: "xdebug_get_stack" } }),
     );

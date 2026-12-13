@@ -133,8 +133,8 @@ python local-test\local-test-kits.py --validate-only
 
 ### Startup-Checks
 
-Der `[startup-checks]`-Report (Context7, gh, Java/Maven, Docker, kubectl, MCP gateway/IntelliJ/Kubernetes, Helm, Kafka, Skills, SonarCloud)
-wird beim Session-Start injiziert und nach `~/.config/sandbox-kit/startup-checks.report` geschrieben.
+Der `[startup-checks]`-Report (Context7, gh, Java/Maven, Docker, kubectl, Helm, Kafka, Skills, SonarCloud)
+wird beim Session-Start injiziert (MCP-/Curator-Status zeigt die **MCP & Host Systems**-Box live, nicht der Report; Issue #234) und nach `~/.config/sandbox-kit/startup-checks.report` geschrieben.
 Manuell neu ausführen:
 
 ```bash
