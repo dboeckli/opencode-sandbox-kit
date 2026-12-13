@@ -86,7 +86,7 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 
 | Tool | Ziel |
 |------|------|
-| skills-Bundle | `~/.agents/skills/` (dboeckli: camel-matrix, cc-best-practices, cron-schedule-planner, project-references, skill-best-practices; Superpowers: 15 Methodik-Skills inkl. brainstorming, TDD, systematic-debugging) |
+| skills-Bundle | `~/.agents/skills/` (dboeckli: camel-matrix, cc-best-practices, cron-schedule-planner, project-references, skill-best-practices; Matt-Pocock: komplettes Repo, gepinnt auf `v1.3.2` — 38 Skills, u. a. grilling/grill-me/grill-with-docs, tdd, diagnosing-bugs, code-review) |
 | Claude statusline | `~/.claude/statusline.sh` |
 | Repsy-Doku (offline) | `~/docs/repsy-docs/` (Shallow-Clone von `github.com/repsyio/repsy-docs`) |
 

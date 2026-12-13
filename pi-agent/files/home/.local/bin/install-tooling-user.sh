@@ -4,11 +4,11 @@ set -euo pipefail
 # Shared agent-user tooling installation (uid 1000). Single source of truth for the
 # `user: "1000"` `setup.install` steps that the kit specs reference.
 #
-# The script is bundled into the sandbox via files/home/.local/bin/ (both kits) and
+# The script is bundled into the sandbox via files/home/.local/bin/ (all six kits) and
 # executed by `setup.install` with user "1000" (~ = /home/agent). It must stay
-# identical in both kits — edit one copy, then `cp` it to the other
-# (`mammouth-agent/files/home/.local/bin/`).
-# Renovate bumps tool versions in both copies together (validate-check fails on drift).
+# identical in all kits — edit one copy, then `cp` it to the others
+# (`local-test-kits.py` fails on drift). The Matt-Pocock pin is bumped in all
+# copies together.
 
 export PATH="/usr/local/share/npm-global/bin:/usr/local/bin:/usr/bin:/bin:${PATH}"
 
@@ -21,17 +21,21 @@ if [ -d "${HOOKDIR}" ]; then
 	git config --global core.hooksPath "${HOOKDIR}"
 fi
 
-# --- superpowers skills (obra/superpowers) → ~/.agents/skills ---
-# Option A: nur das Skill-Bundle, kein Agent-Plugin/Hook (keine automatische
-# Methodik-Injektion beim Session-Start; Skills werden bei Bedarf über das
-# `skill`-Tool geladen). 15 Skills (brainstorming, writing-plans, TDD,
-# systematic-debugging, verification-before-completion, ...). Eigener Guard, damit
-# vorgebackene Images ohne Superpowers beim Start nachinstallieren.
-if [ -d "${HOME}/.agents/skills/using-superpowers" ]; then
-	echo "superpowers skills: bereits installiert, überspringe"
+# --- Matt Pocock skills (mattpocock/skills, "grill skills") → ~/.agents/skills ---
+# Komplettes Repo, gepinnt auf den Release-Tag v1.3.2 (Drift-/Update-Check
+# check_mattpocock_skills_update in local-test-kits.py). --all = alle Skills +
+# alle Agenten (Symlinks u.a. ~/.claude/skills, ~/.vibe/skills). Eigener Guard,
+# damit vorgebackene Images ohne den Pin beim Start nachinstallieren.
+# git >= 2.53 blockt simple-gits Credential-include beim Clone ohne
+# include.allowUnsafeInclude → per Env nur für diesen Aufruf freischalten.
+if [ -d "${HOME}/.agents/skills/grilling" ]; then
+	echo "mattpocock skills: bereits installiert, überspringe"
 else
-	/usr/local/share/npm-global/bin/skills add -g -y \
-		https://github.com/obra/superpowers.git -s '*'
+	GIT_CONFIG_COUNT=1 \
+	GIT_CONFIG_KEY_0=include.allowUnsafeInclude \
+	GIT_CONFIG_VALUE_0=true \
+		/usr/local/share/npm-global/bin/skills add -g -y --all \
+		"https://github.com/mattpocock/skills.git#v1.3.2"
 fi
 
 # Idempotenz-Guard: bereits vollständig provisioniert (vorgebackenes Custom-Template-Image)
