@@ -40,10 +40,10 @@ else
   report="$report ctx7:FAIL"
 fi
 
-# 2. IntelliJ MCP: checked through the sbx MCP gateway (check 6b, mcp-idea). No direct
-# host-port probe from the sandbox - it would need an allow-list entry for
-# host.docker.internal:64615/:64342 and let any sandbox process bypass the
-# mcp-gateway permission whitelist (issue #163).
+# 2. IntelliJ MCP: not probed here - the sandbox must not reach the host port
+# directly (issue #163). MCP reachability + the live curator state live in the
+# TUI "MCP & Host Systems" box (`mcp-check.sh`); the startup report intentionally
+# carries no MCP tokens (issue #234).
 
 # 3. gh CLI + gh api (authenticated API call)
 if gh auth status >/dev/null 2>&1 && gh api user >/dev/null 2>&1; then
@@ -73,11 +73,6 @@ else
   report="$report kubectl:FAIL"
 fi
 
-# 6b. MCP servers via the sbx gateway (gateway + IntelliJ + Kubernetes + Docker). The
-# sandbox holds no kubeconfig and no host-Docker port (host-side Kubernetes MCP server
-# #40, local Docker MCP server #165), so reachability is checked via an MCP handshake.
-# Adds mcp-gateway, mcp-idea, mcp-k8s, mcp-docker, mcp-browser, mcp-client, mcp-tools (deep).
-report="$report $(bash "$HOME/.local/bin/mcp-check.sh")"
 
 # 7. helm (Helm 4; `helm4` ist ein Symlink auf dasselbe Binary)
 if helm version >/dev/null 2>&1 && helm4 version >/dev/null 2>&1; then

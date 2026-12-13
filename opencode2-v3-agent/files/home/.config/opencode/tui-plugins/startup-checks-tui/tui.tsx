@@ -162,9 +162,29 @@ export default Plugin.define({
             <text fg={skin.muted}>running…</text>
           ) : (
             <box flexDirection="column">
-              {tokens(infra()).map((t) => (
-                <text fg={color(t.status)}>{`${t.name}:${t.status}`}</text>
-              ))}
+              {infra()
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((tok) => {
+                  const parts = tok.split(":")
+                  const name = parts[0]
+                  const status = parts[1] ?? ""
+                  let value
+                  if (name === "mcp-curator") {
+                    const adv = parts[2] ?? "0"
+                    const lazy = Number(parts[3] ?? "0")
+                    value = `${status} ${adv}` + (lazy > 0 ? ` (+${lazy} enabled)` : "")
+                  } else {
+                    value = status
+                  }
+                  return (
+                    <box flexDirection="row">
+                      <text fg={skin.text}>{name}:</text>
+                      <text fg={color(status)}> {value}</text>
+                    </box>
+                  )
+                })}
             </box>
           ),
         ),

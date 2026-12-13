@@ -430,6 +430,21 @@ function countGroupTools(name) {
   return n;
 }
 
+// Live pass-through counts for /healthz (Issue #234): tools currently advertised
+// to a session = default groups + enabled lazy groups. Uses the union of enabled
+// groups across sessions (typically one agent session) and excludes meta-tools.
+function healthCounts() {
+  const enabledLazy = new Set();
+  for (const sess of sessions.values()) for (const g of sess.enabled) enabledLazy.add(g);
+  let defaultAdvertised = 0;
+  let enabledLazyTools = 0;
+  for (const [name, g] of Object.entries(GROUPS)) {
+    if (g.visibility === "default") defaultAdvertised += countGroupTools(name);
+    else if (g.visibility === "lazy" && enabledLazy.has(name)) enabledLazyTools += countGroupTools(name);
+  }
+  return { advertised: defaultAdvertised + enabledLazyTools, enabled_lazy: enabledLazyTools };
+}
+
 // Effective state of a tool for this session; advertised == currently in tools/list.
 function toolState(sess, name) {
   const eff = effectOf(name);
@@ -759,6 +774,7 @@ const server = http.createServer(async (req, res) => {
         sessions: sessions.size,
         agent: AGENT,
         ask_mode: ASK_MODE,
+        ...healthCounts(),
       });
     }
     if (url.pathname !== "/mcp" && url.pathname !== "/") {

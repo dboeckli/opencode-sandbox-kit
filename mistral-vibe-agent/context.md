@@ -350,8 +350,8 @@ git -C ~/docs/repsy-docs pull --ff-only --quiet
 
 ## Startup checks
 
-The checks live in `~/.config/sandbox-kit/run-checks.sh` (Context7, IntelliJ MCP, gh, Java/Maven, Docker, kubectl,
-MCP gateway/IntelliJ/Kubernetes, helm, kafka, skills, vibe). Vibe has no automatic hook that injects a report, so run it manually for the tooling
+The checks live in `~/.config/sandbox-kit/run-checks.sh` (Context7, gh, Java/Maven, Docker, kubectl,
+helm, kafka, skills, vibe). MCP server + curator reachability is only shown by `bash ~/.local/bin/mcp-check.sh` / `check-infra.sh` (Vibe has no live sidebar box); the report carries no `mcp-*` tokens (issue #234). Vibe has no automatic hook that injects a report, so run it manually for the tooling
 status:
 
 ```bash

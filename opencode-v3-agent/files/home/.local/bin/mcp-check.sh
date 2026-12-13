@@ -19,6 +19,9 @@
 #   mcp-browser:OK   Playwright MCP tools present (browser_snapshot; host-side
 #                    Firefox via the sbx gateway)
 #   mcp-client:OK    the agent config declares the gateway (url = MCP_URL)
+#   mcp-curator:OK   local curation proxy reachable (127.0.0.1:7337/healthz); the
+#                    token also carries the LIVE pass-through counts
+#                    mcp-curator:OK:<advertised>:<enabled_lazy> (OFF when no curator runs)
 #   mcp-tools:OK     (deep) the agent's own MCP client reports the gateway CONNECTED;
 #                    falls back to mcp-client when no supported CLI exists
 # Any missing step -> that token is FAIL.
@@ -134,6 +137,18 @@ if [ -n "$mcp_sid" ]; then
   curl -s -m 2 -o /dev/null -X DELETE "$MCP_URL" -H "mcp-session-id: $mcp_sid" 2>/dev/null
 fi
 
+# mcp-curator: the local curation proxy (127.0.0.1:7337) the entrypoint points the
+# agent config at (#378/#234). Loopback is in NO_PROXY, so a plain /healthz probe
+# works. Token: mcp-curator:OK:<advertised>:<enabled_lazy> (live pass-through count);
+# OFF when no curator runs (headless/e2e without the agent TUI).
+curator="mcp-curator:OFF"
+curator_json=$(curl -sf -m 2 "http://127.0.0.1:${CURATOR_PORT:-7337}/healthz" 2>/dev/null)
+if [ -n "$curator_json" ]; then
+  curator_adv=$(printf '%s' "$curator_json" | grep -oE '"advertised":[0-9]+' | head -1 | grep -oE '[0-9]+')
+  curator_lazy=$(printf '%s' "$curator_json" | grep -oE '"enabled_lazy":[0-9]+' | head -1 | grep -oE '[0-9]+')
+  curator="mcp-curator:OK:${curator_adv:-0}:${curator_lazy:-0}"
+fi
+
 if [ "${MCP_CHECK_DEEP:-0}" = "1" ]; then
   # Deep probe: `<agent> mcp list` connects through the agent's own MCP client and
   # prints "mcp-gateway ... connected" on success (mammouth/opencode; claude uses a
@@ -192,7 +207,7 @@ if [ "${MCP_CHECK_DEEP:-0}" = "1" ]; then
     fi
   done
   [ "$probed" = "0" ] && tools="mcp-tools:${client#mcp-client:}"
-  echo "$gateway $idea $k8s $docker $browser $client $tools"
+  echo "$gateway $idea $k8s $docker $browser $client $curator $tools"
 else
-  echo "$gateway $idea $k8s $docker $browser $client"
+  echo "$gateway $idea $k8s $docker $browser $client $curator"
 fi
