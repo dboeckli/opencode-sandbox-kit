@@ -791,6 +791,117 @@ def check_install_scripts_sync():
                 pass_(f"install script synced ({file_a})")
 
 
+# sandbox-kit/: gemeinsame Laufzeit-Skripte (Issue #246). Bewusst NICHT global
+# identisch — zwei check-infra.sh-Gruppen + agent-spezifische run-checks.sh-Tails:
+#   - check-infra.sh "curated"     = opencode-v3, opencode2 (Counter-Enrichment via mcp-tool-counts.py)
+#   - check-infra.sh "passthrough"  = claude, mammouth, mistral-vibe, pi (reiner mcp-check.sh-Aufruf)
+#   - mcp-tool-counts.py           = nur opencode-v3 + opencode2 (vom curated check-infra genutzt)
+#   - run-checks.sh                = gemeinsame Basis (Checks 1-8b) identisch; Tails duerfen abweichen
+#                                    (Mammouth/Vibe/Pi haengen "# 9. <Agent>" an; opencode-v3 wrappt Cache)
+#   - run-checks-hook.sh           = nur Claude (Issue #244)
+# Nicht geprueft (bewusst agent-spezifisch/generiert): startup-checks.md, mcp-policy.json
+# (von gen-mcp-permissions.py --check abgedeckt), vibe-mcp-guard.py, plugins.
+SANDBOX_KIT_DIR = os.path.join("files", "home", ".config", "sandbox-kit")
+CHECK_INFRA_CURATED = ("opencode-v3-agent", "opencode2-v3-agent")
+CHECK_INFRA_PASSTHROUGH = (
+    "claude-v3-agent", "mammouth-agent", "mistral-vibe-agent", "pi-agent")
+MCP_TOOL_COUNTS_KITS = ("opencode-v3-agent", "opencode2-v3-agent")
+RUN_CHECKS_KITS = (
+    "opencode-v3-agent", "opencode2-v3-agent", "claude-v3-agent",
+    "mammouth-agent", "mistral-vibe-agent", "pi-agent")
+RUN_CHECKS_HOOK_KIT = "claude-v3-agent"
+
+
+def _sandbox_kit_file(kit, name):
+    return os.path.join(ROOT, kit, SANDBOX_KIT_DIR, name)
+
+
+def _read_text(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def _same_within_group(paths, group_label):
+    """Byte-Vergleich aller Dateien einer Gruppe gegen die erste (Referenz)."""
+    base = paths[0]
+    if not os.path.isfile(base):
+        fail(f"sandbox-kit drift ({group_label}): missing {os.path.relpath(base, ROOT)}")
+        return
+    ref = _read_text(base)
+    for p in paths[1:]:
+        if not os.path.isfile(p):
+            fail(f"sandbox-kit drift ({group_label}): missing {os.path.relpath(p, ROOT)}")
+        elif _read_text(p) != ref:
+            fail(
+                f"sandbox-kit drift ({group_label}): {os.path.relpath(p, ROOT)} != "
+                f"{os.path.relpath(base, ROOT)}",
+                "Gruppe identisch halten (cp von der Referenz)",
+            )
+        else:
+            pass_(f"sandbox-kit synced ({group_label}): {os.path.relpath(p, ROOT).split(os.sep)[0]}")
+
+
+def _run_checks_base(path):
+    """Gemeinsame Basis von run-checks.sh: '# 1. Context7' bis zum schliessenden
+    'fi' des Sonar-Blocks. Cache-Wrapper-Kopf und agent-spezifischer Tail
+    ('# 9. …'/Cache-Write) werden bewusst ausgenommen (Issue #246)."""
+    lines = _read_text(path).splitlines(keepends=True)
+    start = next((i for i, ln in enumerate(lines)
+                  if ln.rstrip("\n") == "# 1. Context7"), None)
+    if start is None:
+        return None
+    seen_fail = False
+    for i in range(start, len(lines)):
+        if "sonar:FAIL" in lines[i]:
+            seen_fail = True
+        if seen_fail and lines[i].rstrip("\n") == "fi":
+            return "".join(lines[start:i + 1])
+    return None
+
+
+def check_sandbox_kit_drift():
+    """Drift-Guard fuer die gemeinsamen sandbox-kit/-Skripte (Issue #246)."""
+    _same_within_group(
+        [_sandbox_kit_file(k, "check-infra.sh") for k in CHECK_INFRA_CURATED],
+        "check-infra.sh curated")
+    _same_within_group(
+        [_sandbox_kit_file(k, "check-infra.sh") for k in CHECK_INFRA_PASSTHROUGH],
+        "check-infra.sh passthrough")
+    _same_within_group(
+        [_sandbox_kit_file(k, "mcp-tool-counts.py") for k in MCP_TOOL_COUNTS_KITS],
+        "mcp-tool-counts.py")
+
+    bases = {k: _run_checks_base(_sandbox_kit_file(k, "run-checks.sh"))
+             for k in RUN_CHECKS_KITS}
+    missing = [k for k, v in bases.items() if v is None]
+    if missing:
+        fail(
+            "sandbox-kit drift (run-checks.sh base): Marker '# 1. Context7'/sonar-fi "
+            f"fehlt in {', '.join(missing)}")
+    else:
+        ref_kit = RUN_CHECKS_KITS[0]
+        ref = bases[ref_kit]
+        for k in RUN_CHECKS_KITS[1:]:
+            if bases[k] != ref:
+                fail(
+                    f"sandbox-kit drift (run-checks.sh base): {k} != {ref_kit}",
+                    "Gemeinsame Checks 1-8b identisch halten; Agent-spezifisches "
+                    "nur im Tail (# 9. <Agent>/Cache-Wrapper)")
+            else:
+                pass_(f"sandbox-kit synced (run-checks.sh base): {k}")
+
+    # run-checks-hook.sh ist ein Claude-SessionStart-Hook — nur dort erlaubt (Issue #244).
+    stray = [k for k in RUN_CHECKS_KITS if k != RUN_CHECKS_HOOK_KIT
+             and os.path.isfile(_sandbox_kit_file(k, "run-checks-hook.sh"))]
+    if stray:
+        fail(
+            "sandbox-kit drift (run-checks-hook.sh): nur in "
+            f"{RUN_CHECKS_HOOK_KIT} erlaubt, gefunden in {', '.join(stray)}",
+            "Verwaiste Kopien entfernen (Issue #244)")
+    elif os.path.isfile(_sandbox_kit_file(RUN_CHECKS_HOOK_KIT, "run-checks-hook.sh")):
+        pass_(f"sandbox-kit run-checks-hook.sh nur in {RUN_CHECKS_HOOK_KIT}")
+
+
 def check_mcp_permissions_sync():
     """Drift-Check: die 6 Agent-Configs + der Deny-Report muessen exakt das
     ergeben, was `permissions.yaml` + `tools/mcp-tools.json` beschreiben."""
@@ -1655,6 +1766,9 @@ def _run_offline_checks():
     print()
     info("==> Install-Skripte (Single Source of Truth) sync check")
     check_install_scripts_sync()
+    print()
+    info("==> sandbox-kit/ scripts drift (gemeinsame Teile, Issue #246)")
+    check_sandbox_kit_drift()
     print()
     info("==> MCP permissions sync (permissions.yaml -> 6 Agent-Configs + Deny-Report)")
     check_mcp_permissions_sync()
