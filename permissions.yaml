@@ -51,13 +51,17 @@ groups:
   # Opt-in Observability-/Korrel8r-Toolsets des kubernetes-mcp-server 0.2.0 —
   # eigene Gruppe (statt in `k8s`), damit die Kern-k8s-Tools schlank bleiben. Die
   # Regeln setzen sie auf `deny` (siehe HARD-DENY unten) -> effektiv `never`
-  # (nie beworben). Die breiten Muster (`*alert*`, `*silence*`) sind bewusst: kein
-  # bestehender Tool-Name kollidiert damit (per Inventar geprueft).
+  # (nie beworben). Alert-/Silence-Tools als **explizite Namen** statt Mid-String-
+  # Globs (`*alert*`/`*silence*`), damit die OpenCode-Permission-Globs nicht von
+  # einer Prefix-only-Semantik abhaengen (Inventar-kollisionsfrei geprueft).
   observability: { visibility: never,
                   match: ["korrel8r_*", "loki_*", "tempo_*", "otelcol_*",
-                          "*alert*", "*silence*", "get_label_*", "get_series",
-                          "list_metrics", "show_timeseries",
-                          "execute_instant_query", "execute_range_query"] }
+                          "get_label_*", "get_series", "list_metrics", "show_timeseries",
+                          "execute_instant_query", "execute_range_query",
+                          "get_alerts", "get_silences", "list_alerts", "list_alert_rules",
+                          "preview_alert_rule", "create_alert_rule", "update_alert_rule",
+                          "delete_alert_rules", "create_silence", "update_silence",
+                          "delete_silence"] }
 
   # ===================================================================
   # MCP-Server: Docker (mcp-server-docker) — lazy (curator_enable_group)
@@ -134,11 +138,6 @@ rules:
   - { match: "pods_*", effect: ask }
   - { match: "resources_*", effect: ask }
   - { match: "helm_*", effect: ask }
-  - { match: "kiali_*", effect: ask }
-  - { match: "vm_*", effect: ask }
-  - { match: "tekton_*", effect: ask }
-  - { match: "netobserv_*", effect: ask }
-  - { match: "kcp_*", effect: ask }
   # allow: Read-only
   - { match: "api_resources_list", effect: allow }
   - { match: "events_list", effect: allow }
@@ -237,26 +236,52 @@ rules:
   - { match: "xdebug_list_*", effect: allow }
 
   # ===================================================================
-  # HARD DENY (letzte Regeln, gewinnen): opt-in Observability-/Korrel8r-Toolsets
-  # des kubernetes-mcp-server 0.2.0 — wir brauchen sie nicht. Muss NACH den breiten
-  # IDE-`get_*`/`list_*`-Allows stehen (last match wins), sonst wuerden die
-  # unprefixten Namen (get_alerts, list_metrics, ...) als IDE-Tools durchgelassen.
+  # HARD DENY (letzte Regeln, gewinnen):
+  #  (a) opt-in Observability-/Korrel8r-Toolsets (kubernetes-mcp-server 0.2.0) — brauchen
+  #      wir nicht. Muss NACH den breiten IDE-`get_*`/`list_*`-Allows stehen (last match
+  #      wins), sonst wuerden die unprefixten Namen als IDE-Tools durchgelassen.
+  #  (b) `never`-Gruppen-Tools, die sonst durch breite IDE-Globs erlaubt wuerden →
+  #      damit sind `never` und `deny` deckungsgleich (Vibe/Pi-Fail-open sicher).
   # Effektives deny -> Curation "never" (nie beworben); K8S_PREFIXES im Generator
-  # ordnet sie im Report weiterhin dem Kubernetes-Server zu (nicht IDE).
-  # Muster = gleiche wie in der `observability`-Gruppe (Inventar-kollisionsfrei).
+  # ordnet die Observability-Tools im Report weiterhin dem Kubernetes-Server zu.
   # ===================================================================
   - { match: "korrel8r_*", effect: deny }
   - { match: "loki_*", effect: deny }
   - { match: "tempo_*", effect: deny }
   - { match: "otelcol_*", effect: deny }
-  - { match: "*alert*", effect: deny }
-  - { match: "*silence*", effect: deny }
+  - { match: "get_alerts", effect: deny }
+  - { match: "get_silences", effect: deny }
+  - { match: "list_alerts", effect: deny }
+  - { match: "list_alert_rules", effect: deny }
+  - { match: "preview_alert_rule", effect: deny }
+  - { match: "create_alert_rule", effect: deny }
+  - { match: "update_alert_rule", effect: deny }
+  - { match: "delete_alert_rules", effect: deny }
+  - { match: "create_silence", effect: deny }
+  - { match: "update_silence", effect: deny }
+  - { match: "delete_silence", effect: deny }
   - { match: "get_label_*", effect: deny }
   - { match: "get_series", effect: deny }
   - { match: "list_metrics", effect: deny }
   - { match: "show_timeseries", effect: deny }
   - { match: "execute_instant_query", effect: deny }
   - { match: "execute_range_query", effect: deny }
+  # (b) never-Gruppen-Tools (notebook/chrome/profiler), die sonst via get_*/list_*/read*
+  #     erlaubt wuerden -> hart deny = tatsaechlich nicht ausfuehrbar (nicht nur unbeworben).
+  - { match: "get_chrome_connect_cli", effect: deny }
+  - { match: "get_notebook_state", effect: deny }
+  - { match: "read_notebook", effect: deny }
+  - { match: "read_notebook_cell", effect: deny }
+  - { match: "list_profiles", effect: deny }
+  - { match: "list_profiled_runs", effect: deny }
+  - { match: "get_profiled_run_output", effect: deny }
+  # (c) opt-in K8s-Toolsets (kiali/vm/tekton/netobserv/kcp) — nicht benoetigt -> deny
+  #     (vorher `ask`, aber ohne Curation-Gruppe tot; jetzt konsistent mit observability).
+  - { match: "kiali_*", effect: deny }
+  - { match: "vm_*", effect: deny }
+  - { match: "tekton_*", effect: deny }
+  - { match: "netobserv_*", effect: deny }
+  - { match: "kcp_*", effect: deny }
 
 # ===================================================================
 # Proxy-Verhalten (Issue #378)

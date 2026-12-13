@@ -28,14 +28,23 @@
         "loki_*",
         "tempo_*",
         "otelcol_*",
-        "*alert*",
-        "*silence*",
         "get_label_*",
         "get_series",
         "list_metrics",
         "show_timeseries",
         "execute_instant_query",
-        "execute_range_query"
+        "execute_range_query",
+        "get_alerts",
+        "get_silences",
+        "list_alerts",
+        "list_alert_rules",
+        "preview_alert_rule",
+        "create_alert_rule",
+        "update_alert_rule",
+        "delete_alert_rules",
+        "create_silence",
+        "update_silence",
+        "delete_silence"
       ]
     },
     "docker": {
@@ -185,26 +194,6 @@
     },
     {
       "match": "helm_*",
-      "effect": "ask"
-    },
-    {
-      "match": "kiali_*",
-      "effect": "ask"
-    },
-    {
-      "match": "vm_*",
-      "effect": "ask"
-    },
-    {
-      "match": "tekton_*",
-      "effect": "ask"
-    },
-    {
-      "match": "netobserv_*",
-      "effect": "ask"
-    },
-    {
-      "match": "kcp_*",
       "effect": "ask"
     },
     {
@@ -556,11 +545,47 @@
       "effect": "deny"
     },
     {
-      "match": "*alert*",
+      "match": "get_alerts",
       "effect": "deny"
     },
     {
-      "match": "*silence*",
+      "match": "get_silences",
+      "effect": "deny"
+    },
+    {
+      "match": "list_alerts",
+      "effect": "deny"
+    },
+    {
+      "match": "list_alert_rules",
+      "effect": "deny"
+    },
+    {
+      "match": "preview_alert_rule",
+      "effect": "deny"
+    },
+    {
+      "match": "create_alert_rule",
+      "effect": "deny"
+    },
+    {
+      "match": "update_alert_rule",
+      "effect": "deny"
+    },
+    {
+      "match": "delete_alert_rules",
+      "effect": "deny"
+    },
+    {
+      "match": "create_silence",
+      "effect": "deny"
+    },
+    {
+      "match": "update_silence",
+      "effect": "deny"
+    },
+    {
+      "match": "delete_silence",
       "effect": "deny"
     },
     {
@@ -585,6 +610,54 @@
     },
     {
       "match": "execute_range_query",
+      "effect": "deny"
+    },
+    {
+      "match": "get_chrome_connect_cli",
+      "effect": "deny"
+    },
+    {
+      "match": "get_notebook_state",
+      "effect": "deny"
+    },
+    {
+      "match": "read_notebook",
+      "effect": "deny"
+    },
+    {
+      "match": "read_notebook_cell",
+      "effect": "deny"
+    },
+    {
+      "match": "list_profiles",
+      "effect": "deny"
+    },
+    {
+      "match": "list_profiled_runs",
+      "effect": "deny"
+    },
+    {
+      "match": "get_profiled_run_output",
+      "effect": "deny"
+    },
+    {
+      "match": "kiali_*",
+      "effect": "deny"
+    },
+    {
+      "match": "vm_*",
+      "effect": "deny"
+    },
+    {
+      "match": "tekton_*",
+      "effect": "deny"
+    },
+    {
+      "match": "netobserv_*",
+      "effect": "deny"
+    },
+    {
+      "match": "kcp_*",
       "effect": "deny"
     }
   ],
@@ -1408,7 +1481,7 @@
         },
         {
           "name": "get_notebook_state",
-          "effect": "allow",
+          "effect": "deny",
           "visibility": "never"
         },
         {
@@ -1423,12 +1496,12 @@
         },
         {
           "name": "read_notebook",
-          "effect": "allow",
+          "effect": "deny",
           "visibility": "never"
         },
         {
           "name": "read_notebook_cell",
-          "effect": "allow",
+          "effect": "deny",
           "visibility": "never"
         },
         {
@@ -1473,7 +1546,7 @@
       "tools": [
         {
           "name": "get_chrome_connect_cli",
-          "effect": "allow",
+          "effect": "deny",
           "visibility": "never"
         },
         {
@@ -1488,17 +1561,17 @@
       "tools": [
         {
           "name": "get_profiled_run_output",
-          "effect": "allow",
+          "effect": "deny",
           "visibility": "never"
         },
         {
           "name": "list_profiled_runs",
-          "effect": "allow",
+          "effect": "deny",
           "visibility": "never"
         },
         {
           "name": "list_profiles",
-          "effect": "allow",
+          "effect": "deny",
           "visibility": "never"
         },
         {
@@ -1584,9 +1657,9 @@
           "total": 36
         },
         "never": {
-          "allow": 7,
+          "allow": 0,
           "ask": 1,
-          "deny": 49,
+          "deny": 56,
           "total": 57
         }
       },
@@ -1645,9 +1718,9 @@
         "total": 103
       },
       "never": {
-        "allow": 7,
+        "allow": 0,
         "ask": 1,
-        "deny": 50,
+        "deny": 57,
         "total": 58
       }
     }

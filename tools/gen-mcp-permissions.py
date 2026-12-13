@@ -87,9 +87,31 @@ def server_of(tool: str) -> str:
     return "IntelliJ/IDE"
 
 
+def _validate_patterns(policy: dict) -> None:
+    """Guard against pattern constructs where Python fnmatch and the curator's
+    globRe diverge (character classes: `[seq]`/`[!seq]`). None are used today;
+    this fails fast if one is introduced (Issue #205)."""
+    bad = []
+    for rule in policy.get("rules", []):
+        match = rule.get("match", "")
+        if "[" in match or "]" in match:
+            bad.append(f"rule match {match!r}")
+    for name, group in policy.get("groups", {}).items():
+        for match in group.get("match", []):
+            if "[" in match or "]" in match:
+                bad.append(f"group {name} match {match!r}")
+    if bad:
+        raise SystemExit(
+            "MCP permission policy: character-class patterns are unsupported "
+            "(Python fnmatch vs curator globRe diverge): " + "; ".join(bad)
+        )
+
+
 def load_policy() -> dict:
     with open(POLICY, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        policy = yaml.safe_load(f)
+    _validate_patterns(policy)
+    return policy
 
 
 def load_inventory() -> list[str]:
@@ -114,8 +136,16 @@ def effect_map(policy: dict, inventory: list[str]) -> dict[str, str]:
 
 def prefix_rule(policy: dict, prefix: str) -> list[tuple[str, str]]:
     rules = []
+    seen: dict[str, str] = {}
     for rule in policy["rules"]:
-        rules.append((prefix + rule["match"], rule["effect"]))
+        key = prefix + rule["match"]
+        if key in seen and seen[key] != rule["effect"]:
+            raise SystemExit(
+                f"MCP permission policy: duplicate match {key!r} with different effects "
+                f"({seen[key]} vs {rule['effect']}) — last-match-wins would be ambiguous"
+            )
+        seen[key] = rule["effect"]
+        rules.append((key, rule["effect"]))
     return rules
 
 
@@ -214,12 +244,19 @@ def render_runtime_policy(policy: dict, inventory: list[str]) -> str:
 # Generic JSON/JSONC block replacement (splices one value, keeps comments).
 # --------------------------------------------------------------------------- #
 def _find_block(text: str, key_literal: str, open_ch: str, close_ch: str):
+    if key_literal not in text:
+        raise SystemExit(
+            f"gen-mcp-permissions: key {key_literal} not found — the target config "
+            "changed shape; adjust the renderer (Issue #205)"
+        )
     start = text.index(key_literal)
     open_idx = text.index(open_ch, start)
     depth = 0
     in_str = False
     esc = False
-    for i in range(open_idx, len(text)):
+    i = open_idx
+    n = len(text)
+    while i < n:
         c = text[i]
         if in_str:
             if esc:
@@ -229,6 +266,16 @@ def _find_block(text: str, key_literal: str, open_ch: str, close_ch: str):
             elif c == '"':
                 in_str = False
         else:
+            # Skip // line comments and /* */ block comments (JSONC) so that
+            # braces/quotes inside comments don't corrupt the depth counting.
+            if c == "/" and i + 1 < n and text[i + 1] == "/":
+                nl = text.find("\n", i + 2)
+                i = n if nl == -1 else nl
+                continue
+            if c == "/" and i + 1 < n and text[i + 1] == "*":
+                end = text.find("*/", i + 2)
+                i = n if end == -1 else end + 2
+                continue
             if c == '"':
                 in_str = True
             elif c == open_ch:
@@ -237,6 +284,7 @@ def _find_block(text: str, key_literal: str, open_ch: str, close_ch: str):
                 depth -= 1
                 if depth == 0:
                     return start, i + 1
+        i += 1
     raise ValueError(f"unbalanced block after {key_literal}")
 
 
