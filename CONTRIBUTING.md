@@ -38,4 +38,4 @@ The `good first issue` label is for newcomers to get started — not for automat
 
 ## Code of Conduct
 
-This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating you agree to uphold it.
+This project follows the [Contributor Covenant Code of Conduct](.github/CODE_OF_CONDUCT.md). By participating you agree to uphold it.
