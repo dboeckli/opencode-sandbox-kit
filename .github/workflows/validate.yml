@@ -230,6 +230,7 @@ jobs:
     #  - gen-mcp-permissions.py --check   (permissions.yaml -> 6 agent configs, report, mcp-policy.json)
     #  - gen-network-policy-md.py --check (descriptor network-policy@1 -> network-policy.md)
     #  - install-script sync + sbx-doc<->SBX_VERSION pin
+    #  - sandbox-kit/ common-script drift (check-infra/run-checks/mcp-tool-counts, Issue #246)
     # Needs no sbx, Docker, secrets, or network -> also runs for fork PRs.
     # Make "drift" a required status check in branch protection to block merges on drift.
     runs-on: ubuntu-latest
