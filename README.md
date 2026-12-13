@@ -617,7 +617,7 @@ PyPI `mistral-vibe`). Da `sbx` keinen eingebauten `mistral-vibe`-Agenten kennt u
 > er lädt es (`load`) und vergleicht `vibe --version` im Image mit `ARG VIBE_VERSION`
 > (`docker run --entrypoint vibe <img> --version`). Manuell: Workflow `Publish Mistral Vibe image` → *Run workflow*.
 >
-> **Tags:** `master`/`main` → `<pin>` (z. B. `2.25.5`) **und** `latest`. Branch-Tags (nur bei manuellem `workflow_dispatch`
+> **Tags:** `master`/`main` → `<pin>` (= `ARG VIBE_VERSION`) **und** `latest`. Branch-Tags (nur bei manuellem `workflow_dispatch`
 > mit `push: true`) sind `<pin>-<branch-slug>.<YYYYMMDDHHMMSS>` + beweglicher Tag `<branch-slug>`; der `e2e`-Build auf
 > Branches/PRs pusht nichts. Das `e2e`-Szenario nutzt auf `master`-Push den Release-Tag `<pin>` (Image-Ref
 > `<IMAGE_PREFIX>/sbx-mistral-vibe:<pin>`), sonst (`schedule`, Branches, PRs) das lokale Kit-Verzeichnis. Der Pin steht in
@@ -655,7 +655,7 @@ v3 benötigt `sbx` ≥ v0.45. **v3-Kits lassen sich nicht mit v1/v2-Kits kombini
 
 - **Image**: `docker.io/domboeckli/sbx-pi-agent:<pi-version>` — baut auf `docker.io/sbx/shell-docker-image:latest`
   auf (schmale Shell-Basis) und backt **dasselbe Tooling wie die anderen Kits** (Node 26, JDK, Maven, uv, Docker CLI/Compose, kubectl, Helm, Kafka,
-  shfmt, ctx7, skills, prettier, renovate, Bruno CLI, MCP-Inspector) plus Pi `1.5.0` (Pin im Descriptor,
+  shfmt, ctx7, skills, prettier, renovate, Bruno CLI, MCP-Inspector) plus Pi (Pin im Descriptor,
   `buildArg: PI_VERSION`). Die Tooling-Skripte sind identische Kopien (`local-test-kits.py --validate-only` prüft Drift).
 - **Launch**: `ENTRYPOINT ["pi"]` im Dockerfile; Entrypoint/Config kommen aus dem Image, nicht aus einem `sandbox:`-Block.
 - **Config**: `~/.pi/agent/settings.json` (`defaultProvider: deepseek`, `defaultModel: deepseek-flash`),
