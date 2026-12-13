@@ -1,0 +1,71 @@
+name: PR close watch
+# Forensic detector for the recurring UNMERGED PR closings (Issue #257).
+# Runs from the base branch on `pull_request: [closed]`; for any close WITHOUT
+# merge by a non-bot actor it posts a capture comment to the watch issue (#257):
+# sender, GitHub-App-vs-PAT attribution, whether the head branch still exists,
+# timestamps. This records hard data for each occurrence even though a blocked
+# branch-delete only surfaces a 422 inside the (unknown) closing tool.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  capture:
+    if: github.event.pull_request.merged == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record unmerged close (non-bot) on the watch issue
+        uses: actions/github-script@v7
+        env:
+          WATCH_ISSUE: ${{ vars.PR_CLOSE_WATCH_ISSUE || '257' }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const sender = context.actor; // who triggered the close (PAT/OAuth/App)
+            const bots = new Set([
+              'renovate[bot]', 'app/renovate',
+              'dependabot[bot]', 'app/dependabot',
+              'github-actions[bot]',
+            ]);
+            if (bots.has(sender)) {
+              core.info(`skip: bot sender ${sender}`);
+              return;
+            }
+            const issue = Number(process.env.WATCH_ISSUE || '257');
+
+            // Did the (now deletion-protected) head branch survive the close?
+            let branchState;
+            try {
+              await github.rest.git.getRef({ owner, repo, ref: `heads/${pr.head.ref}` });
+              branchState = 'exists (kept/protected)';
+            } catch (e) {
+              branchState = e.status === 404 ? '**deleted**' : `error ${e.status}`;
+            }
+
+            const app = context.payload.installation
+              ? `App installation ${context.payload.installation.id}`
+              : 'none (PAT / OAuth / user session)';
+
+            const body = [
+              '<!-- pr-close-watch -->',
+              '**Unmerged PR closed — forensic capture (#257)**',
+              '',
+              `- PR: #${pr.number} «${pr.title}»`,
+              `- Actor (sender): \`${sender}\``,
+              `- App attribution: ${app}`,
+              `- head: \`${pr.head.label}\` → branch ${branchState}`,
+              `- closed_at: ${pr.closed_at}`,
+              `- base: \`${pr.base.label}\``,
+              `- merged: ${pr.merged}`,
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue, body,
+            });
+            core.info(`commented on #${issue} for PR #${pr.number} (${sender})`);
