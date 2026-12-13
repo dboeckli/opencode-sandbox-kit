@@ -42,8 +42,8 @@ Die Settings gelten sofort für laufende Sandboxes (kein Recreate). Verifikation
 | `mistral` | Mistral Vibe, OpenCode, Mammouth, Pi | Built-in-Service (`MISTRAL_API_KEY`, `api.mistral.ai`) — https://console.mistral.ai/ |
 | `zai` | OpenCode, Mammouth, Mistral Vibe, Pi | Z.AI (GLM, OpenAI-kompatibler Provider) — https://z.ai/manage-apikey/apikey-list |
 | `context7` | alle | https://context7.com/dashboard |
-| `openrouter` | OpenCode, Pi | Built-in-Service des opencode-Templates; Pi deklariert ihn im v3-Kit (`OPENROUTER_API_KEY`) |
-| `google` | OpenCode, Pi | https://aistudio.google.com/apikey (OpenCode: Built-in-Service; Pi: `GEMINI_API_KEY`) |
+| `openrouter` | OpenCode, Pi | Kit-deklarierter Service (`OPENROUTER_API_KEY`, `openrouter.ai`); im OpenCode-/Pi-v3-Kit deklariert |
+| `google` | OpenCode, Pi | https://aistudio.google.com/apikey (Kit-deklarierter Service; Pi: `GEMINI_API_KEY`) |
 | `stackoverflow` | alle | https://stackapps.com/applications (Fallback-Quelle) |
 | `sonarcloud` | alle | SonarCloud API-Token (Web-API) — https://sonarcloud.io/account/security |
 
