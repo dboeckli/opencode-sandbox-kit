@@ -1,0 +1,22 @@
+name: Issue triage
+# Marks newly opened issues as needing assignment and clears the label once assigned
+# (Issue #209, CONTRIBUTING.md "issue-first").
+on:
+  issues:
+    types: [opened, assigned]
+permissions:
+  issues: write
+jobs:
+  needs-assignment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            if (context.payload.action === 'opened') {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: ['status: needs-assignment'] });
+            } else if (context.payload.action === 'assigned') {
+              try { await github.rest.issues.removeLabel({ owner, repo, issue_number: issue.number, name: 'status: needs-assignment' }); } catch (e) {}
+            }
