@@ -36,6 +36,18 @@ v3-Besonderheiten gegenüber den v2-Kits:
   das ist v1/v2).
 - Keine Komposition mit v1/v2-Kits; `--template`/`--kit-arg imageTag` entfallen.
 
+## Startup-Checks
+
+Pi hat **keinen** Session-Hook, der einen Check-Report in den System-Prompt injiziert. Die Checks liegen
+daher als Skripte im Kit und werden **manuell** ausgeführt:
+
+```bash
+bash ~/.config/sandbox-kit/run-checks.sh   # Tooling-Report (ctx7, gh, java/maven, docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar, pi)
+bash ~/.config/sandbox-kit/check-infra.sh  # MCP-/Gateway-Reachability (mcp-check.sh)
+```
+
+Details: `~/.config/sandbox-kit/startup-checks.md` (analog Mistral Vibe, ohne Auto-Hook).
+
 ## Tooling-Parität
 
 Das Image nutzt dieselben Skripte und Versionen wie die anderen Kits:
