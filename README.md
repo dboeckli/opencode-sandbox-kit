@@ -901,6 +901,7 @@ Skills landen in `~/.agents/skills/` (werden als `user: "1000"` installiert).
 - [Debugging, Analyzing & Logging](docs/debugging-analysis-logging.md)
 - [Kubernetes-MCP-Server](docs/mcp/kubernetes-mcp-server.md)
 - [Docker-MCP-Server (Host)](docs/mcp/docker-mcp-server.md)
+- [Browser-MCP-Server (Playwright, Firefox)](docs/mcp/browser-mcp-server.md)
 - [MCP-Gateway: Trust-Boundary & lokale Mitigationen](docs/mcp/mcp-gateway-security.md)
 - [IntelliJ MCP Port-Analyse](docs/mcp/intellij-mcp-port.md)
 - [Session-Start-Hook-Fix (Claude)](docs/session-start-hook-fix.md)
