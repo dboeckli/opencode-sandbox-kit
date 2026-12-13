@@ -7,9 +7,9 @@ Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.
 ## Zusammenfassung
 
 - Tools im Inventar: **183**
-- `allow`: **87**
+- `allow`: **80**
 - `ask`: **46** (auf Vibe/Pi ohne Prompt -> `deny`)
-- `deny`: **50**
+- `deny`: **57**
 
 > Neue Tools, die im Inventar auftauchen und auf keine `allow`/`ask`-Regel
 > passen, landen hier unter `deny` — das ist die Drift-Anzeige.
@@ -22,7 +22,7 @@ Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.
 
 _keine_
 
-## Effektiv `deny` — IntelliJ/IDE (49)
+## Effektiv `deny` — IntelliJ/IDE (56)
 
 - `air_set_session_title`
 - `apply_patch`
@@ -39,6 +39,9 @@ _keine_
 - `delete_changelist`
 - `edit_notebook`
 - `execute_code_on_kernel`
+- `get_chrome_connect_cli`
+- `get_notebook_state`
+- `get_profiled_run_output`
 - `import_data`
 - `inspect_import_file`
 - `inspect_import_query`
@@ -53,6 +56,8 @@ _keine_
 - `jvm_debug_set_exception_breakpoint`
 - `jvm_debug_set_method_breakpoint`
 - `kill_notebook`
+- `list_profiled_runs`
+- `list_profiles`
 - `mcp-exec`
 - `move_changes_to_changelist`
 - `optimize_imports`
@@ -61,6 +66,8 @@ _keine_
 - `profile_source_lines`
 - `profile_summary`
 - `profile_top_frames`
+- `read_notebook`
+- `read_notebook_cell`
 - `reformat_file`
 - `rename_refactoring`
 - `run_inspection_kts_examples`
