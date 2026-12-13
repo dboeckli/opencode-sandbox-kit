@@ -12,9 +12,10 @@ sandbox (isolated microVM). JDK, Maven, Docker CLI, Compose, kubectl, Helm,
 Kafka CLI, Node.js, ctx7, skills, prettier, renovate, Bruno CLI and the MCP
 Inspector CLI are installed.
 
-IntelliJ, Kubernetes and host Docker are available through the sbx MCP
-gateway (`mcp-gateway` in `~/.pi/agent/mcp.json`; sandbox created with
-`--static-mcp idea,k8s,docker`). Host ports are deliberately not reachable.
+IntelliJ, Kubernetes, host Docker and the Browser MCP (Playwright/Firefox) are
+available through the sbx MCP gateway (`mcp-gateway` in `~/.pi/agent/mcp.json`;
+sandbox created with `--static-mcp idea,k8s,docker,browser`). Host ports are
+deliberately not reachable.
 
 **Path quirk:** pass `projectPath`/project parameters always in Windows form
 (`C:/development/projects/<project>`) — the IntelliJ MCP rejects Linux paths

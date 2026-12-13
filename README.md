@@ -431,7 +431,7 @@ flowchart TB
             Proxy["🌐 Host-seitiger Proxy\n• Network Policies (allow / deny)\n• Credential Injection\n• Credential Proxy (never enters VM)"]
 
             subgraph VM["Sandbox MicroVM (nerdbox) — Hypervisor-Isolation"]
-                Agent["🤖 AI Coding Agent\n(opencode / claude / mammouth / mistral-vibe)"]
+                Agent["🤖 AI Coding Agent\n(opencode / opencode2 / claude / mammouth / mistral-vibe / pi)"]
                 Dockerd["🐳 Isolierter Docker Daemon"]
                 FS["📂 Filesystem Passthrough\n(selber Pfad wie Host)"]
                 Kit["🔌 Kit (v3-Workload)\n(Tools, Skills, Config)"]
