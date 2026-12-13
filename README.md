@@ -7,7 +7,7 @@
 > **Canonical repository: [GitHub](https://github.com/dboeckli/opencode-sandbox-kit).** Please use
 > GitHub for issues, pull requests and releases.
 
-Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
+Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker/Browser MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
 
 Enthält zusätzlich dedizierte Agent-Kits:
 
@@ -47,9 +47,11 @@ flowchart LR
         IDEA["🧠 IntelliJ MCP"]
         K8S["☸️ Kubernetes MCP"]
         DOCK["🐳 Docker MCP"]
+        BROWSER["🌐 Browser MCP\n(Playwright · Firefox)"]
         GW --> IDEA
         GW --> K8S
         GW --> DOCK
+        GW --> BROWSER
     end
 
     Curator -->|"tools/list · tools/call"| GW
@@ -420,6 +422,7 @@ flowchart TB
         WS["📁 Workspace\nC:\\development\\projects\\..."]
         K8SMCP["☸️ Kubernetes MCP Server (voller Umfang)\nHost-seitig, keine Sandbox-Credentials\nWhitelist: read-only allow, write ask"]
         DOCKERMCP["🐳 Docker MCP Server\nHost-Docker (read-only allow, write ask)"]
+        BROWSERMCP["🌐 Browser MCP Server\nPlaywright · Firefox (host-seitig, ask/allow)"]
         M2["📦 maven-repo (read-only)\nHost-Maven-Cache"]
         Secrets["🔑 Secrets Store\n(OS Keychain)"]
         Hub["🐳 Docker Hub\ndocker.io/domboeckli/sbx-mistral-vibe"]
@@ -441,6 +444,7 @@ flowchart TB
             Proxy -->|"forward"| IDE
             Proxy -->|"MCP (k8s, Whitelist)"| K8SMCP
             Proxy -->|"MCP (Host-Docker)"| DOCKERMCP
+            Proxy -->|"MCP (Browser, Playwright)"| BROWSERMCP
         end
     end
 
@@ -465,7 +469,7 @@ flowchart TB
 
 ## MCP-Server (Host)
 
-Drei host-seitige MCP-Server werden über den **sbx MCP Gateway** in die Sandbox geliefert. Die Client-Verdrahtung
+Vier host-seitige MCP-Server werden über den **sbx MCP Gateway** in die Sandbox geliefert. Die Client-Verdrahtung
 (`mcp-gateway` → `http://mcp-gateway.docker.internal/mcp`) legt `sbx` nur für die **unterstützten** Agenten an
 **OpenCode v3** (`~/.config/opencode/opencode.jsonc`), **Claude Code v3** (`~/.claude.json`), **Mammouth**
 (`mammouth-agent/files/home/.config/mammouth/opencode.jsonc`) und **Mistral Vibe**
@@ -517,7 +521,7 @@ Die mehrzeiligen Start-Commands stehen im [Quickstart](#quickstart) oben.
 > (`mcp-inspector --cli`, Issue #231): sie spricht den Gateway direkt an und ist damit ebenfalls ein Weg an der
 > Whitelist vorbei — Werkzeug, keine Grenze.
 > Alle sechs erhalten dieselben Tools (JDK, Maven, Docker CLI, Helm, Apache Kafka CLI, Bruno CLI, MCP-Inspector CLI, Skills, ctx7) und die
-> Host-MCP-Server (IntelliJ/Kubernetes/Docker) über den Gateway
+> Host-MCP-Server (IntelliJ/Kubernetes/Docker/Browser) über den Gateway
 > (`mcp-gateway_<tool>` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp-gateway__<tool>` in Claude Code, `mcp__mcp_gateway__<tool>` in Pi). Die jeweilige
 > Konfiguration wird automatisch gelesen:
 
@@ -545,7 +549,7 @@ v3-Workload** (`kind: workload`, Name `mammouth`) – analog zum Pi-Kit:
 Die Konfiguration liegt unter `~/.config/mammouth/` (XDG-app `mammouth`):
 
 - **Modell**: `deepseek/deepseek-flash` (DeepSeek V4.1 Flash) als Default; Zusatz-Provider `zai` (GLM-5.3-Flash/GLM-5.3 sowie das **gratis** GLM-4.7-Flash via `ZAI_API_KEY`, `sbx secret set zai`) und `mistral` (Mistral-hosted GLM-5.3 `zai-glm-5-3` via `MISTRAL_API_KEY`, `sbx secret set mistral`). Der Model-Picker startet mit derselben **Favorites**-Sektion wie OpenCode (DeepSeek V4.1 Flash/V4 Pro, GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash (gratis) via Z.AI, Mistral-hosted GLM-5.3), geseedet in `~/.local/state/mammouth/model.json` (Mammouth ist ein OpenCode-Fork, gleiches Schema; bestehende Favoriten/Reihenfolge bleiben erhalten, fehlende Seed-Modelle werden bei jedem Start ergänzt). Der Seed läuft **im Entrypoint** (`mammouth-entrypoint` → `seed-mammouth-model-favorites.py`) und beim Image-Build — nicht über Lifecycle-`startup`, weil dieser erst **nach** dem TUI-Start läuft und Mammouth seinen In-Memory-Stand (ohne Favoriten) zurückschreibt. Änderungen an `model.json` bei laufendem TUI wirken erst nach einem Mammouth-Neustart.
-- **IntelliJ/Kubernetes/Docker MCP**: über den sbx MCP Gateway (`mcp-gateway_<tool>`); da `sbx` Mammouth nicht als
+- **IntelliJ/Kubernetes/Docker/Browser MCP**: über den sbx MCP Gateway (`mcp-gateway_<tool>`); da `sbx` Mammouth nicht als
   Agent-Integration kennt, ist der Gateway im Kit **explizit** verdrahtet (`mcp`-Block in `opencode.jsonc` →
   `http://mcp-gateway.docker.internal/mcp`, `Bearer proxy-managed`, Issue #139) — keine direkte `mcp.idea`-Config
 - **Plugins**: Startup-Checks + Auto-Session (identisch zu OpenCode, da Fork)
