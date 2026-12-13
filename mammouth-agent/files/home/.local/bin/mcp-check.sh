@@ -16,6 +16,8 @@
 #   mcp-k8s:OK       Kubernetes tools present (pods_list)
 #   mcp-docker:OK    Docker MCP + host daemon healthy (docker_status, 0.13.0+);
 #                    older hosts fall back to docker_list_containers presence
+#   mcp-browser:OK   Playwright MCP tools present (browser_snapshot; host-side
+#                    Firefox via the sbx gateway)
 #   mcp-client:OK    Mammouth's opencode.jsonc declares the gateway (url = MCP_URL)
 #   mcp-tools:OK     (deep) `mammouth mcp list` reports the gateway CONNECTED
 # Any missing step -> that token is FAIL.
@@ -45,6 +47,7 @@ gateway="mcp-gateway:FAIL"
 idea="mcp-idea:FAIL"
 k8s="mcp-k8s:FAIL"
 docker="mcp-docker:FAIL"
+browser="mcp-browser:FAIL"
 client="mcp-client:FAIL"
 
 if [ -f "$MAMMOUTH_CONFIG" ] \
@@ -95,6 +98,9 @@ if [ -n "$mcp_sid" ]; then
       printf 'mcp-docker hint: docker_status missing (host server < 0.13.0), checked tool presence only\n' >&2
       ;;
   esac
+  case "$mcp_tools" in
+    *'"name":"browser_snapshot"'*) browser="mcp-browser:OK" ;;
+  esac
   curl -s -m 2 -o /dev/null -X DELETE "$MCP_URL" -H "mcp-session-id: $mcp_sid" 2>/dev/null
 fi
 
@@ -133,7 +139,7 @@ if [ "${MCP_CHECK_DEEP:-0}" = "1" ]; then
       "$last_rc" "$(printf '%s' "$mcp_list_out" | tr '\n' ' ' | cut -c1-300)" >&2
   fi
   [ "$tools" = "mcp-tools:OK" ] || tools="mcp-tools:${client#mcp-client:}"
-  echo "$gateway $idea $k8s $docker $client $tools"
+  echo "$gateway $idea $k8s $docker $browser $client $tools"
 else
-  echo "$gateway $idea $k8s $docker $client"
+  echo "$gateway $idea $k8s $docker $browser $client"
 fi

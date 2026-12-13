@@ -25,6 +25,7 @@ TOKEN_TO_SERVER = {
     "mcp-idea": "idea",
     "mcp-k8s": "k8s",
     "mcp-docker": "docker",
+    "mcp-browser": "browser",
 }
 
 

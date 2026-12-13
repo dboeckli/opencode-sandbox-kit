@@ -69,6 +69,11 @@ groups:
   docker:       { visibility: lazy, match: ["docker_*"] }
 
   # ===================================================================
+  # MCP-Server: Browser (Playwright MCP, host-seitig, Firefox) — lazy
+  # ===================================================================
+  browser:      { visibility: lazy, match: ["browser_*"] }
+
+  # ===================================================================
   # MCP-Server: IntelliJ / IDE (JetBrains MCP)
   # ===================================================================
   # default (immer an)
@@ -201,6 +206,41 @@ rules:
   - { match: "docker_events_list", effect: allow }
   - { match: "docker_status", effect: allow }
   - { match: "docker_list_*", effect: allow }
+
+  # ===================================================================
+  # MCP-Server: Browser (Playwright MCP, host-seitig, Firefox)
+  # ===================================================================
+  # ask: Aktionen (Navigation/Klicks/Formulare/Storage/Tracing/Video ...).
+  # On-the-fly-Freigabe; Vibe/Pi degradieren ask -> deny.
+  - { match: "browser_*", effect: ask }
+  # allow: Read-only / unkritisch
+  - { match: "browser_snapshot", effect: allow }
+  - { match: "browser_find", effect: allow }
+  - { match: "browser_console_messages", effect: allow }
+  - { match: "browser_network_requests", effect: allow }
+  - { match: "browser_network_request", effect: allow }
+  - { match: "browser_get_config", effect: allow }
+  - { match: "browser_route_list", effect: allow }
+  - { match: "browser_cookie_get", effect: allow }
+  - { match: "browser_cookie_list", effect: allow }
+  - { match: "browser_localstorage_get", effect: allow }
+  - { match: "browser_localstorage_list", effect: allow }
+  - { match: "browser_sessionstorage_get", effect: allow }
+  - { match: "browser_sessionstorage_list", effect: allow }
+  - { match: "browser_storage_state", effect: allow }
+  - { match: "browser_verify_element_visible", effect: allow }
+  - { match: "browser_verify_list_visible", effect: allow }
+  - { match: "browser_verify_text_visible", effect: allow }
+  - { match: "browser_verify_value", effect: allow }
+  - { match: "browser_generate_locator", effect: allow }
+  - { match: "browser_wait_for", effect: allow }
+  - { match: "browser_take_screenshot", effect: allow }
+  # deny: RCE-aequivalent (beliebiges JS) + Host-Pfad-Footguns (der host-seitige
+  # Browser liest nur Host-Dateien, nicht die Sandbox -> keine File-Uploads).
+  - { match: "browser_evaluate", effect: deny }
+  - { match: "browser_run_code_unsafe", effect: deny }
+  - { match: "browser_file_upload", effect: deny }
+  - { match: "browser_drop", effect: deny }
 
   # ===================================================================
   # MCP-Server: IntelliJ / IDE (JetBrains MCP)
