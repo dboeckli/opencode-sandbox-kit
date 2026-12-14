@@ -74,7 +74,7 @@ jobs:
         # force_all. Auf master nutzt dorny/paths-filter `base: master` im
         # Long-lived-Branch-Modus (before..after = genau der gemergte PR-Umfang, #185).
         if: ${{ github.event_name == 'push' }}
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           base: master
           filters: |
