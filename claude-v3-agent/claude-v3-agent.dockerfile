@@ -23,7 +23,7 @@
 ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261213-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:fb20569d6f6281c3a6fcf51945ad3f7bc405c37ea7634cc4732f4b3f23f85389
 FROM ${BASE_IMAGE}
 
-ARG CLAUDE_VERSION=2.1.346
+ARG CLAUDE_VERSION=2.1.347
 
 # The base image runs as the unprivileged `agent` user; installs need root.
 USER root
