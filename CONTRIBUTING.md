@@ -9,6 +9,7 @@ Thanks for your interest in **opencode-sandbox-kit**! This repository provides s
 - **Open or find an issue** and discuss it first.
 - Wait for a maintainer to **assign** the issue to you (or add the `status: accepted` label) before opening a PR.
 - **PRs without a linked, accepted/assigned issue** are triaged by our `pr-issue-first` workflow (label `needs-issue` + comment) and may be **closed** after a grace period.
+- **Bot PRs** (Renovate, Dependabot) are exempt from that grace period. Renovate PRs are wired to the open **Dependency Dashboard** issue via a non-closing `Refs #<number>` — never `Closes/Fixes #<number>`, because merging a Renovate PR must not close the dashboard issue.
 
 ## AI-assisted / automated contributions
 
