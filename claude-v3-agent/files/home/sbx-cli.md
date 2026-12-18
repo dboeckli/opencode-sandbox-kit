@@ -1,7 +1,7 @@
 # sbx CLI Reference (offline)
 
 Kompakte Offline-Referenz der **Docker Sandboxes CLI (`sbx`)** — generiert aus den authentischen
-`--help`-Outputs der **v0.56.0**-Release-Binary (`docker/sbx-releases`). Includiert NICHT das
+`--help`-Outputs der **v0.57.0**-Release-Binary (`docker/sbx-releases`). Includiert NICHT das
 interaktive TUI; aktualisieren durch Neugenerierung aus der Binary (`sbx <cmd> --help`).
 Detaillierte Hintergrunddoku (Kits, Policy, Proxy, Troubleshooting): `npx ctx7 docs /docker/docs <query>`
 (deckt Commands/Flags + Manuels ab, indexiert aber den Docs-`main`-Branch statt des Pins;
@@ -185,9 +185,10 @@ Description:
   With --cloud:
   Create a cloud sandbox for an agent.
 
-  Cloud sandboxes have no host workspace, so no path follows the agent. Sizing
-  comes from --cpus and --memory and must land on a billable shape; without them
-  a cloud sandbox gets 2 CPUs and 4 GiB. A template named with -t / --template
+  Cloud sandboxes have no host workspace, so no path follows the agent.
+  Use --type included for the allocation provided by your account, or select a paid
+  shape by name. Without --type, the kit or template supplies the sizing unless
+  explicit dimensions are requested. A template named with -t / --template
   must already exist in the cloud registry.
 
   Cloud sandboxes use cloud network policies. Host network and HTTP policies
@@ -241,6 +242,9 @@ Examples:
   # Create a named cloud sandbox with a mixin baked in
   sbx --cloud create --name my-project claude --kit ./my-mixin/
 
+  # Create an included-tier cloud sandbox for claude
+  sbx --cloud create --type included claude
+
   # Create from a template that already exists in the cloud registry
   sbx --cloud create -t TEMPLATE
 
@@ -252,7 +256,7 @@ Flags:
   -e, --env stringArray             Set an environment variable in the sandbox (can be repeated): KEY=VALUE, or a bare KEY to take the value from the current environment
       --env-file stringArray        Read environment variables from a file (can be repeated). --env wins over any file; a later file wins over an earlier one
   -h, --help                        help for create
-      --image-ref string            OCI image reference for inline-mode cloud create (mutually exclusive with --template; requires --cpus and --memory)
+      --image-ref string            OCI image reference for a cloud sandbox; use --type or both --cpus and --memory (cannot be combined with --template)
       --kit strings                 (Experimental) Additional kit reference (must be a mixin; directory, ZIP, git, or OCI). Can be specified multiple times
       --kit-arg stringArray         (Experimental) Value for an argument the kit declares, as name=value for every kit or kit.name=value for one (can be repeated)
       --kit-args-file stringArray   (Experimental) File of name=value kit arguments, one per line (can be repeated); --kit-arg overrides
@@ -270,6 +274,7 @@ Flags:
       --static-mcp strings          MCP server names that form the sandbox's fixed (static) MCP set. Accepts a comma-separated list (--static-mcp notion,atlassian), repeated flags (--static-mcp notion --static-mcp atlassian), or a mix; all forms accumulate into the same set. Use none for a static set with no servers, local sandboxes only. The set is chosen once at creation time. Local sandboxes take names registered with 'sbx mcp add'. Cloud sandboxes resolve names on the cloud MCP gateway.
   -t, --template string             Container image to use for the sandbox (default: agent-specific image)
       --ttl duration                Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive), up to your account's maximum, or 'none' for a sandbox with no deadline. 'none' needs an account that allows it and --on-timeout stop, which it selects when the flag is omitted (cloud only; default: server-side)
+      --type string                 Cloud sandbox type: included, micro, small, medium, large, xl (cloud only; cannot be combined with --cpus or --memory)
   -v, --volume stringArray          (Experimental) Attach an existing persistent volume, NAME:MOUNTPATH (cloud only, experimental; repeatable)
 
 Global Flags:
@@ -465,7 +470,7 @@ Flags:
       --name string         Name for the destination sandbox (default: 'moved-' + the source name, with a short unique suffix for cloud destinations or when the local name is taken; an explicit name is used unchanged)
       --on-timeout string   What happens to the destination cloud sandbox when its TTL lapses: 'stop' stops it in place so it can be started again later, 'restart' keeps it running by stopping and immediately starting it, or 'delete' removes it. Not every sandbox supports 'stop', and an explicit request the server refuses fails the move after the source has been stopped and uploaded, so the sandbox is restored but the transfer is spent. With 'restart' a supplied --ttl must be at least 1h. Default: stop when the sandbox supports it, else the server default (delete). Only with --to cloud
       --to string           Destination of the move: 'local' (cloud to local) or 'cloud' (local to cloud)
-      --ttl duration        Time-to-live for the destination cloud sandbox (15s to 24h, e.g. 30m, 2h; units are case-insensitive; only with --to cloud; default: server-side)
+      --ttl duration        Time-to-live for the destination cloud sandbox (e.g. 30m, 2h; units are case-insensitive), from 15s up to your account's maximum (only with --to cloud; default: server-side)
 
 Global Flags:
       --cloud      Dispatch to Docker Cloud Sandboxes API instead of local sandboxd (supported by a growing set of verbs — run 'sbx --cloud --help' for the current list)
@@ -522,10 +527,9 @@ Description:
   (for non-interactive scripts) and to remove a sandbox that is in use (e.g. an
   open SSH connection). This action cannot be undone.
 
-  When the Runtime backend is off, pruning also removes images from deleted
-  sandboxes if nothing else needs them. Run prune again to retry failed image
-  cleanup. Unrelated images are left alone. Secrets scoped to each deleted
-  sandbox are also removed.
+  Pruning also removes images from deleted sandboxes if nothing else needs
+  them. Unrelated images are left alone. Secrets scoped to each deleted sandbox
+  are also removed.
 
   Local-only: cloud sandboxes expire via their TTL.
 
@@ -675,8 +679,9 @@ Description:
   reattach, or pass --new (with an unused --name, if you set one) to create a
   sandbox with the new values.
 
-  Sizing comes from --cpus and --memory and must land on a billable shape; without
-  them a cloud sandbox gets 2 CPUs and 4 GiB. A template named with -t / --template
+  When creating a sandbox, use --type included for the allocation provided by your
+  account, or select a paid shape by name. An existing sandbox keeps its original
+  type. A template named with -t / --template
   must already exist in the cloud registry; the CLI does not upload it. See
   https://docs.docker.com/ai/sandboxes/ for the cloud sandbox model.
 
@@ -743,7 +748,7 @@ Flags:
   -e, --env stringArray             Set an environment variable in the sandbox (can be repeated): KEY=VALUE, or a bare KEY to take the value from the current environment. Applies to the agent session, so it takes effect on a re-attach too; also baked into the sandbox when this run creates it
       --env-file stringArray        Read environment variables from a file (can be repeated). --env wins over any file; a later file wins over an earlier one. Applies to the agent session, so it takes effect on a re-attach too; also baked into the sandbox when this run creates it
   -h, --help                        help for run
-      --image-ref string            OCI image reference for inline-mode cloud create (mutually exclusive with --template; requires --cpus and --memory)
+      --image-ref string            OCI image reference for a cloud sandbox; use --type or both --cpus and --memory (cannot be combined with --template)
       --kit strings                 (Experimental) Additional kit reference (must be a mixin; directory, ZIP, git, or OCI). Can be specified multiple times
       --kit-arg stringArray         (Experimental) Value for an argument the kit declares, as name=value for every kit or kit.name=value for one (can be repeated)
       --kit-args-file stringArray   (Experimental) File of name=value kit arguments, one per line (can be repeated); --kit-arg overrides
@@ -763,6 +768,7 @@ Flags:
       --static-mcp strings          MCP server names that form the sandbox's fixed (static) MCP set. Accepts a comma-separated list (--static-mcp notion,atlassian), repeated flags (--static-mcp notion --static-mcp atlassian), or a mix; all forms accumulate into the same set. Use none for a static set with no servers, local sandboxes only. The set is chosen once at creation time and cannot be changed when re-attaching to an existing sandbox. Local sandboxes take names registered with 'sbx mcp add'. Cloud sandboxes resolve names on the cloud MCP gateway.
   -t, --template string             Container image to use for the sandbox (default: agent-specific image)
       --ttl duration                Cloud sandbox time-to-live before it times out (e.g. 30m, 2h, 1h30m; units are case-insensitive), up to your account's maximum, or 'none' for a sandbox with no deadline. 'none' needs an account that allows it and --on-timeout stop, which it selects when the flag is omitted (cloud only; default: server-side)
+      --type string                 Cloud sandbox type: included, micro, small, medium, large, xl (cloud only; only applies when creating a sandbox; cannot be combined with --cpus or --memory)
   -v, --volume stringArray          (Experimental) Attach an existing persistent volume, NAME:MOUNTPATH (cloud only, experimental; repeatable)
   -w, --workdir string              Directory to start the agent session in: absolute, or relative to the sandbox workspace. Applies to this session only, so it works on a re-attach too
 
@@ -817,14 +823,13 @@ Global Flags:
 Description:
   Inspect or extend a cloud sandbox's TTL.
 
-  With one argument, prints the current expiration and the maximum
-  remaining time before the sandbox's hard 24h-from-creation ceiling.
+  With one argument, prints the current expiration.
 
   With two arguments — a duration prefixed with '+' followed by a sandbox
-  ID or name — extends the TTL by that amount, subject to the server-enforced
-  ceiling. The server cannot shorten an expiration, so DURATION must be
-  positive. Units are Go's duration units (h, m, s, ms, us, ns), in either
-  case (+2h, +2H, +1h30m).
+  ID or name — extends the TTL by that amount. The server sets the maximum
+  remaining time and refuses an extension past it. The server cannot shorten
+  an expiration, so DURATION must be positive. Units are Go's duration units
+  (h, m, s, ms, us, ns), in either case (+2h, +2H, +1h30m).
 
   SANDBOX may be given by ID (sbx_*) or name, as shown by "sbx --cloud ls".
 
