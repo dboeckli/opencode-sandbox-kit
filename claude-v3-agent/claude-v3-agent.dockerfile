@@ -20,7 +20,7 @@
 # ARG BASE_IMAGE is Docker's official custom-workload base, pinned to its dated `:YYYYMMDD-<sha>` tag (nightly rebuilds, Issue #254).
 # ARG CLAUDE_VERSION is the Claude Code CLI pin (npm `@anthropic-ai/claude-code`, Renovate).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261213-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:fb20569d6f6281c3a6fcf51945ad3f7bc405c37ea7634cc4732f4b3f23f85389
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261216-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:acdaac118191ea782e4a8e566935c66eb782349eee80853c1b40f0a86c1314ac
 FROM ${BASE_IMAGE}
 
 ARG CLAUDE_VERSION=2.1.352

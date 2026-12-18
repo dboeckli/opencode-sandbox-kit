@@ -77,7 +77,7 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 
 > Konkrete Versionen sind bewusst nicht dupliziert — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` bzw. Dockerfile-`ARG` (Renovate-gepflegt).
 
-> **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image:20261213-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:fb20569d6f6281c3a6fcf51945ad3f7bc405c37ea7634cc4732f4b3f23f85389` (datierter Tag + Digest gepinnt; Renovate) —
+> **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image:20261216-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:acdaac118191ea782e4a8e566935c66eb782349eee80853c1b40f0a86c1314ac` (datierter Tag + Digest gepinnt; Renovate) —
 > Docker CLI, Compose und Buildx kommen aus dem Base-Image; Node (der Installer überspringt den Download, wenn das
 > Base-Image schon Node >= 24 mitbringt), Liberica JDK, Maven, uv (inkl. `uvx`, Issue #284) usw. installiert
 > weiterhin `install-tooling.sh` (wie in allen Kits).
