@@ -30,7 +30,7 @@
 # ARG OPENCODE_VERSION is the single source of truth for the CLI pin (Renovate-managed;
 # 1.x line) — CI/tests read it from here (Issue #184).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261213-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:fb20569d6f6281c3a6fcf51945ad3f7bc405c37ea7634cc4732f4b3f23f85389
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261216-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:acdaac118191ea782e4a8e566935c66eb782349eee80853c1b40f0a86c1314ac
 FROM ${BASE_IMAGE}
 
 # OpenCode CLI pin (npm `opencode-ai`, 1.x). Available to the RUN steps below.
