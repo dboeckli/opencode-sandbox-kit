@@ -8,6 +8,13 @@
 
 Vollständige Sandbox-/Kit-Regeln (Umgebung, Netzwerk-Policy, MCP-Whitelist, Auth, Tooling) stehen in `/usr/share/sandbox/kit/opencode-v3-agent/context.md` — bei nichttrivialen Aufgaben vorher lesen.
 
+## Matt-Pocock-Skills: Projekt-Konfiguration
+
+Im Workspace prüfen, ob `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md` und `docs/agents/domain.md` existieren:
+- **Vorhanden:** für die Skills (`triage`, `to-spec`, `to-tickets`, `implement`, …) lesen und befolgen; Issue-Tracker, Triage-Labels, `GLOSSARY.md` und `docs/adr/` aus dem Projekt verwenden.
+- **Fehlt:** nicht raten und **keine Dateien im Projekt-Workspace anlegen** — auf das fehlende Setup hinweisen; `setup-matt-pocock-skills` nur auf ausdrücklichen Wunsch ausführen.
+- Bei Konflikt gelten die Kit-Hard-Rules oben; das Projekt-Setup ergänzt sie nur.
+
 ## IntelliJ MCP: Projektpfad
 
 `projectPath`/Projektparameter immer im **Windows-Format** übergeben (`C:/development/projects/<projekt>`) — Linux-Pfade (`/c/development/...`) lehnt der IntelliJ MCP ab. Der Fehlertext nennt die offenen Projekte; von dort übernehmen.

@@ -307,6 +307,29 @@ PLAYWRIGHT_NPM_URL = "https://registry.npmjs.org/@playwright/mcp/latest"
 MATTPOCOCK_INSTALL_SCRIPT = "opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh"
 MATTPOCOCK_REF_RE = re.compile(r"mattpocock/skills\.git#(?P<ref>v[0-9]+(?:\.[0-9]+)+)")
 MATTPOCOCK_LATEST_URL = "https://api.github.com/repos/mattpocock/skills/releases/latest"
+# Projekt-Setup-Pointer (setup-matt-pocock-skills): Alle 6 always-loaded Profile und
+# context.md muessen den Hinweis auf docs/agents/* + setup-matt-pocock-skills enthalten.
+MATTPOCOCK_PROJECT_SETUP_MARKER = "Matt-Pocock-Skills: Projekt-Konfiguration"
+MATTPOCOCK_PROJECT_SETUP_REQUIRED = (
+    "docs/agents/issue-tracker.md",
+    "docs/agents/triage-labels.md",
+    "docs/agents/domain.md",
+    "setup-matt-pocock-skills",
+)
+MATTPOCOCK_PROJECT_SETUP_FILES = (
+    "opencode-v3-agent/files/home/.config/opencode/AGENTS.md",
+    "opencode2-v3-agent/files/home/.config/opencode/AGENTS.md",
+    "claude-v3-agent/files/home/.claude/CLAUDE.md",
+    "mammouth-agent/files/home/.config/mammouth/AGENTS.md",
+    "mistral-vibe-agent/files/home/.vibe/AGENTS.md",
+    "pi-agent/files/home/.pi/agent/AGENTS.md",
+    "opencode-v3-agent/context.md",
+    "opencode2-v3-agent/context.md",
+    "claude-v3-agent/context.md",
+    "mammouth-agent/context.md",
+    "mistral-vibe-agent/context.md",
+    "pi-agent/context.md",
+)
 
 # Apache Kafka-Distribution: install-tooling.sh laedt den Tarball von dlcdn
 # (haelt nur die aktuellen Releases) mit Fallback auf archive.apache.org (alle
@@ -1714,6 +1737,30 @@ def check_mattpocock_skills_update():
         pass_(f"mattpocock skills up-to-date (Pin v{pin}, latest v{latest})")
 
 
+def check_mattpocock_project_setup_pointer():
+    """Drift-Check: alle 6 always-loaded Profile und context.md enthalten den
+    Projekt-Setup-Pointer (docs/agents/* + setup-matt-pocock-skills)."""
+    missing = []
+    for rel in MATTPOCOCK_PROJECT_SETUP_FILES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            missing.append(f"{rel} (fehlt)")
+            continue
+        text = _read_text(path)
+        if MATTPOCOCK_PROJECT_SETUP_MARKER not in text or any(
+            token not in text for token in MATTPOCOCK_PROJECT_SETUP_REQUIRED
+        ):
+            missing.append(rel)
+    if missing:
+        fail(
+            "Matt-Pocock project setup pointer fehlt in: " + ", ".join(missing),
+            "Alle 6 Kit-Profile + context.md auf den Projekt-Setup-Hinweis "
+            "(docs/agents, setup-matt-pocock-skills) angleichen",
+        )
+    else:
+        pass_("Matt-Pocock project setup pointer in allen 6 Profilen + context.md")
+
+
 def _kafka_pin():
     """(KAFKA_VER, KAFKA_SCALA_VER) aus install-tooling.sh, oder (None, None)."""
     path = os.path.join(ROOT, KAFKA_INSTALL_SCRIPT)
@@ -1769,6 +1816,9 @@ def _run_offline_checks():
     print()
     info("==> sandbox-kit/ scripts drift (gemeinsame Teile, Issue #246)")
     check_sandbox_kit_drift()
+    print()
+    info("==> Matt-Pocock Projekt-Setup-Pointer (6 Kit-Profile + context.md)")
+    check_mattpocock_project_setup_pointer()
     print()
     info("==> MCP permissions sync (permissions.yaml -> 6 Agent-Configs + Deny-Report)")
     check_mcp_permissions_sync()
@@ -1956,6 +2006,9 @@ def main():
         print()
         info("==> Matt-Pocock-Skills Version Update-Check (GitHub Release + Pin)")
         check_mattpocock_skills_update()
+        print()
+        info("==> Matt-Pocock Projekt-Setup-Pointer (6 Kit-Profile + context.md)")
+        check_mattpocock_project_setup_pointer()
         print()
         info("==> Apache-Kafka-Distro Verfuegbarkeit (Tarball auf dlcdn ODER archive.apache.org)")
         check_kafka_distro_availability()
