@@ -211,6 +211,12 @@ SHELL_BASE_IMAGE_EXPECTED = _canonical_shell_base_image()
 OPENCODE_VERSION_RE = re.compile(r"ARG OPENCODE_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
 OPENCODE_BASE_IMAGE_EXPECTED = SHELL_BASE_IMAGE_EXPECTED
 OPENCODE_NPM_LATEST_URL = "https://registry.npmjs.org/opencode-ai/latest"
+# Plugin-Dependencies der OpenCode-v3-Config (Issue #290): exakt gepinnt + Lockfile
+# im Image vorinstalliert, damit der erste TUI-/MCP-Start nicht durch den Proxy
+# bootstrappt (~2-4 min). @opencode-ai/plugin folgt der OPENCODE_VERSION (1.x).
+OPENCODE_V3_PLUGIN_PACKAGE_JSON = "opencode-v3-agent/files/home/.config/opencode/package.json"
+OPENCODE_V3_PLUGIN_PACKAGE_LOCK = "opencode-v3-agent/files/home/.config/opencode/package-lock.json"
+OPENCODE_V3_PLUGIN_DEPS = ("@opencode-ai/plugin", "@opentui/core", "@opentui/solid", "solid-js")
 
 # OpenCode 2 (Issue #266): eigene Image-Linie, CLI aus npm `@opencode/cli` (2.x,
 # Renovate-managed). Gleiche Custom-Workload-Basis; Plugin-/Config-API ist die
@@ -1381,6 +1387,60 @@ def check_opencode_v3_cli_version():
         pass_(f"opencode-v3 CLI pin up-to-date ({cur}; npm latest {latest or 'n/a'}, bewusst 1.x)")
 
 
+def check_opencode_v3_plugin_deps():
+    """Issue #290: OpenCode-v3-Plugin-Dependencies sind exakt gepinnt, per Lockfile
+    reproduzierbar und im Image vorinstalliert (kein Cold-Bootstrap beim Start)."""
+    cli = _opencode_v3_cli_version()
+    pkg_path = os.path.join(ROOT, OPENCODE_V3_PLUGIN_PACKAGE_JSON)
+    lock_path = os.path.join(ROOT, OPENCODE_V3_PLUGIN_PACKAGE_LOCK)
+    try:
+        with open(pkg_path, encoding="utf-8") as f:
+            pkg = json.load(f)
+    except Exception as e:
+        fail(f"opencode-v3 plugin deps ({OPENCODE_V3_PLUGIN_PACKAGE_JSON} nicht lesbar)", str(e))
+        return
+    deps = pkg.get("dependencies", {}) if isinstance(pkg, dict) else {}
+    problems = []
+    for name in OPENCODE_V3_PLUGIN_DEPS:
+        ver = deps.get(name)
+        if not isinstance(ver, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", ver):
+            problems.append(f"{name}={ver!r} (exakter semver-Pin erwartet)")
+    if cli and deps.get("@opencode-ai/plugin") != cli:
+        problems.append(f"@opencode-ai/plugin {deps.get('@opencode-ai/plugin')!r} != OPENCODE_VERSION {cli}")
+    try:
+        with open(lock_path, encoding="utf-8") as f:
+            lock = json.load(f)
+        lock_packages = lock.get("packages")
+        if not isinstance(lock_packages, dict):
+            raise ValueError("packages fehlt")
+        lock_root = lock_packages.get("", {}).get("dependencies", {})
+    except Exception as e:
+        fail(f"opencode-v3 plugin deps (Lockfile {OPENCODE_V3_PLUGIN_PACKAGE_LOCK} fehlt/ungueltig)", str(e))
+        return
+    if lock_root != {name: deps.get(name) for name in OPENCODE_V3_PLUGIN_DEPS}:
+        problems.append("package-lock.json root dependencies passen nicht zu package.json")
+    for name in OPENCODE_V3_PLUGIN_DEPS:
+        got = lock_packages.get(f"node_modules/{name}", {}).get("version")
+        if got != deps.get(name):
+            problems.append(f"Lockfile {name} {got!r} != Pin {deps.get(name)!r}")
+    dockerfile_path = os.path.join(ROOT, OPENCODE_V3_DOCKERFILE)
+    try:
+        with open(dockerfile_path, encoding="utf-8") as f:
+            dockerfile = f.read()
+    except OSError as e:
+        fail(f"opencode-v3 plugin deps ({OPENCODE_V3_DOCKERFILE} nicht lesbar)", str(e))
+        return
+    if "npm ci --no-audit --no-fund" not in dockerfile or "/home/agent/.config/opencode" not in dockerfile:
+        problems.append(f"{OPENCODE_V3_DOCKERFILE} installiert node_modules nicht per npm ci")
+    if problems:
+        fail("opencode-v3 plugin deps (Issue #290: Pins/Lockfile/Preinstall)", "; ".join(problems))
+    else:
+        pass_(
+            "opencode-v3 plugin deps pinned + locked + preinstalled "
+            f"({', '.join(f'{n}@{deps[n]}' for n in OPENCODE_V3_PLUGIN_DEPS)})"
+        )
+
+
 def check_opencode2_cli_version():
     """Prueft den OpenCode-2-CLI-Pin (2.x) des opencode2-v3-Workloads:
     - BASE_IMAGE ist die von Docker empfohlene Custom-Workload-Basis
@@ -1971,6 +2031,9 @@ def main():
         info("==> OpenCode-v3 Base/CLI-Check (shell-docker-image + OPENCODE_VERSION, 1.x)")
         check_opencode_v3_cli_version()
         print()
+        info("==> OpenCode-v3 Plugin-Dependencies (Issue #290: Pins, Lockfile, Preinstall im Image)")
+        check_opencode_v3_plugin_deps()
+        print()
         info("==> OpenCode-2 Base/CLI-Check (shell-docker-image + OPENCODE2_VERSION, 2.x)")
         check_opencode2_cli_version()
         print()
@@ -2070,7 +2133,7 @@ def main():
             "kit": os.path.join(ROOT, "opencode-v3-agent"),
             "model": "deepseek/deepseek-flash",
             "config_label": "opencode-v3 config (default model, gateway, permissions, CLI)",
-            "config": 'test -f ~/.config/opencode/opencode.jsonc && grep -q "deepseek/deepseek-flash" ~/.config/opencode/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/opencode/opencode.jsonc && opencode --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c deepseek/deepseek-flash ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }',
+            "config": 'test -f ~/.config/opencode/opencode.jsonc && grep -q "deepseek/deepseek-flash" ~/.config/opencode/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/opencode/opencode.jsonc && test -f ~/.config/opencode/package-lock.json && test -f ~/.config/opencode/node_modules/@opencode-ai/plugin/package.json && test -f ~/.config/opencode/node_modules/@opentui/solid/package.json && opencode --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c deepseek/deepseek-flash ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "DEPS=$(test -f ~/.config/opencode/node_modules/@opencode-ai/plugin/package.json && echo present || echo MISSING)"; echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }',
         },
         {
             "name": "kit-test-opencode2",
