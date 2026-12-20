@@ -31,8 +31,9 @@
 #
 # Bounded timeouts, never hangs. `mcp-gateway.docker.internal` is not in NO_PROXY,
 # so curl routes through the sandbox HTTP proxy (the only network egress) — do
-# not disable the proxy. A cold Mammouth CLI may bootstrap on the first run, so
-# the deep probe budgets the whole run instead of a short per-attempt kill.
+# not disable the proxy. Mammouth's config-dir plugin dependencies are preinstalled
+# in the image (Issue #306); the deep probe still budgets the whole run for slow hosts
+# instead of a short per-attempt kill.
 set +e
 
 MCP_URL="http://mcp-gateway.docker.internal/mcp"

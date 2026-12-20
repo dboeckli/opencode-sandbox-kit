@@ -36,9 +36,10 @@
 #
 # Bounded timeouts, never hangs. `mcp-gateway.docker.internal` is not in NO_PROXY,
 # so curl routes through the sandbox HTTP proxy (the only network egress) — do not
-# disable the proxy. A *cold* agent CLI bootstraps its config-dir plugin dependencies
-# on the first run (bun/npm install through the proxy; ~60s for mammouth, ~10s once
-# warm), so the deep probe budgets the whole run instead of a short per-attempt kill.
+# disable the proxy. Config-dir plugin dependencies are preinstalled in the kit
+# images (or bundled in the CLI; Issues #290/#306), so no cold bootstrap should
+# happen; the deep probe still budgets the whole run for slow hosts instead of a
+# short per-attempt kill.
 set +e
 
 MCP_URL="http://mcp-gateway.docker.internal/mcp"
@@ -155,9 +156,9 @@ if [ "${MCP_CHECK_DEEP:-0}" = "1" ]; then
   # similar line). No such CLI support (e.g. Mistral Vibe) -> fall back to the config
   # result. Only the CLI(s) whose config declares the gateway above are probed.
   #
-  # A cold CLI bootstraps its plugin dependencies on first run (mammouth ~60s); a short
-  # per-attempt timeout would kill that, and the old fallthrough then probed a different
-  # installed CLI (opencode -> "No MCP servers configured") as a false failure. Budget
+  # Plugin dependencies are preinstalled in the images (Issues #290/#306); a short
+  # per-attempt timeout would still kill a slow host, and the old fallthrough then probed
+  # a different installed CLI (opencode -> "No MCP servers configured") as a false failure. Budget
   # the whole probe and distinguish a timeout (transient, retry, definitive result) from
   # an unsupported `mcp list` subcommand (skip, fall back to the config check).
   tools="mcp-tools:FAIL"

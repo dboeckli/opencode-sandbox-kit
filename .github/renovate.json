@@ -42,8 +42,36 @@
       "allowedVersions": "/^1\\./"
     },
     {
-      "description": "OpenCode-v3 CLI-Pin (npm opencode-ai, bewusst 1.x-Linie): Single Source of Truth = Dockerfile ARG OPENCODE_VERSION (Issue #184). Die Basis ist per Digest gepinnt (Tag `:latest`), Renovate aktualisiert den Digest (Issue #254). @opencode-ai/plugin ist in opencode-v3-agent/files/home/.config/opencode/package.json auf dieselbe 1.x-Version gepinnt und wird mitgruppiert (Issue #290).",
+      "description": "Mammouth Plugin-Pin (@opencode-ai/plugin in mammouth-agent/files/home/.config/mammouth/package.json, Issue #306): muss zur Upstream-OpenCode-Basis der Mammouth-CLI passen (Mammouth v1.18.31.2 = OpenCode 1.18.31). Bewusst auf 1.18.x begrenzt; bei einem Mammouth-CLI-Bump Plugin-Pin + Lockfile gemeinsam prüfen/anheben.",
+      "matchFileNames": ["mammouth-agent/files/home/.config/mammouth/package.json"],
+      "matchPackageNames": ["@opencode-ai/plugin"],
+      "groupName": "mammouth-plugin-deps",
+      "allowedVersions": "/^1\\.18\\./",
+      "prBodyNotes": [
+        "`@opencode-ai/plugin` muss zur Upstream-OpenCode-Basis der gepinnten Mammouth-CLI passen (Mammouth v1.18.31.2 = OpenCode 1.18.31 → 1.18.x).",
+        "Nach dem Merge das Mammouth-Image neu bauen/publizieren (`build-and-publish-mammouth-image.yml` bzw. Run-Config `build-and-publish-mammouth-image`), damit das vorinstallierte `~/.config/mammouth/node_modules` im Image aktualisiert wird."
+      ]
+    },
+    {
+      "description": "Mammouth Plugin-Deps (@opentui/core, @opentui/solid in mammouth-agent/files/home/.config/mammouth/package.json, Issue #306) bleiben auf der von Mammouth 1.18.31.2 gebündelten 0.4.x-Linie — ein 0.9.x-Bump bricht die TUI-Runtime.",
+      "matchFileNames": ["mammouth-agent/files/home/.config/mammouth/package.json"],
+      "matchPackageNames": ["@opentui/core", "@opentui/solid"],
+      "groupName": "mammouth-plugin-deps",
+      "allowedVersions": "/^0\\.4\\./"
+    },
+    {
+      "description": "Mammouth solid-js bleibt exakt 1.9.12: @opentui/solid 0.4.5 deklariert peerDependencies solid-js 1.9.12 (exakt), ein Patch-Bump bricht `npm ci` im Image-Build (Issue #306).",
+      "matchFileNames": ["mammouth-agent/files/home/.config/mammouth/package.json"],
+      "matchPackageNames": ["solid-js"],
+      "allowedVersions": "/^1\\.9\\.12$/"
+    },
+    {
+      "description": "OpenCode-v3 CLI-Pin (npm opencode-ai, bewusst 1.x-Linie): Single Source of Truth = Dockerfile ARG OPENCODE_VERSION (Issue #184). Die Basis ist per Digest gepinnt (Tag `:latest`), Renovate aktualisiert den Digest (Issue #254). @opencode-ai/plugin ist in opencode-v3-agent/files/home/.config/opencode/package.json auf dieselbe 1.x-Version gepinnt und wird mitgruppiert (Issue #290; bewusst auf opencode-v3-Dateien begrenzt, damit Mammouths 1.18.x-Plugin-Pin nicht mitgezogen wird, Issue #306).",
       "matchDatasources": ["npm"],
+      "matchFileNames": [
+        "opencode-v3-agent/opencode-v3-agent.dockerfile",
+        "opencode-v3-agent/files/home/.config/opencode/package.json"
+      ],
       "matchPackageNames": ["opencode-ai", "@opencode-ai/plugin"],
       "groupName": "opencode-cli",
       "allowedVersions": "/^1\\./"
