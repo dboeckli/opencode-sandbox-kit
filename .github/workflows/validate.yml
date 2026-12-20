@@ -4,8 +4,8 @@ on:
   push:
   pull_request:
   schedule:
-    # Nightly at 03:00 UTC; e2e.yml runs at 03:05 so validation finishes first.
-    - cron: "0 3 * * *"
+    # Every 2 days (even days) at 18:00 UTC (cron rollout #297).
+    - cron: "0 18 2-31/2 * *"
 
 jobs:
   validate:

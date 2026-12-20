@@ -756,7 +756,7 @@ Das Mistral-Vibe-Szenario nutzt lokal den zuletzt **lokal** gebauten Stand (`<IM
 
 Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows/`):
 
-- **`validate.yml`** — bei jedem Push/PR + nightly (03:00 UTC): installiert eine **gepinnte `sbx`-Version**
+- **`validate.yml`** — bei jedem Push/PR + alle 2 Tage (gerade Tage, 18:00 UTC): installiert eine **gepinnte `sbx`-Version**
   (`SBX_VERSION` aus `.github/workflows/validate.yml`), meldet sich via `sbx login` an Docker an (`DOCKER_USERNAME`/`DOCKER_PAT`,
   mit Secret-Service-Setup — sbx >= v0.47.0 verlangt eine Docker-Session für `sbx kit validate`; bei Fork-PRs
   übersprungen, da keine Secrets), validiert die v3-Kits über den Kit-Builder (`sbx kit validate` ohne
@@ -764,7 +764,7 @@ Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows
   `./pi-agent/`) und prüft, dass die Install-Skript-Kopien
   (`files/home/.local/bin/`) in allen Kits identisch sind, sowie dass der Vibe-Image-Tag in
   `args.version.default` im Descriptor zum `ARG VIBE_VERSION` im Dockerfile passt.
-- **`e2e.yml`** — bei jedem Push/PR + wöchentlich Montag (03:05 UTC, nach `validate.yml`): baut echte Sandboxes für
+- **`e2e.yml`** — bei jedem Push/PR + wöchentlich Montag (00:00 UTC): baut echte Sandboxes für
   alle 6 Szenarien (`local-test-kits.py opencode-v3|opencode2|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) mit KVM-Zugriff,
   Fork-PRs laufen nicht (keine Secrets-Exposition).
 - **`build-and-publish-mistral-vibe-image.yml`** — baut/publiziert das gepinnte Vibe-Image (multi-arch amd64+arm64 über native Runner + `imagetools create`)

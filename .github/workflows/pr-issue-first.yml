@@ -11,8 +11,8 @@ on:
   pull_request_target:
     types: [opened, edited, reopened, synchronize]
   schedule:
-    # Daily: close PRs that still have no linked issue after the grace period.
-    - cron: "17 4 * * *"
+    # Every 2 days (even days) at 00:17 UTC: close PRs that still have no linked issue after the grace period.
+    - cron: "17 0 2-31/2 * *"
 permissions:
   contents: read
   issues: write
