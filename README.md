@@ -63,7 +63,7 @@ flowchart LR
 | Profil | Tools | Verhalten |
 |--------|------:|-----------|
 | **default** (immer an) | core/nav ≈ 22, curator | direkt im Tool-Menü des Agenten |
-| **lazy** | debugger, db, inspections, k8s, docker, browser | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`), wieder freigebbar mit `curator_disable_group(name)` |
+| **lazy** | debugger, db, inspections, k8s, docker (Kern/read-only), docker-compose, docker-buildx, docker-write, browser | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`), wieder freigebbar mit `curator_disable_group(name)` |
 | **never** | notebook, coverage, chrome, profiler, observability, gateway-meta | werden nie angeboten |
 
 `permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt

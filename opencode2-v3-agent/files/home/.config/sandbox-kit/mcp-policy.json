@@ -47,7 +47,42 @@
         "delete_silence"
       ]
     },
+    "docker-compose": {
+      "visibility": "lazy",
+      "match": [
+        "docker_compose_*"
+      ]
+    },
+    "docker-buildx": {
+      "visibility": "lazy",
+      "match": [
+        "docker_buildx_*"
+      ]
+    },
     "docker": {
+      "visibility": "lazy",
+      "match": [
+        "docker_status",
+        "docker_version",
+        "docker_system_df",
+        "docker_system_info",
+        "docker_list_containers",
+        "docker_list_images",
+        "docker_list_networks",
+        "docker_list_volumes",
+        "docker_container_inspect",
+        "docker_container_processes",
+        "docker_container_stats",
+        "docker_container_health",
+        "docker_network_inspect",
+        "docker_volume_inspect",
+        "docker_image_inspect",
+        "docker_image_history",
+        "docker_fetch_container_logs",
+        "docker_events_list"
+      ]
+    },
+    "docker-write": {
       "visibility": "lazy",
       "match": [
         "docker_*"

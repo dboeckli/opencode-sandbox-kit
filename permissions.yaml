@@ -64,9 +64,26 @@ groups:
                           "delete_silence"] }
 
   # ===================================================================
-  # MCP-Server: Docker (mcp-server-docker) — lazy (curator_enable_group)
+  # MCP-Server: Docker (mcp-server-docker) — lazy, nach Fähigkeiten aufgeteilt
   # ===================================================================
-  docker:       { visibility: lazy, match: ["docker_*"] }
+  # Reihenfolge zählt (lazy: erster Treffer gewinnt): spezifische Gruppen vor
+  # dem breiten docker-write-Catch-all; Effect (allow/ask/deny) regeln `rules`.
+  docker-compose: { visibility: lazy, match: ["docker_compose_*"] }
+  docker-buildx:  { visibility: lazy, match: ["docker_buildx_*"] }
+  # Kern/read-only (Status/Inspektion/Logs) — neue unbekannte docker_*-Tools
+  # landen bis zur Einordnung bewusst im docker-write-Catch-all.
+  docker:         { visibility: lazy,
+                    match: ["docker_status", "docker_version",
+                            "docker_system_df", "docker_system_info",
+                            "docker_list_containers", "docker_list_images",
+                            "docker_list_networks", "docker_list_volumes",
+                            "docker_container_inspect", "docker_container_processes",
+                            "docker_container_stats", "docker_container_health",
+                            "docker_network_inspect", "docker_volume_inspect",
+                            "docker_image_inspect", "docker_image_history",
+                            "docker_fetch_container_logs", "docker_events_list"] }
+  # Schreib-/Destruktive Tools (ask; Vibe/Pi effektiv deny)
+  docker-write:   { visibility: lazy, match: ["docker_*"] }
 
   # ===================================================================
   # MCP-Server: Browser (Playwright MCP, host-seitig, Firefox) — lazy
