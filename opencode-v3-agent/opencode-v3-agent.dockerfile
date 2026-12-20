@@ -126,6 +126,19 @@ RUN set -eux; \
     opencode --version; \
     opencode --version | grep -Fq "${OPENCODE_VERSION}"
 
+# Preinstall the OpenCode config-dir plugin dependencies from the committed
+# package-lock.json (Issue #290): without node_modules in the image, the first
+# TUI/MCP start bootstraps them through the proxy and blocks for minutes.
+RUN runuser -u agent -- env HOME=/home/agent sh -c '\
+      cd /home/agent/.config/opencode \
+      && npm ci --no-audit --no-fund \
+      && npm ls --depth=0 \
+      && test -f node_modules/@opencode-ai/plugin/package.json \
+      && test -f node_modules/@opentui/core/package.json \
+      && test -f node_modules/@opentui/solid/package.json \
+      && test -f node_modules/solid-js/package.json' \
+ && rm -rf /home/agent/.npm
+
 # Agent-user tooling (skills, Claude statusline, repsy docs) as uid 1000 / `agent`.
 RUN runuser -u agent -- env HOME=/home/agent bash /tmp/kit/install-tooling-user.sh
 
