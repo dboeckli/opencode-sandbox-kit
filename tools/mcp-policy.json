@@ -47,7 +47,42 @@
         "delete_silence"
       ]
     },
+    "docker-compose": {
+      "visibility": "lazy",
+      "match": [
+        "docker_compose_*"
+      ]
+    },
+    "docker-buildx": {
+      "visibility": "lazy",
+      "match": [
+        "docker_buildx_*"
+      ]
+    },
     "docker": {
+      "visibility": "lazy",
+      "match": [
+        "docker_status",
+        "docker_version",
+        "docker_system_df",
+        "docker_system_info",
+        "docker_list_containers",
+        "docker_list_images",
+        "docker_list_networks",
+        "docker_list_volumes",
+        "docker_container_inspect",
+        "docker_container_processes",
+        "docker_container_stats",
+        "docker_container_health",
+        "docker_network_inspect",
+        "docker_volume_inspect",
+        "docker_image_inspect",
+        "docker_image_history",
+        "docker_fetch_container_logs",
+        "docker_events_list"
+      ]
+    },
+    "docker-write": {
       "visibility": "lazy",
       "match": [
         "docker_*"
@@ -926,14 +961,13 @@
       "visibility": "never",
       "tools": []
     },
-    "docker": {
+    "docker-compose": {
+      "visibility": "lazy",
+      "tools": []
+    },
+    "docker-buildx": {
       "visibility": "lazy",
       "tools": [
-        {
-          "name": "docker_build_image",
-          "effect": "ask",
-          "visibility": "lazy"
-        },
         {
           "name": "docker_buildx_build",
           "effect": "ask",
@@ -968,12 +1002,12 @@
           "name": "docker_buildx_prune",
           "effect": "ask",
           "visibility": "lazy"
-        },
-        {
-          "name": "docker_container_exec",
-          "effect": "ask",
-          "visibility": "lazy"
-        },
+        }
+      ]
+    },
+    "docker": {
+      "visibility": "lazy",
+      "tools": [
         {
           "name": "docker_container_health",
           "effect": "allow",
@@ -990,28 +1024,8 @@
           "visibility": "lazy"
         },
         {
-          "name": "docker_container_prune",
-          "effect": "ask",
-          "visibility": "lazy"
-        },
-        {
           "name": "docker_container_stats",
           "effect": "allow",
-          "visibility": "lazy"
-        },
-        {
-          "name": "docker_create_container",
-          "effect": "ask",
-          "visibility": "lazy"
-        },
-        {
-          "name": "docker_create_network",
-          "effect": "ask",
-          "visibility": "lazy"
-        },
-        {
-          "name": "docker_create_volume",
-          "effect": "ask",
           "visibility": "lazy"
         },
         {
@@ -1032,11 +1046,6 @@
         {
           "name": "docker_image_inspect",
           "effect": "allow",
-          "visibility": "lazy"
-        },
-        {
-          "name": "docker_image_prune",
-          "effect": "ask",
           "visibility": "lazy"
         },
         {
@@ -1062,6 +1071,71 @@
         {
           "name": "docker_network_inspect",
           "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_status",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_system_df",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_system_info",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_version",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_volume_inspect",
+          "effect": "allow",
+          "visibility": "lazy"
+        }
+      ]
+    },
+    "docker-write": {
+      "visibility": "lazy",
+      "tools": [
+        {
+          "name": "docker_build_image",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_container_exec",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_container_prune",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_create_container",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_create_network",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_create_volume",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_image_prune",
+          "effect": "ask",
           "visibility": "lazy"
         },
         {
@@ -1110,38 +1184,13 @@
           "visibility": "lazy"
         },
         {
-          "name": "docker_status",
-          "effect": "allow",
-          "visibility": "lazy"
-        },
-        {
           "name": "docker_stop_container",
           "effect": "ask",
           "visibility": "lazy"
         },
         {
-          "name": "docker_system_df",
-          "effect": "allow",
-          "visibility": "lazy"
-        },
-        {
-          "name": "docker_system_info",
-          "effect": "allow",
-          "visibility": "lazy"
-        },
-        {
           "name": "docker_system_prune",
           "effect": "ask",
-          "visibility": "lazy"
-        },
-        {
-          "name": "docker_version",
-          "effect": "allow",
-          "visibility": "lazy"
-        },
-        {
-          "name": "docker_volume_inspect",
-          "effect": "allow",
           "visibility": "lazy"
         },
         {

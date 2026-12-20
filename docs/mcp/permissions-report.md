@@ -194,7 +194,10 @@ Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.
 |---|---:|---:|---:|
 | `k8s` | lazy | 24 | 0 |
 | `observability` | never | 0 | 0 |
-| `docker` | lazy | 44 | 0 |
+| `docker-compose` | lazy | 0 | 0 |
+| `docker-buildx` | lazy | 7 | 0 |
+| `docker` | lazy | 18 | 0 |
+| `docker-write` | lazy | 19 | 0 |
 | `browser` | lazy | 72 | 0 |
 | `core` | default | 34 | 22 |
 | `debugger` | lazy | 25 | 0 |
