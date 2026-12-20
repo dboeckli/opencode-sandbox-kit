@@ -6,9 +6,9 @@ Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.
 
 ## Zusammenfassung
 
-- Tools im Inventar: **255**
-- `allow`: **101**
-- `ask`: **93** (auf Vibe/Pi ohne Prompt -> `deny`)
+- Tools im Inventar: **271**
+- `allow`: **104**
+- `ask`: **106** (auf Vibe/Pi ohne Prompt -> `deny`)
 - `deny`: **61**
 
 > Neue Tools, die im Inventar auftauchen und auf keine `allow`/`ask`-Regel
@@ -141,13 +141,26 @@ _keine_
 - `code-mode`
 - `docker_build_image`
 - `docker_buildx_build`
+- `docker_buildx_create`
 - `docker_buildx_prune`
+- `docker_buildx_rm`
+- `docker_buildx_use`
+- `docker_compose_down`
+- `docker_compose_pull`
+- `docker_compose_up`
+- `docker_container_commit`
 - `docker_container_exec`
+- `docker_container_pause`
 - `docker_container_prune`
+- `docker_container_unpause`
 - `docker_create_container`
 - `docker_create_network`
 - `docker_create_volume`
 - `docker_image_prune`
+- `docker_image_tag`
+- `docker_network_connect`
+- `docker_network_disconnect`
+- `docker_network_prune`
 - `docker_pull_image`
 - `docker_push_image`
 - `docker_recreate_container`
@@ -194,10 +207,10 @@ Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.
 |---|---:|---:|---:|
 | `k8s` | lazy | 24 | 0 |
 | `observability` | never | 0 | 0 |
-| `docker-compose` | lazy | 0 | 0 |
-| `docker-buildx` | lazy | 7 | 0 |
+| `docker-compose` | lazy | 6 | 0 |
+| `docker-buildx` | lazy | 10 | 0 |
 | `docker` | lazy | 18 | 0 |
-| `docker-write` | lazy | 19 | 0 |
+| `docker-write` | lazy | 26 | 0 |
 | `browser` | lazy | 72 | 0 |
 | `core` | default | 34 | 22 |
 | `debugger` | lazy | 25 | 0 |

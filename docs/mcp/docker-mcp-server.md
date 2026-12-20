@@ -82,11 +82,36 @@ abgefangen) und kein Fehler.
 >   Antwort `status: ok|degraded` inkl. Server-/Docker-Version, Latenz und redigierten Fehlern statt Exception;
 >   bleibt unter `--read-only` verfügbar).
 > - **0.14.0** — neue Write-/Prune-Tools: `docker_container_exec` (argv im laufenden Container, 1–300 s
->   Timeout, Output auf die letzten 20 KiB gekappt, kein Shell/TTY; bleibt unter `--disable-destructive`
->   verfügbar), `docker_buildx_build` (startet Buildx-Builds, liefert `buildx.build.ref` für
+>   Timeout, Output auf die letzten 20 KiB gekappt, kein Shell/TTY; seit 0.16.0 destruktiv),
+>   `docker_buildx_build` (startet Buildx-Builds, liefert `buildx.build.ref` für
 >   `docker_buildx_logs`) und die Prune-Tools `docker_system_prune`, `docker_container_prune`,
 >   `docker_image_prune`, `docker_volume_prune`, `docker_buildx_prune` (geben Platz frei, `destructiveHint`).
 >   `docker_build_image`/`docker_pull_image` haben jetzt begrenzte Timeouts + Progress-Ausgabe.
+> - **0.15.0** — Read-only-Compose-Tools: `docker_compose_ps` (Projekt-Container, `all` auch gestoppte),
+>   `docker_compose_config` (aufgelöste `config --format json`; `services.*.environment` und
+>   `services.*.build.args` redigiert) und `docker_compose_logs` (begrenztes `{logs, truncated, bytes}`,
+>   letzte 20 KiB); alle drei akzeptieren `files` und/oder `project`, bleiben unter `--read-only`
+>   verfügbar. Voraussetzung: Compose-Plugin auf dem Host; Host-Pfad-Limitation (sandbox-seitige Pfade
+>   sind für den Host-Server nicht sichtbar). Tool-Stand **47 / 26 / 36**.
+> - **0.15.1** — `docker_compose_logs` akzeptiert `files`/`project` wie die anderen Compose-Tools;
+>   `docker_recreate_container` lehnt explizites `detach` bei `preserve_configuration=true` ab, Legacy
+>   `detach=false` liefert `{mode, output, truncated, bytes}`; `docker_container_health` kappt das
+>   Health-Log auf 500 Zeichen; `server.py` in Module aufgeteilt (Facade bleibt).
+> - **0.16.0** — Compose-Lifecycle `docker_compose_up` (detached, optional `services`/`build`),
+>   `docker_compose_down` (`volumes` opt-in, **destruktiv**) und `docker_compose_pull`; Docker-Tools
+>   `docker_network_prune` (**destruktiv**), `docker_network_connect`, `docker_network_disconnect`,
+>   `docker_image_tag`, `docker_container_commit`, `docker_container_pause`/`docker_container_unpause`;
+>   Prune-Filter (`label`/`until`) für Container/Image/Volume/Netzwerk und `docker_image_prune(all=true)`;
+>   `docker_push_image` streamt `{output, truncated, bytes}` + `timeout_seconds`; Compose-CLI-Timeouts;
+>   erweiterte `docker_compose_config`-Redaction (Labels, Command/Entrypoint, Secret-Referenzen/
+>   -Definitionen, `x-*`); globale Fehler-Redaction (Credentials, Sockets, Zertifikatspfade, `DOCKER_*`);
+>   **Destructive-Gating verschärft:** `docker_build_image` und `docker_container_exec` sind jetzt
+>   destruktiv (fehlen unter `--disable-destructive`/`--read-only`); begrenzte Outputs (Buildx-Logs/
+>   Inspect, Container-Logs-Resource, Health-Log-Truncation-Marker), Buildx-du-Fehler je Builder,
+>   Sub-Sekunden-Events-Fenster, Compose-Log-Tail-Clamping, explizites `detach`/`auto_remove`-Reject im
+>   Recreate-Preserve-Mode. Tool-Stand **57 / 26 / 42**.
+> - **0.17.0** — Buildx-Lifecycle `docker_buildx_create`, `docker_buildx_use`, `docker_buildx_rm`
+>   (`rm` **destruktiv**, safety-gated); Tool-Stand **60 / 26 / 44**.
 
 ## MCP-Registry-Eintrag (`registry.modelcontextprotocol.io`)
 
@@ -104,7 +129,7 @@ Validate-Check).
   Kit-Pin (PyPI-Wheel).
 - **Publish:** seit 0.12.0 automatisch aus dem Release-Workflow (`registry-publish.yml`,
   `workflow_run`-Gate nach erfolgreichen Tag-Builds) — kein manuelles `mcp-publisher` mehr. Der Eintrag
-  trägt dieselbe Version wie PyPI/OCI (aktuell `0.14.0`; OCI ab 0.12.1 auch `linux/arm64`).
+  trägt dieselbe Version wie PyPI/OCI (aktuell `0.17.0`; OCI ab 0.12.1 auch `linux/arm64`).
 
 > **Sandbox-Zugriff:** `registry.modelcontextprotocol.io` steht in der Netzwerk-Allowlist aller
 > Agent-Kits (Issue #340) — die Abfrage funktioniert direkt aus der Sandbox (dort `curl`, nicht
@@ -197,15 +222,15 @@ sbx mcp load docker --sandbox <name>
 
 ### Tool-Aktivierung (Server-seitig, ab 0.12.0)
 
-Der Server registriert standardmäßig alle **44** Tools; seit 0.12.0 lässt sich das schon bei der
+Der Server registriert standardmäßig alle **60** Tools; seit 0.12.0 lässt sich das schon bei der
 Registrierung einschränken. Ein gefiltertes Tool fehlt in `tools/list` und ein Aufruf liefert
 `Unknown tool`:
 
 | Modus | Flag | Tools |
 |-------|------|-------|
-| Default | – | 44 |
-| Keine destruktiven | `--disable-destructive` (Alias `--no-destructive`) | 33 — ohne `docker_remove_container`, `docker_remove_image`, `docker_remove_network`, `docker_remove_volume`, `docker_recreate_container`, `docker_buildx_build`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`, `docker_system_prune`, `docker_buildx_prune` |
-| Read-only | `--read-only` | 23 — nur Tools mit `readOnlyHint=true` (inkl. `docker_status`) |
+| Default | – | 60 |
+| Keine destruktiven | `--disable-destructive` (Alias `--no-destructive`) | 44 — ohne die 16 destruktiven Tools: `docker_remove_container`, `docker_remove_image`, `docker_remove_network`, `docker_remove_volume`, `docker_recreate_container`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`, `docker_network_prune`, `docker_system_prune`, `docker_buildx_prune`, `docker_buildx_build`, `docker_buildx_rm`, `docker_build_image`, `docker_container_exec`, `docker_compose_down` |
+| Read-only | `--read-only` | 26 — nur Tools mit `readOnlyHint=true` (inkl. `docker_status`, Compose-Inspektion `docker_compose_ps`/`_config`/`_logs` und Buildx-Inspektion) |
 
 - `--read-only` ist strenger und gewinnt, wenn beide Flags gesetzt sind.
 - Pro Tool: `--enable-tools <name>` (übersteuert den Modus, wiederholbar) und `--disable-tools <name>`;
@@ -217,14 +242,14 @@ Registrierung einschränken. Ein gefiltertes Tool fehlt in `tools/list` und ein 
   **wiederholtes Flag** angeben — Kommas trennen die Prozess-Argumente, nicht die Tool-Liste:
 
 ```powershell
-# read-only (23 Tools)
+# read-only (26 Tools)
 sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker,--read-only"
 
-# ohne destruktive Tools (33), zusätzlich docker_stop_container gesperrt
+# ohne destruktive Tools (44), zusätzlich docker_stop_container gesperrt
 sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker,--disable-destructive,--disable-tools,docker_stop_container"
 ```
 
-> **Kit-Default bleibt „alle 44“ + Gateway-Whitelist.** Die Write-Tools bleiben so über die `ask`-Regeln
+> **Kit-Default bleibt „alle 60“ + Gateway-Whitelist.** Die Write-Tools bleiben so über die `ask`-Regeln
 > einzeln freigebbar. Der Server-Filter ist eine **harte** Grenze (Tool existiert nicht), die
 > Gateway-Whitelist nur eine Agent-Guardrail (Issue #229); beides ist kombinierbar. `--read-only` im
 > Server nimmt dem Agenten allerdings die `ask`-Freigabe für Write-Tools komplett.
@@ -261,6 +286,27 @@ Read-only-Docker-Tools = `allow`, Write/Exec = `ask` (Vibe/Pi: `deny`, kein Prom
 > Server den Container-Stats-Snapshot zusätzlich als Tool an (`docker_container_stats(container_id)`,
 > One-Shot-Snapshot); die Resource `docker://containers/{container_id}/stats` bleibt daneben bestehen.
 > Deshalb steht `docker_container_stats` zu Recht in der `allow`-Liste oben.
+
+### Tool-Curation (lazy-Gruppen, Kit)
+
+Der sbx MCP Gateway bewirbt nicht alle 60 Tools sofort: Der Kit-Curation-Proxy teilt die
+Docker-Tools in vier **lazy** Gruppen (in `permissions.yaml`, kanonisch; Katalog in
+`tools/mcp-policy.json`) — keine Docker-Gruppe ist `default`, alle werden erst per
+`curator_enable_group <name>` beworben und mit `curator_disable_group <name>` wieder freigegeben
+(`curator_list_groups` zeigt den Stand):
+
+| Gruppe | Tools | Inhalt |
+|--------|------:|--------|
+| `docker` | 18 | Kern/read-only: `docker_status`, `docker_version`, `docker_system_df`/`_info`, `docker_list_*`, `docker_container_inspect`/`_processes`/`_stats`/`_health`, `docker_network_inspect`, `docker_volume_inspect`, `docker_image_inspect`/`_history`, `docker_fetch_container_logs`, `docker_events_list` (`allow`) |
+| `docker-compose` | 6 | `docker_compose_*`: Inspektion `ps`/`config`/`logs` (`allow`), Lifecycle `up`/`pull`/`down` (`ask`) |
+| `docker-buildx` | 10 | `docker_buildx_*`: Inspektion `list`/`history`/`logs`/`du`/`inspect` (`allow`), Lifecycle `create`/`use`/`build`/`rm`/`prune` (`ask`) |
+| `docker-write` | 26 | Catch-all `docker_*` für alle übrigen Write-/Destruktive-Tools (`ask`; Vibe/Pi effektiv `deny`) |
+
+Die Reihenfolge in `permissions.yaml` zählt: die spezifischen Gruppen (`docker-compose`,
+`docker-buildx`) stehen vor `docker` und vor dem breiten Catch-all `docker-write`; ein neues,
+noch nicht eingeordnetes `docker_*`-Tool landet bis zur Einordnung in `docker-write`. Der
+Effekt (`allow`/`ask`) kommt aus den `rules` in `permissions.yaml` (generiert via
+`tools/gen-mcp-permissions.py`).
 
 ## Variante 2 — containerisiert (optional)
 

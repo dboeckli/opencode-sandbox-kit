@@ -383,7 +383,59 @@
       "effect": "ask"
     },
     {
+      "match": "docker_container_commit",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_container_pause",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_container_unpause",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_image_tag",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_network_connect",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_network_disconnect",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_network_prune",
+      "effect": "ask"
+    },
+    {
       "match": "docker_buildx_build",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_buildx_create",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_buildx_use",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_buildx_rm",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_compose_up",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_compose_down",
+      "effect": "ask"
+    },
+    {
+      "match": "docker_compose_pull",
       "effect": "ask"
     },
     {
@@ -424,6 +476,18 @@
     },
     {
       "match": "docker_buildx_inspect",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_compose_ps",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_compose_config",
+      "effect": "allow"
+    },
+    {
+      "match": "docker_compose_logs",
       "effect": "allow"
     },
     {
@@ -963,13 +1027,49 @@
     },
     "docker-compose": {
       "visibility": "lazy",
-      "tools": []
+      "tools": [
+        {
+          "name": "docker_compose_config",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_compose_down",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_compose_logs",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_compose_ps",
+          "effect": "allow",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_compose_pull",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_compose_up",
+          "effect": "ask",
+          "visibility": "lazy"
+        }
+      ]
     },
     "docker-buildx": {
       "visibility": "lazy",
       "tools": [
         {
           "name": "docker_buildx_build",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_buildx_create",
           "effect": "ask",
           "visibility": "lazy"
         },
@@ -1000,6 +1100,16 @@
         },
         {
           "name": "docker_buildx_prune",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_buildx_rm",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_buildx_use",
           "effect": "ask",
           "visibility": "lazy"
         }
@@ -1109,12 +1219,27 @@
           "visibility": "lazy"
         },
         {
+          "name": "docker_container_commit",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
           "name": "docker_container_exec",
           "effect": "ask",
           "visibility": "lazy"
         },
         {
+          "name": "docker_container_pause",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
           "name": "docker_container_prune",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_container_unpause",
           "effect": "ask",
           "visibility": "lazy"
         },
@@ -1135,6 +1260,26 @@
         },
         {
           "name": "docker_image_prune",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_image_tag",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_network_connect",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_network_disconnect",
+          "effect": "ask",
+          "visibility": "lazy"
+        },
+        {
+          "name": "docker_network_prune",
           "effect": "ask",
           "visibility": "lazy"
         },
@@ -2240,10 +2385,10 @@
           "total": 0
         },
         "lazy": {
-          "allow": 23,
-          "ask": 21,
+          "allow": 26,
+          "ask": 34,
           "deny": 0,
-          "total": 44
+          "total": 60
         },
         "never": {
           "allow": 0,
@@ -2281,10 +2426,10 @@
         "total": 22
       },
       "lazy": {
-        "allow": 82,
-        "ask": 89,
+        "allow": 85,
+        "ask": 102,
         "deny": 0,
-        "total": 171
+        "total": 187
       },
       "never": {
         "allow": 0,

@@ -204,7 +204,20 @@ rules:
   - { match: "docker_create_volume", effect: ask }
   - { match: "docker_remove_volume", effect: ask }
   - { match: "docker_container_exec", effect: ask }
+  - { match: "docker_container_commit", effect: ask }
+  - { match: "docker_container_pause", effect: ask }
+  - { match: "docker_container_unpause", effect: ask }
+  - { match: "docker_image_tag", effect: ask }
+  - { match: "docker_network_connect", effect: ask }
+  - { match: "docker_network_disconnect", effect: ask }
+  - { match: "docker_network_prune", effect: ask }
   - { match: "docker_buildx_build", effect: ask }
+  - { match: "docker_buildx_create", effect: ask }
+  - { match: "docker_buildx_use", effect: ask }
+  - { match: "docker_buildx_rm", effect: ask }
+  - { match: "docker_compose_up", effect: ask }
+  - { match: "docker_compose_down", effect: ask }
+  - { match: "docker_compose_pull", effect: ask }
   - { match: "docker_system_prune", effect: ask }
   - { match: "docker_container_prune", effect: ask }
   - { match: "docker_image_prune", effect: ask }
@@ -216,6 +229,9 @@ rules:
   - { match: "docker_buildx_logs", effect: allow }
   - { match: "docker_buildx_du", effect: allow }
   - { match: "docker_buildx_inspect", effect: allow }
+  - { match: "docker_compose_ps", effect: allow }
+  - { match: "docker_compose_config", effect: allow }
+  - { match: "docker_compose_logs", effect: allow }
   - { match: "docker_container_inspect", effect: allow }
   - { match: "docker_container_processes", effect: allow }
   - { match: "docker_container_stats", effect: allow }
