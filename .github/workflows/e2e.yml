@@ -29,8 +29,8 @@ on:
   # (kein Registry-Push — Publizieren bleibt Aufgabe der build-and-publish-*-Workflows).
   workflow_dispatch:
   schedule:
-    # Weekly on Monday at 03:05 UTC, after validate.yml (03:00) has finished.
-    - cron: "5 3 * * 1"
+    # Weekly on Monday at 00:00 UTC (off-peak; cron rollout #297).
+    - cron: "0 0 * * 1"
 
 permissions:
   contents: read
