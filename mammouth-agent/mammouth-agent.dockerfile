@@ -135,6 +135,19 @@ RUN set -e; \
  && ln -sf /home/agent/.mammouth/bin/mammouth /usr/local/bin/mammouth \
  && mammouth --version | grep -F "${MAMMOUTH_VERSION}"
 
+# Preinstall the Mammouth config-dir plugin dependencies from the committed
+# package-lock.json (Issue #306): without node_modules in the image, the first
+# TUI/MCP start bootstraps them through the proxy and blocks.
+RUN runuser -u agent -- env HOME=/home/agent sh -c '\
+      cd /home/agent/.config/mammouth \
+      && npm ci --no-audit --no-fund \
+      && npm ls --depth=0 \
+      && test -f node_modules/@opencode-ai/plugin/package.json \
+      && test -f node_modules/@opentui/core/package.json \
+      && test -f node_modules/@opentui/solid/package.json \
+      && test -f node_modules/solid-js/package.json' \
+ && rm -rf /home/agent/.npm
+
 # Seed the model-picker favorites at build time so the state file already exists
 # on the very first start (the entrypoint re-runs the seed anyway).
 RUN runuser -u agent -- env HOME=/home/agent python3 /usr/local/bin/seed-mammouth-model-favorites.py

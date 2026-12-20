@@ -150,6 +150,10 @@ RUN set -eux; \
 USER root
 RUN rm -rf /tmp/kit
 
+# OpenCode 2 bundles its plugin runtime dependencies in the CLI binary and the
+# config dir intentionally has no package.json/node_modules (no cold bootstrap,
+# verified in Issue #306; the regression guard lives in local-test/local-test-kits.py).
+
 # Same runtime environment as the other kit images.
 ENV JAVA_HOME=/usr/local/java
 ENV npm_config_bin_links=false
