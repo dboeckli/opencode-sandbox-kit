@@ -11,6 +11,20 @@ Repo: https://github.com/dboeckli/opencode-sandbox-kit (kanonisch)
 
 Details zu Umgebung, MCP-Whitelist, Auth und Tooling stehen in den Abschnitten unten.
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues for `dboeckli/opencode-sandbox-kit` and are managed with `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Canonical triage roles map to this repo's labels; `needs-triage` maps to `status: needs-assignment` and `ready-for-agent` maps to `status: accepted`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 ## Environment (wichtig!)
 
 Der Agent läuft in einer **Docker-Sandbox** (MicroVM). Das Kit ist aber ein **Windows-Setup** — der Host
