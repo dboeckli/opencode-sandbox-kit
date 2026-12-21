@@ -54,6 +54,8 @@ capabilities:
           - docs.camunda.org:443
           - docs.cibseven.org:443
           - docs.operaton.org:443
+          - cloud.google.com:443
+          - docs.cloud.google.com:443
           - experiments.mistral.services:443
           - api.z.ai:443
           - '*.z.ai:443'
@@ -98,6 +100,9 @@ capabilities:
           - 127.0.0.1:30820
           - repo1.maven.org:443
           - maven.org:443
+          - maven-central.storage-download.googleapis.com:443
+          - maven-central-eu.storage-download.googleapis.com:443
+          - maven-central-asia.storage-download.googleapis.com:443
           - '*.maven.org:443'
           - repo.spring.io:443
           - spring.io:443

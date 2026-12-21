@@ -51,6 +51,8 @@ capabilities:
           - docs.camunda.org
           - docs.cibseven.org
           - docs.operaton.org
+          - cloud.google.com
+          - docs.cloud.google.com
           - api.mistral.ai
           - api.eu.mistral.ai
           - api.deepseek.com
@@ -102,6 +104,9 @@ capabilities:
           - 127.0.0.1:30820
           - maven.org
           - repo1.maven.org
+          - maven-central.storage-download.googleapis.com
+          - maven-central-eu.storage-download.googleapis.com
+          - maven-central-asia.storage-download.googleapis.com
           - '*.maven.org'
           - spring.io
           - repo.spring.io

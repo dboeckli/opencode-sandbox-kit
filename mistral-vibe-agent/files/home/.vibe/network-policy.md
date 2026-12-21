@@ -43,6 +43,7 @@ ports on that host; `host:443` is HTTPS-only.
 - `artifacts.cibseven.org:443`
 - `azure.status.microsoft:443`
 - `camel.apache.org:443`
+- `cloud.google.com:443`
 - `cloudflarestatus.com:443`
 - `context7.com:443`
 - `cr.jaegertracing.io:443`
@@ -56,6 +57,7 @@ ports on that host; `host:443` is HTTPS-only.
 - `dockerstatus.com:443`
 - `docs.camunda.org:443`
 - `docs.cibseven.org:443`
+- `docs.cloud.google.com:443`
 - `docs.mistral.ai:443`
 - `docs.operaton.org:443`
 - `download.docker.com:443`
@@ -78,6 +80,9 @@ ports on that host; `host:443` is HTTPS-only.
 - `localhost:5601`
 - `localhost:8200`
 - `localhost:9200`
+- `maven-central-asia.storage-download.googleapis.com:443`
+- `maven-central-eu.storage-download.googleapis.com:443`
+- `maven-central.storage-download.googleapis.com:443`
 - `maven.org:443`
 - `maven.pkg.github.com:443`
 - `models.dev:443`
