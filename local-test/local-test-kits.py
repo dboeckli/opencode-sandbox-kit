@@ -1471,11 +1471,12 @@ def check_mammouth_plugin_deps():
         if not isinstance(ver, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", ver):
             problems.append(f"{name}={ver!r} (exakter semver-Pin erwartet)")
     if cli:
-        expected_plugin = ".".join(cli.split(".")[:3])
-        if deps.get("@opencode-ai/plugin") != expected_plugin:
+        cli_line = ".".join(cli.split(".")[:2])
+        plugin_ver = deps.get("@opencode-ai/plugin")
+        if not (isinstance(plugin_ver, str) and plugin_ver.startswith(f"{cli_line}.")):
             problems.append(
-                f"@opencode-ai/plugin {deps.get('@opencode-ai/plugin')!r} != "
-                f"Upstream-Basis der Mammouth-CLI {cli} ({expected_plugin})"
+                f"@opencode-ai/plugin {plugin_ver!r} nicht auf der Mammouth-Upstream-Linie "
+                f"{cli_line}.x (CLI {cli})"
             )
     try:
         with open(lock_path, encoding="utf-8") as f:
@@ -1981,6 +1982,13 @@ def _run_offline_checks():
     print()
     info("==> network-policy.md sync (generated from kit descriptors)")
     check_network_policy_md()
+    print()
+    info("==> OpenCode-v3/Mammouth Plugin-Dependencies (Pins, Lockfile, Preinstall)")
+    check_opencode_v3_plugin_deps()
+    check_mammouth_plugin_deps()
+    print()
+    info("==> OpenCode-2 Plugin-Bootstrap-Guard (kein package.json/node_modules)")
+    check_opencode2_no_plugin_bootstrap()
     print()
     if failed:
         print(_color("31", f"DRIFT-CHECKS FEHLGESCHLAGEN: {len(failed)} Check(s)"))
