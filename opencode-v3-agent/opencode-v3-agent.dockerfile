@@ -30,7 +30,7 @@
 # ARG OPENCODE_VERSION is the single source of truth for the CLI pin (Renovate-managed;
 # 1.x line) — CI/tests read it from here (Issue #184).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261216-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:acdaac118191ea782e4a8e566935c66eb782349eee80853c1b40f0a86c1314ac
 FROM ${BASE_IMAGE}
 
 # OpenCode CLI pin (npm `opencode-ai`, 1.x). Available to the RUN steps below.
@@ -85,7 +85,7 @@ RUN rm -rf /usr/local/java \
 RUN set -e; \
     for attempt in 1 2 3; do \
       if npm_config_bin_links=true npm install -g ctx7 skills prettier renovate @usebruno/cli@4.4.0 \
-           @modelcontextprotocol/inspector@2.19.0 "opencode-ai@${OPENCODE_VERSION}"; then \
+           @modelcontextprotocol/inspector@2.20.0 "opencode-ai@${OPENCODE_VERSION}"; then \
         break; \
       fi; \
       if [ "${attempt}" = "3" ]; then exit 1; fi; \
@@ -125,6 +125,19 @@ RUN set -eux; \
     command -v mcp-inspector; \
     opencode --version; \
     opencode --version | grep -Fq "${OPENCODE_VERSION}"
+
+# Preinstall the OpenCode config-dir plugin dependencies from the committed
+# package-lock.json (Issue #290): without node_modules in the image, the first
+# TUI/MCP start bootstraps them through the proxy and blocks for minutes.
+RUN runuser -u agent -- env HOME=/home/agent sh -c '\
+      cd /home/agent/.config/opencode \
+      && npm ci --no-audit --no-fund \
+      && npm ls --depth=0 \
+      && test -f node_modules/@opencode-ai/plugin/package.json \
+      && test -f node_modules/@opentui/core/package.json \
+      && test -f node_modules/@opentui/solid/package.json \
+      && test -f node_modules/solid-js/package.json' \
+ && rm -rf /home/agent/.npm
 
 # Agent-user tooling (skills, Claude statusline, repsy docs) as uid 1000 / `agent`.
 RUN runuser -u agent -- env HOME=/home/agent bash /tmp/kit/install-tooling-user.sh

@@ -64,9 +64,26 @@ groups:
                           "delete_silence"] }
 
   # ===================================================================
-  # MCP-Server: Docker (mcp-server-docker) — lazy (curator_enable_group)
+  # MCP-Server: Docker (mcp-server-docker) — lazy, nach Fähigkeiten aufgeteilt
   # ===================================================================
-  docker:       { visibility: lazy, match: ["docker_*"] }
+  # Reihenfolge zählt (lazy: erster Treffer gewinnt): spezifische Gruppen vor
+  # dem breiten docker-write-Catch-all; Effect (allow/ask/deny) regeln `rules`.
+  docker-compose: { visibility: lazy, match: ["docker_compose_*"] }
+  docker-buildx:  { visibility: lazy, match: ["docker_buildx_*"] }
+  # Kern/read-only (Status/Inspektion/Logs) — neue unbekannte docker_*-Tools
+  # landen bis zur Einordnung bewusst im docker-write-Catch-all.
+  docker:         { visibility: lazy,
+                    match: ["docker_status", "docker_version",
+                            "docker_system_df", "docker_system_info",
+                            "docker_list_containers", "docker_list_images",
+                            "docker_list_networks", "docker_list_volumes",
+                            "docker_container_inspect", "docker_container_processes",
+                            "docker_container_stats", "docker_container_health",
+                            "docker_network_inspect", "docker_volume_inspect",
+                            "docker_image_inspect", "docker_image_history",
+                            "docker_fetch_container_logs", "docker_events_list"] }
+  # Schreib-/Destruktive Tools (ask; Vibe/Pi effektiv deny)
+  docker-write:   { visibility: lazy, match: ["docker_*"] }
 
   # ===================================================================
   # MCP-Server: Browser (Playwright MCP, host-seitig, Firefox) — lazy
@@ -187,7 +204,20 @@ rules:
   - { match: "docker_create_volume", effect: ask }
   - { match: "docker_remove_volume", effect: ask }
   - { match: "docker_container_exec", effect: ask }
+  - { match: "docker_container_commit", effect: ask }
+  - { match: "docker_container_pause", effect: ask }
+  - { match: "docker_container_unpause", effect: ask }
+  - { match: "docker_image_tag", effect: ask }
+  - { match: "docker_network_connect", effect: ask }
+  - { match: "docker_network_disconnect", effect: ask }
+  - { match: "docker_network_prune", effect: ask }
   - { match: "docker_buildx_build", effect: ask }
+  - { match: "docker_buildx_create", effect: ask }
+  - { match: "docker_buildx_use", effect: ask }
+  - { match: "docker_buildx_rm", effect: ask }
+  - { match: "docker_compose_up", effect: ask }
+  - { match: "docker_compose_down", effect: ask }
+  - { match: "docker_compose_pull", effect: ask }
   - { match: "docker_system_prune", effect: ask }
   - { match: "docker_container_prune", effect: ask }
   - { match: "docker_image_prune", effect: ask }
@@ -199,6 +229,9 @@ rules:
   - { match: "docker_buildx_logs", effect: allow }
   - { match: "docker_buildx_du", effect: allow }
   - { match: "docker_buildx_inspect", effect: allow }
+  - { match: "docker_compose_ps", effect: allow }
+  - { match: "docker_compose_config", effect: allow }
+  - { match: "docker_compose_logs", effect: allow }
   - { match: "docker_container_inspect", effect: allow }
   - { match: "docker_container_processes", effect: allow }
   - { match: "docker_container_stats", effect: allow }

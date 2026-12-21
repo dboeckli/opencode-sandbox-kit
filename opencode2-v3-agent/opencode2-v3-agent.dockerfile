@@ -32,11 +32,11 @@
 # ARG OPENCODE2_VERSION is the single source of truth for the CLI pin (Renovate-managed;
 # 2.x line) — CI/tests read it from here (Issue #184).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261216-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:acdaac118191ea782e4a8e566935c66eb782349eee80853c1b40f0a86c1314ac
 FROM ${BASE_IMAGE}
 
 # OpenCode 2 CLI pin (npm `@opencode/cli`, 2.x). Available to the RUN steps below.
-ARG OPENCODE2_VERSION=2.5.1
+ARG OPENCODE2_VERSION=2.6.6
 
 # The base image runs as the unprivileged `agent` user; installs need root.
 USER root
@@ -87,7 +87,7 @@ RUN rm -rf /usr/local/java \
 RUN set -e; \
     for attempt in 1 2 3; do \
       if npm_config_bin_links=true npm install -g ctx7 skills prettier renovate @usebruno/cli@4.4.0 \
-           @modelcontextprotocol/inspector@2.19.0 "@opencode/cli@${OPENCODE2_VERSION}"; then \
+           @modelcontextprotocol/inspector@2.20.0 "@opencode/cli@${OPENCODE2_VERSION}"; then \
         break; \
       fi; \
       if [ "${attempt}" = "3" ]; then exit 1; fi; \
@@ -149,6 +149,10 @@ RUN set -eux; \
 # Cleanup needs root (the /tmp/kit scripts are root-owned).
 USER root
 RUN rm -rf /tmp/kit
+
+# OpenCode 2 bundles its plugin runtime dependencies in the CLI binary and the
+# config dir intentionally has no package.json/node_modules (no cold bootstrap,
+# verified in Issue #306; the regression guard lives in local-test/local-test-kits.py).
 
 # Same runtime environment as the other kit images.
 ENV JAVA_HOME=/usr/local/java

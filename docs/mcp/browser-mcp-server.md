@@ -3,7 +3,7 @@
 Issue: #217 — Browser (**Firefox**) per MCP aus der Sandbox steuern, ohne Firefox ins Image zu backen.
 
 **Entscheid:** Host-seitiger **Playwright MCP** ([`microsoft/playwright-mcp`](https://github.com/microsoft/playwright-mcp),
-npm `@playwright/mcp@0.0.87`), gestartet über `npx` und beim **sbx MCP Gateway** registriert
+npm `@playwright/mcp@0.0.88`), gestartet über `npx` und beim **sbx MCP Gateway** registriert
 (`sbx mcp add browser …` + `--static-mcp idea,k8s,docker,browser`). Die Sandbox spricht ausschließlich
 MCP; der Browser läuft mit dem **Host-Netz** (kein Sandbox-Egress, keine Allowlist-Änderung).
 Muster wie beim Kubernetes- (#40) und Docker-MCP (#165).
@@ -37,10 +37,10 @@ Sandbox ── MCP ──▶ sbx MCP Gateway (Host) ── stdio ──▶ npx @
 - **Node.js ≥ 20** (getestet mit **v24.18.0**) inkl. `npx` + `npm` (global install des MCP-Pakets, Schritt 4).
 - **`sbx`** CLI.
 - Für `--browser firefox`: der Playwright-Firefox-Build, **gepinnt auf die Playwright-Version des
-  MCP-Pakets** (`npx -y -p "@playwright/mcp@0.0.87" playwright install firefox`).
+  MCP-Pakets** (`npx -y -p "@playwright/mcp@0.0.88" playwright install firefox`).
 - Für `--browser msedge`/`--browser chrome`: das installierte Microsoft Edge bzw. Google Chrome
   (Playwright nutzt den jeweiligen Kanal, kein separater Download).
-- Für `--browser webkit`: `npx -y -p "@playwright/mcp@0.0.87" playwright install webkit`.
+- Für `--browser webkit`: `npx -y -p "@playwright/mcp@0.0.88" playwright install webkit`.
 
 ## 1. Node prüfen
 
@@ -52,13 +52,13 @@ npx --version
 ## 2. Firefox für Playwright installieren
 
 ```powershell
-npx -y -p "@playwright/mcp@0.0.87" playwright install firefox
+npx -y -p "@playwright/mcp@0.0.88" playwright install firefox
 ```
 
 Lädt den gepflegten Firefox-Build einmalig nach `%USERPROFILE%\AppData\Local\ms-playwright\`. Für
 `msedge`/`chrome` entfällt dieser Schritt.
 
-> **Warum `-p "@playwright/mcp@0.0.87"`?** `@playwright/mcp@0.0.87` pinnt intern eine bestimmte
+> **Warum `-p "@playwright/mcp@0.0.88"`?** `@playwright/mcp@0.0.88` pinnt intern eine bestimmte
 > Playwright-Version (`playwright@1.66.0-alpha-2026-12-10`). Ein einfaches `npx playwright install firefox`
 > nimmt die **neueste** Playwright-CLI und lädt ggf. eine **andere Firefox-Revision** — dann schlägt der
 > erste `browser_navigate` mit „Executable doesn't exist … firefox" fehl. `-p` sorgt dafür, dass genau die
@@ -68,7 +68,7 @@ Lädt den gepflegten Firefox-Build einmalig nach `%USERPROFILE%\AppData\Local\ms
 ## 3. Server-Starttest
 
 ```powershell
-npx -y @playwright/mcp@0.0.87 --browser firefox --headless --isolated --ignore-roots --image-responses omit
+npx -y @playwright/mcp@0.0.88 --browser firefox --headless --isolated --ignore-roots --image-responses omit
 ```
 
 Der erste Start lädt das npm-Paket; danach startet der **stdio-MCP-Server** (keine Ausgabe, wartet auf
@@ -84,7 +84,7 @@ den kann der Daemon nicht als Prozess starten (`%1 is not a valid Win32 applicat
 Shim). Ausgabeverzeichnis einmal anlegen:
 
 ```powershell
-npm install -g @playwright/mcp@0.0.87
+npm install -g @playwright/mcp@0.0.88
 New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\sbx-browser\output" | Out-Null
 
 $node = (Get-Command node).Source
@@ -174,7 +174,7 @@ sbx mcp load browser --sandbox <name>
 ```
 
 `--browser` akzeptiert `chromium`, `firefox`, `webkit`, `chrome`, `msedge`. `chrome`/`msedge` nutzen das
-installierte Branded-Browser-Binary; `webkit` braucht `npx -y -p "@playwright/mcp@0.0.87" playwright install webkit`.
+installierte Branded-Browser-Binary; `webkit` braucht `npx -y -p "@playwright/mcp@0.0.88" playwright install webkit`.
 
 > **Nicht gleichzeitig.** Eine Playwright-MCP-Instanz steuert genau **eine** Engine; zwei parallel
 > registrierte Instanzen kollidieren am flachen Gateway-Namespace (identische `browser_*`-Toolnamen →
@@ -203,7 +203,7 @@ Bei non-vision Modell führt `--caps vision` zu Fehlern/Bild-Tokens — dann `om
 | `sbx mcp load browser` scheitert mit `fork/exec …\npx.ps1: %1 is not a valid Win32 application` | `(Get-Command npx).Source` liefert den PowerShell-Shim (`npx.ps1`) bzw. `npx.cmd` — der Daemon kann das nicht starten. **Fix:** `sbx mcp rm browser`, dann `node.exe` + `cli.js` registrieren (Schritt 4). |
 | `mcp-browser:FAIL`, Registrierung `ready` | Server nicht Teil der `--static-mcp`-Menge (beim Erstellen fixiert) → `sbx mcp load browser --sandbox <name>` oder Sandbox neu erstellen. |
 | Erster Check kurz `FAIL`, danach `OK` | Host-Daemon/Firefox kalt gestartet → kurzer Start-Timeout. Erneut prüfen. |
-| Start bricht mit „Executable doesn't exist … firefox" | `npx -y -p "@playwright/mcp@0.0.87" playwright install firefox` (bzw. `… install webkit`) ausführen, oder `--browser msedge`/`chrome` (installiertes Binary). |
+| Start bricht mit „Executable doesn't exist … firefox" | `npx -y -p "@playwright/mcp@0.0.88" playwright install firefox` (bzw. `… install webkit`) ausführen, oder `--browser msedge`/`chrome` (installiertes Binary). |
 | `sbx mcp load browser` scheitert mit `502 … tool "browser_..." collides` | Zwei Browser-Instanzen registriert → nur **eine** `browser`-Registrierung betreiben (siehe Engine-Wechsel). |
 | Klicks/Navigation liefern falsche Seiten | `--isolated`/`--headless` prüfen; Snapshot (`browser_snapshot`) zur Element-Referenz nutzen. |
 
@@ -221,7 +221,7 @@ Bei non-vision Modell führt `--caps vision` zu Fehlern/Bild-Tokens — dann `om
 ## Verifikation
 
 - **Host:** `sbx mcp ls` zeigt `browser`; `sbx mcp inspect browser` zeigt Command/Args (absoluter `npx`-Pfad
-  + `@playwright/mcp@0.0.87`).
+  + `@playwright/mcp@0.0.88`).
 - **Sandbox:** MCP-Handshake `tools/list` enthält `browser_snapshot`; ein Read-Tool
   (`browser_snapshot`) läuft ohne Prompt, eine Aktion (`browser_navigate`) löst den `ask`-Prompt aus;
   `browser_evaluate`/`browser_file_upload` sind `deny`. Der Startup-Check (`mcp-check.sh`) meldet

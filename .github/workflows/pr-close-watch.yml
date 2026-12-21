@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Record unmerged close (non-bot) on the watch issue
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           WATCH_ISSUE: ${{ vars.PR_CLOSE_WATCH_ISSUE || '257' }}
         with:

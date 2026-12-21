@@ -29,8 +29,8 @@ on:
   # (kein Registry-Push — Publizieren bleibt Aufgabe der build-and-publish-*-Workflows).
   workflow_dispatch:
   schedule:
-    # Weekly on Monday at 03:05 UTC, after validate.yml (03:00) has finished.
-    - cron: "5 3 * * 1"
+    # Weekly on Monday at 00:00 UTC (off-peak; cron rollout #297).
+    - cron: "0 0 * * 1"
 
 permissions:
   contents: read
@@ -74,7 +74,7 @@ jobs:
         # force_all. Auf master nutzt dorny/paths-filter `base: master` im
         # Long-lived-Branch-Modus (before..after = genau der gemergte PR-Umfang, #185).
         if: ${{ github.event_name == 'push' }}
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           base: master
           filters: |
@@ -271,7 +271,7 @@ jobs:
         # sbx-Version ist gepinnt (SBX_VERSION), Updates via Renovate
         # (customManager docker/sbx-releases in .github/renovate.json).
         env:
-          SBX_VERSION: v0.56.0
+          SBX_VERSION: v0.57.0
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail

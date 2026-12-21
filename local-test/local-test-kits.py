@@ -211,13 +211,30 @@ SHELL_BASE_IMAGE_EXPECTED = _canonical_shell_base_image()
 OPENCODE_VERSION_RE = re.compile(r"ARG OPENCODE_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
 OPENCODE_BASE_IMAGE_EXPECTED = SHELL_BASE_IMAGE_EXPECTED
 OPENCODE_NPM_LATEST_URL = "https://registry.npmjs.org/opencode-ai/latest"
+# Plugin-Dependencies der OpenCode-v3-Config (Issue #290): exakt gepinnt + Lockfile
+# im Image vorinstalliert, damit der erste TUI-/MCP-Start nicht durch den Proxy
+# bootstrappt (~2-4 min). @opencode-ai/plugin folgt der OPENCODE_VERSION (1.x).
+OPENCODE_V3_PLUGIN_PACKAGE_JSON = "opencode-v3-agent/files/home/.config/opencode/package.json"
+OPENCODE_V3_PLUGIN_PACKAGE_LOCK = "opencode-v3-agent/files/home/.config/opencode/package-lock.json"
+OPENCODE_V3_PLUGIN_DEPS = ("@opencode-ai/plugin", "@opentui/core", "@opentui/solid", "solid-js")
 
 # OpenCode 2 (Issue #266): eigene Image-Linie, CLI aus npm `@opencode/cli` (2.x,
 # Renovate-managed). Gleiche Custom-Workload-Basis; Plugin-/Config-API ist die
-# V2-API (kein V1-Plugin-Code).
+# V2-API (kein V1-Plugin-Code). Issue #306: OpenCode 2 bundelt die Plugin-
+# Dependencies im CLI-Binary; die Config-Dir hat bewusst kein package.json/
+# node_modules (Regression-Check gegen einen erneuten Cold-Bootstrap).
 OPENCODE2_VERSION_RE = re.compile(r"ARG OPENCODE2_VERSION=(?P<v>[0-9]+\.[0-9]+\.[0-9]+)")
 OPENCODE2_BASE_IMAGE_EXPECTED = SHELL_BASE_IMAGE_EXPECTED
 OPENCODE2_NPM_LATEST_URL = "https://registry.npmjs.org/@opencode%2Fcli/latest"
+OPENCODE2_CONFIG_DIR = "opencode2-v3-agent/files/home/.config/opencode"
+
+# Mammouth (Issue #306): Plugin-Dependencies der Config exakt gepinnt + Lockfile
+# im Image vorinstalliert (kein Cold-Bootstrap beim Start). @opencode-ai/plugin
+# entspricht der Upstream-OpenCode-Basis der Mammouth-CLI (1.18.31.2 -> 1.18.31);
+# @opentui/* bleibt auf der von Mammouth gebündelten 0.4.x-Linie.
+MAMMOUTH_PLUGIN_PACKAGE_JSON = "mammouth-agent/files/home/.config/mammouth/package.json"
+MAMMOUTH_PLUGIN_PACKAGE_LOCK = "mammouth-agent/files/home/.config/mammouth/package-lock.json"
+MAMMOUTH_PLUGIN_DEPS = ("@opencode-ai/plugin", "@opentui/core", "@opentui/solid", "solid-js")
 
 # Mammouth (Issue #137/#240): eigenes Image (mammouth-agent/mammouth-agent.dockerfile, v3) — Basis
 # shell-docker-image + Kit-Tooling + Mammouth-CLI. MAMMOUTH_VERSION (CLI-Pin) treibt den Image-Tag;
@@ -307,6 +324,29 @@ PLAYWRIGHT_NPM_URL = "https://registry.npmjs.org/@playwright/mcp/latest"
 MATTPOCOCK_INSTALL_SCRIPT = "opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh"
 MATTPOCOCK_REF_RE = re.compile(r"mattpocock/skills\.git#(?P<ref>v[0-9]+(?:\.[0-9]+)+)")
 MATTPOCOCK_LATEST_URL = "https://api.github.com/repos/mattpocock/skills/releases/latest"
+# Projekt-Setup-Pointer (setup-matt-pocock-skills): Alle 6 always-loaded Profile und
+# context.md muessen den Hinweis auf docs/agents/* + setup-matt-pocock-skills enthalten.
+MATTPOCOCK_PROJECT_SETUP_MARKER = "Matt-Pocock-Skills: Projekt-Konfiguration"
+MATTPOCOCK_PROJECT_SETUP_REQUIRED = (
+    "docs/agents/issue-tracker.md",
+    "docs/agents/triage-labels.md",
+    "docs/agents/domain.md",
+    "setup-matt-pocock-skills",
+)
+MATTPOCOCK_PROJECT_SETUP_FILES = (
+    "opencode-v3-agent/files/home/.config/opencode/AGENTS.md",
+    "opencode2-v3-agent/files/home/.config/opencode/AGENTS.md",
+    "claude-v3-agent/files/home/.claude/CLAUDE.md",
+    "mammouth-agent/files/home/.config/mammouth/AGENTS.md",
+    "mistral-vibe-agent/files/home/.vibe/AGENTS.md",
+    "pi-agent/files/home/.pi/agent/AGENTS.md",
+    "opencode-v3-agent/context.md",
+    "opencode2-v3-agent/context.md",
+    "claude-v3-agent/context.md",
+    "mammouth-agent/context.md",
+    "mistral-vibe-agent/context.md",
+    "pi-agent/context.md",
+)
 
 # Apache Kafka-Distribution: install-tooling.sh laedt den Tarball von dlcdn
 # (haelt nur die aktuellen Releases) mit Fallback auf archive.apache.org (alle
@@ -1358,6 +1398,143 @@ def check_opencode_v3_cli_version():
         pass_(f"opencode-v3 CLI pin up-to-date ({cur}; npm latest {latest or 'n/a'}, bewusst 1.x)")
 
 
+def check_opencode_v3_plugin_deps():
+    """Issue #290: OpenCode-v3-Plugin-Dependencies sind exakt gepinnt, per Lockfile
+    reproduzierbar und im Image vorinstalliert (kein Cold-Bootstrap beim Start)."""
+    cli = _opencode_v3_cli_version()
+    pkg_path = os.path.join(ROOT, OPENCODE_V3_PLUGIN_PACKAGE_JSON)
+    lock_path = os.path.join(ROOT, OPENCODE_V3_PLUGIN_PACKAGE_LOCK)
+    try:
+        with open(pkg_path, encoding="utf-8") as f:
+            pkg = json.load(f)
+    except Exception as e:
+        fail(f"opencode-v3 plugin deps ({OPENCODE_V3_PLUGIN_PACKAGE_JSON} nicht lesbar)", str(e))
+        return
+    deps = pkg.get("dependencies", {}) if isinstance(pkg, dict) else {}
+    problems = []
+    for name in OPENCODE_V3_PLUGIN_DEPS:
+        ver = deps.get(name)
+        if not isinstance(ver, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", ver):
+            problems.append(f"{name}={ver!r} (exakter semver-Pin erwartet)")
+    if cli and deps.get("@opencode-ai/plugin") != cli:
+        problems.append(f"@opencode-ai/plugin {deps.get('@opencode-ai/plugin')!r} != OPENCODE_VERSION {cli}")
+    try:
+        with open(lock_path, encoding="utf-8") as f:
+            lock = json.load(f)
+        lock_packages = lock.get("packages")
+        if not isinstance(lock_packages, dict):
+            raise ValueError("packages fehlt")
+        lock_root = lock_packages.get("", {}).get("dependencies", {})
+    except Exception as e:
+        fail(f"opencode-v3 plugin deps (Lockfile {OPENCODE_V3_PLUGIN_PACKAGE_LOCK} fehlt/ungueltig)", str(e))
+        return
+    if lock_root != {name: deps.get(name) for name in OPENCODE_V3_PLUGIN_DEPS}:
+        problems.append("package-lock.json root dependencies passen nicht zu package.json")
+    for name in OPENCODE_V3_PLUGIN_DEPS:
+        got = lock_packages.get(f"node_modules/{name}", {}).get("version")
+        if got != deps.get(name):
+            problems.append(f"Lockfile {name} {got!r} != Pin {deps.get(name)!r}")
+    dockerfile_path = os.path.join(ROOT, OPENCODE_V3_DOCKERFILE)
+    try:
+        with open(dockerfile_path, encoding="utf-8") as f:
+            dockerfile = f.read()
+    except OSError as e:
+        fail(f"opencode-v3 plugin deps ({OPENCODE_V3_DOCKERFILE} nicht lesbar)", str(e))
+        return
+    if "npm ci --no-audit --no-fund" not in dockerfile or "/home/agent/.config/opencode" not in dockerfile:
+        problems.append(f"{OPENCODE_V3_DOCKERFILE} installiert node_modules nicht per npm ci")
+    if problems:
+        fail("opencode-v3 plugin deps (Issue #290: Pins/Lockfile/Preinstall)", "; ".join(problems))
+    else:
+        pass_(
+            "opencode-v3 plugin deps pinned + locked + preinstalled "
+            f"({', '.join(f'{n}@{deps[n]}' for n in OPENCODE_V3_PLUGIN_DEPS)})"
+        )
+
+
+def check_mammouth_plugin_deps():
+    """Issue #306: Mammouth-Plugin-Dependencies sind exakt gepinnt, per Lockfile
+    reproduzierbar und im Image vorinstalliert (kein Cold-Bootstrap beim Start)."""
+    cli = _mammouth_cli_pin_version()
+    pkg_path = os.path.join(ROOT, MAMMOUTH_PLUGIN_PACKAGE_JSON)
+    lock_path = os.path.join(ROOT, MAMMOUTH_PLUGIN_PACKAGE_LOCK)
+    try:
+        with open(pkg_path, encoding="utf-8") as f:
+            pkg = json.load(f)
+    except Exception as e:
+        fail(f"mammouth plugin deps ({MAMMOUTH_PLUGIN_PACKAGE_JSON} nicht lesbar)", str(e))
+        return
+    deps = pkg.get("dependencies", {}) if isinstance(pkg, dict) else {}
+    problems = []
+    for name in MAMMOUTH_PLUGIN_DEPS:
+        ver = deps.get(name)
+        if not isinstance(ver, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", ver):
+            problems.append(f"{name}={ver!r} (exakter semver-Pin erwartet)")
+    if cli:
+        cli_line = ".".join(cli.split(".")[:2])
+        plugin_ver = deps.get("@opencode-ai/plugin")
+        if not (isinstance(plugin_ver, str) and plugin_ver.startswith(f"{cli_line}.")):
+            problems.append(
+                f"@opencode-ai/plugin {plugin_ver!r} nicht auf der Mammouth-Upstream-Linie "
+                f"{cli_line}.x (CLI {cli})"
+            )
+    try:
+        with open(lock_path, encoding="utf-8") as f:
+            lock = json.load(f)
+        lock_packages = lock.get("packages")
+        if not isinstance(lock_packages, dict):
+            raise ValueError("packages fehlt")
+        lock_root = lock_packages.get("", {}).get("dependencies", {})
+    except Exception as e:
+        fail(f"mammouth plugin deps (Lockfile {MAMMOUTH_PLUGIN_PACKAGE_LOCK} fehlt/ungueltig)", str(e))
+        return
+    if lock_root != {name: deps.get(name) for name in MAMMOUTH_PLUGIN_DEPS}:
+        problems.append("package-lock.json root dependencies passen nicht zu package.json")
+    for name in MAMMOUTH_PLUGIN_DEPS:
+        got = lock_packages.get(f"node_modules/{name}", {}).get("version")
+        if got != deps.get(name):
+            problems.append(f"Lockfile {name} {got!r} != Pin {deps.get(name)!r}")
+    dockerfile_path = os.path.join(ROOT, MAMMOUTH_DOCKERFILE)
+    try:
+        with open(dockerfile_path, encoding="utf-8") as f:
+            dockerfile = f.read()
+    except OSError as e:
+        fail(f"mammouth plugin deps ({MAMMOUTH_DOCKERFILE} nicht lesbar)", str(e))
+        return
+    if "npm ci --no-audit --no-fund" not in dockerfile or "/home/agent/.config/mammouth" not in dockerfile:
+        problems.append(f"{MAMMOUTH_DOCKERFILE} installiert node_modules nicht per npm ci")
+    if problems:
+        fail("mammouth plugin deps (Issue #306: Pins/Lockfile/Preinstall)", "; ".join(problems))
+    else:
+        pass_(
+            "mammouth plugin deps pinned + locked + preinstalled "
+            f"({', '.join(f'{n}@{deps[n]}' for n in MAMMOUTH_PLUGIN_DEPS)})"
+        )
+
+
+def check_opencode2_no_plugin_bootstrap():
+    """Issue #306: OpenCode 2 bundelt die Plugin-Dependencies im CLI-Binary; die
+    Config-Dir darf kein package.json/Lockfile/node_modules mitbringen, sonst
+    würde der erste Start wieder einen Cold-Bootstrap auslösen."""
+    config_dir = os.path.join(ROOT, OPENCODE2_CONFIG_DIR)
+    problems = []
+    if not os.path.isdir(config_dir):
+        problems.append(f"{OPENCODE2_CONFIG_DIR} fehlt")
+    else:
+        for dirpath, dirnames, filenames in os.walk(config_dir):
+            rel = os.path.relpath(dirpath, ROOT)
+            if "node_modules" in dirnames:
+                problems.append(f"{rel}/node_modules vorhanden (unerwartet)")
+                dirnames.remove("node_modules")
+            for name in ("package.json", "package-lock.json"):
+                if name in filenames:
+                    problems.append(f"{rel}/{name} vorhanden (unerwartet)")
+    if problems:
+        fail("opencode2 plugin bootstrap guard (Issue #306: kein package.json/node_modules)", "; ".join(problems))
+    else:
+        pass_("opencode2 plugin bootstrap guard (no package.json/node_modules; deps bundled in CLI)")
+
+
 def check_opencode2_cli_version():
     """Prueft den OpenCode-2-CLI-Pin (2.x) des opencode2-v3-Workloads:
     - BASE_IMAGE ist die von Docker empfohlene Custom-Workload-Basis
@@ -1714,6 +1891,30 @@ def check_mattpocock_skills_update():
         pass_(f"mattpocock skills up-to-date (Pin v{pin}, latest v{latest})")
 
 
+def check_mattpocock_project_setup_pointer():
+    """Drift-Check: alle 6 always-loaded Profile und context.md enthalten den
+    Projekt-Setup-Pointer (docs/agents/* + setup-matt-pocock-skills)."""
+    missing = []
+    for rel in MATTPOCOCK_PROJECT_SETUP_FILES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            missing.append(f"{rel} (fehlt)")
+            continue
+        text = _read_text(path)
+        if MATTPOCOCK_PROJECT_SETUP_MARKER not in text or any(
+            token not in text for token in MATTPOCOCK_PROJECT_SETUP_REQUIRED
+        ):
+            missing.append(rel)
+    if missing:
+        fail(
+            "Matt-Pocock project setup pointer fehlt in: " + ", ".join(missing),
+            "Alle 6 Kit-Profile + context.md auf den Projekt-Setup-Hinweis "
+            "(docs/agents, setup-matt-pocock-skills) angleichen",
+        )
+    else:
+        pass_("Matt-Pocock project setup pointer in allen 6 Profilen + context.md")
+
+
 def _kafka_pin():
     """(KAFKA_VER, KAFKA_SCALA_VER) aus install-tooling.sh, oder (None, None)."""
     path = os.path.join(ROOT, KAFKA_INSTALL_SCRIPT)
@@ -1770,6 +1971,9 @@ def _run_offline_checks():
     info("==> sandbox-kit/ scripts drift (gemeinsame Teile, Issue #246)")
     check_sandbox_kit_drift()
     print()
+    info("==> Matt-Pocock Projekt-Setup-Pointer (6 Kit-Profile + context.md)")
+    check_mattpocock_project_setup_pointer()
+    print()
     info("==> MCP permissions sync (permissions.yaml -> 6 Agent-Configs + Deny-Report)")
     check_mcp_permissions_sync()
     print()
@@ -1778,6 +1982,13 @@ def _run_offline_checks():
     print()
     info("==> network-policy.md sync (generated from kit descriptors)")
     check_network_policy_md()
+    print()
+    info("==> OpenCode-v3/Mammouth Plugin-Dependencies (Pins, Lockfile, Preinstall)")
+    check_opencode_v3_plugin_deps()
+    check_mammouth_plugin_deps()
+    print()
+    info("==> OpenCode-2 Plugin-Bootstrap-Guard (kein package.json/node_modules)")
+    check_opencode2_no_plugin_bootstrap()
     print()
     if failed:
         print(_color("31", f"DRIFT-CHECKS FEHLGESCHLAGEN: {len(failed)} Check(s)"))
@@ -1921,8 +2132,14 @@ def main():
         info("==> OpenCode-v3 Base/CLI-Check (shell-docker-image + OPENCODE_VERSION, 1.x)")
         check_opencode_v3_cli_version()
         print()
+        info("==> OpenCode-v3 Plugin-Dependencies (Issue #290: Pins, Lockfile, Preinstall im Image)")
+        check_opencode_v3_plugin_deps()
+        print()
         info("==> OpenCode-2 Base/CLI-Check (shell-docker-image + OPENCODE2_VERSION, 2.x)")
         check_opencode2_cli_version()
+        print()
+        info("==> OpenCode-2 Plugin-Bootstrap-Guard (Issue #306: kein package.json/node_modules)")
+        check_opencode2_no_plugin_bootstrap()
         print()
         info("==> Claude-v3 Base/CLI-Check (shell-docker-image + CLAUDE_VERSION, npm @anthropic-ai/claude-code)")
         check_claude_v3_cli_version()
@@ -1932,6 +2149,9 @@ def main():
         print()
         info("==> Mammouth-CLI Version Update-Check (GitHub Release)")
         check_mammouth_cli_update()
+        print()
+        info("==> Mammouth Plugin-Dependencies (Issue #306: Pins, Lockfile, Preinstall im Image)")
+        check_mammouth_plugin_deps()
         print()
         info("==> Mistral-Vibe Version Update-Check (PyPI + Image-Tag + Custom-Workload-Basis)")
         check_vibe_cli_update()
@@ -1956,6 +2176,9 @@ def main():
         print()
         info("==> Matt-Pocock-Skills Version Update-Check (GitHub Release + Pin)")
         check_mattpocock_skills_update()
+        print()
+        info("==> Matt-Pocock Projekt-Setup-Pointer (6 Kit-Profile + context.md)")
+        check_mattpocock_project_setup_pointer()
         print()
         info("==> Apache-Kafka-Distro Verfuegbarkeit (Tarball auf dlcdn ODER archive.apache.org)")
         check_kafka_distro_availability()
@@ -2017,14 +2240,14 @@ def main():
             "kit": os.path.join(ROOT, "opencode-v3-agent"),
             "model": "deepseek/deepseek-flash",
             "config_label": "opencode-v3 config (default model, gateway, permissions, CLI)",
-            "config": 'test -f ~/.config/opencode/opencode.jsonc && grep -q "deepseek/deepseek-flash" ~/.config/opencode/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/opencode/opencode.jsonc && opencode --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c deepseek/deepseek-flash ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }',
+            "config": 'test -f ~/.config/opencode/opencode.jsonc && grep -q "deepseek/deepseek-flash" ~/.config/opencode/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/opencode/opencode.jsonc && test -f ~/.config/opencode/package-lock.json && test -f ~/.config/opencode/node_modules/@opencode-ai/plugin/package.json && test -f ~/.config/opencode/node_modules/@opentui/solid/package.json && opencode --version >/dev/null 2>&1 && echo CONFIG-OK || { echo "MODEL=$(grep -c deepseek/deepseek-flash ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; echo "DEPS=$(test -f ~/.config/opencode/node_modules/@opencode-ai/plugin/package.json && echo present || echo MISSING)"; echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }',
         },
         {
             "name": "kit-test-opencode2",
             "agent": "opencode2",
             "kit": os.path.join(ROOT, "opencode2-v3-agent"),
             "model": "deepseek/deepseek-flash",
-            "config_label": "opencode2 config (default model, V2 permissions, mcp.servers, V2 plugins, cli.json, CLI)",
+            "config_label": "opencode2 config (default model, V2 permissions, mcp.servers, V2 plugins, cli.json, no plugin bootstrap, CLI)",
             "config": (
                 'test -f ~/.config/opencode/opencode.jsonc '
                 '&& grep -q "deepseek/deepseek-flash" ~/.config/opencode/opencode.jsonc '
@@ -2035,6 +2258,9 @@ def main():
                 '&& test -f ~/.config/opencode/plugins/startup-checks/index.js '
                 '&& test -f ~/.config/opencode/cli.json '
                 '&& test -f ~/.config/opencode/tui-plugins/startup-checks-tui/tui.tsx '
+                '&& test ! -e ~/.config/opencode/package.json '
+                '&& test ! -e ~/.config/opencode/package-lock.json '
+                '&& test ! -d ~/.config/opencode/node_modules '
                 '&& opencode --version >/dev/null 2>&1 '
                 '&& opencode --version | grep -q "v2[.]" '
                 '&& echo CONFIG-OK '
@@ -2043,6 +2269,7 @@ def main():
                 'echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; '
                 'echo "CODEMODE=$(grep -c codemode ~/.config/opencode/opencode.jsonc 2>/dev/null || echo 0)"; '
                 'echo "CLIJSON=$(test -f ~/.config/opencode/cli.json && echo 1 || echo 0)"; '
+                'echo "BOOTSTRAP=$(test -e ~/.config/opencode/package.json -o -e ~/.config/opencode/package-lock.json -o -d ~/.config/opencode/node_modules && echo PRESENT || echo ABSENT)"; '
                 'echo "CLI=$(opencode --version 2>/dev/null || echo MISSING)"; exit 1; }'
             ),
         },
@@ -2059,7 +2286,8 @@ def main():
             "agent": "mammouth",
             "kit": os.path.join(ROOT, "mammouth-agent"),
             "model": "deepseek/deepseek-flash",
-            "config": 'grep -q "deepseek/deepseek-flash" ~/.config/mammouth/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/mammouth/opencode.jsonc && ! grep -q "host.docker.internal:64342" ~/.config/mammouth/opencode.jsonc && echo CONFIG-OK || { echo "MODEL=$(jq -r .model ~/.config/mammouth/opencode.jsonc 2>/dev/null || echo UNKNOWN)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/mammouth/opencode.jsonc 2>/dev/null || echo 0)"; echo "DIRECT=$(grep -c host.docker.internal:64342 ~/.config/mammouth/opencode.jsonc 2>/dev/null || echo 0)"; exit 1; }',
+            "config_label": "mammouth config (default model, gateway, plugin deps preinstalled)",
+            "config": 'grep -q "deepseek/deepseek-flash" ~/.config/mammouth/opencode.jsonc && grep -q "mcp-gateway_analyze_calls" ~/.config/mammouth/opencode.jsonc && ! grep -q "host.docker.internal:64342" ~/.config/mammouth/opencode.jsonc && test -f ~/.config/mammouth/package-lock.json && test -f ~/.config/mammouth/node_modules/@opencode-ai/plugin/package.json && test -f ~/.config/mammouth/node_modules/@opentui/solid/package.json && test -f ~/.config/mammouth/node_modules/solid-js/package.json && echo CONFIG-OK || { echo "MODEL=$(jq -r .model ~/.config/mammouth/opencode.jsonc 2>/dev/null || echo UNKNOWN)"; echo "GW=$(grep -c mcp-gateway_analyze_calls ~/.config/mammouth/opencode.jsonc 2>/dev/null || echo 0)"; echo "DIRECT=$(grep -c host.docker.internal:64342 ~/.config/mammouth/opencode.jsonc 2>/dev/null || echo 0)"; echo "DEPS=$(test -f ~/.config/mammouth/node_modules/@opencode-ai/plugin/package.json && echo present || echo MISSING)"; exit 1; }',
             "run_checks": True,
             "checks_tool": "mammouth",
         },
@@ -2624,6 +2852,21 @@ def main():
                 pass_(f"MCP client wiring ({label})")
             else:
                 sfail(f"MCP client wiring ({label})", f"status={mcp_tokens.get(token)}; {out.strip()}")
+
+        # Issue #306: OpenCode 2 bundles its plugin deps in the CLI binary. After
+        # a real `mcp list` run, the config dir must still have no package.json/
+        # node_modules (any runtime install would be a cold-bootstrap regression).
+        if s["agent"] == "opencode2":
+            c2, out = exec_sandbox(
+                s["name"],
+                "test ! -e ~/.config/opencode/package.json && "
+                "test ! -e ~/.config/opencode/package-lock.json && "
+                "test ! -d ~/.config/opencode/node_modules && echo NO-BOOTSTRAP-OK",
+            )
+            if c2 == 0 and "NO-BOOTSTRAP-OK" in out:
+                pass_("opencode2 no runtime plugin bootstrap (no package.json/node_modules)")
+            else:
+                sfail("opencode2 no runtime plugin bootstrap (unexpected package.json/node_modules)", out)
 
         if not args.keep:
             if len(failed) > failed_before:

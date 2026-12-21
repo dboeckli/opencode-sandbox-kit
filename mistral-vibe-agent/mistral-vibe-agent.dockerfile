@@ -24,10 +24,10 @@
 # (nightly rebuilds) — Node/npm, Python and the Docker CLI/compose/buildx come from it (Issue #254).
 # ARG VIBE_VERSION is the Mistral Vibe pin (Renovate, PyPI mistral-vibe).
 
-ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261206-c279c9da843e51b135a5be3750ffcdf8078485b4@sha256:03660a3212b09b69e60ce071600b61a77b1e97a7467249215b2957c6ca3b8789
+ARG BASE_IMAGE=docker.io/sbx/shell-docker-image:20261216-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:acdaac118191ea782e4a8e566935c66eb782349eee80853c1b40f0a86c1314ac
 FROM ${BASE_IMAGE}
 
-ARG VIBE_VERSION=3.2.3
+ARG VIBE_VERSION=3.2.7
 
 USER root
 
@@ -81,7 +81,7 @@ RUN rm -rf /usr/local/java \
 RUN set -e; \
     for attempt in 1 2 3; do \
       if npm_config_bin_links=true npm install -g ctx7 skills prettier renovate @usebruno/cli@4.4.0 \
-           @modelcontextprotocol/inspector@2.19.0; then \
+           @modelcontextprotocol/inspector@2.20.0; then \
         break; \
       fi; \
       if [ "${attempt}" = "3" ]; then exit 1; fi; \

@@ -4,8 +4,8 @@ on:
   push:
   pull_request:
   schedule:
-    # Nightly at 03:00 UTC; e2e.yml runs at 03:05 so validation finishes first.
-    - cron: "0 3 * * *"
+    # Every 2 days (even days) at 18:00 UTC (cron rollout #297).
+    - cron: "0 18 2-31/2 * *"
 
 jobs:
   validate:
@@ -26,7 +26,7 @@ jobs:
         # sbx-Version ist gepinnt (SBX_VERSION), Updates via Renovate
         # (customManager docker/sbx-releases in .github/renovate.json).
         env:
-          SBX_VERSION: v0.56.0
+          SBX_VERSION: v0.57.0
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -236,7 +236,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
       - name: Install PyYAML

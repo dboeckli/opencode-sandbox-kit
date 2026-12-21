@@ -7,7 +7,7 @@ der Sandbox **ohne offenen `2375`-Port** (siehe #71).
 ([`ckreiling/mcp-server-docker`](https://github.com/ckreiling/mcp-server-docker), Python) — fuer die
 Buildx-Abfragen (`docker_buildx_list`/`docker_buildx_history`/`docker_buildx_logs`, Issue #250) der Fork
 [`dboeckli/mcp-server-docker`](https://github.com/dboeckli/mcp-server-docker), gestartet aus dem
-PyPI-Wheel `mcp-server-docker-dboeckli==0.14.0` (Distribution ≠ Command-Name, Issue #286). Der Server wird
+PyPI-Wheel `mcp-server-docker-dboeckli==0.17.0` (Distribution ≠ Command-Name, Issue #286). Der Server wird
 **host-seitig via `uvx`** gestartet und beim **sbx MCP Gateway** registriert (`sbx mcp add --command …`). Die Sandbox spricht ausschließlich MCP; der direkte `2375`-Port entfällt
 aus der Netzwerk-Allowlist. Muster wie beim Kubernetes-MCP (Issue #40).
 
@@ -54,7 +54,7 @@ uvx --version
 ## 2. Server-Starttest
 
 ```powershell
-uvx --from "mcp-server-docker-dboeckli==0.14.0" mcp-server-docker
+uvx --from "mcp-server-docker-dboeckli==0.17.0" mcp-server-docker
 ```
 
 Der erste Start lädt das Wheel von PyPI (kein Git-Clone/venv-Build); danach startet der
@@ -62,7 +62,7 @@ Der erste Start lädt das Wheel von PyPI (kein Git-Clone/venv-Build); danach sta
 erscheinen. Das ist **normal** (der Server blockiert auf stdin; die Unterbrechung wird nicht
 abgefangen) und kein Fehler.
 
-> **PyPI-Pin (`mcp-server-docker-dboeckli==0.14.0`):** Der Server startet aus dem veröffentlichten Wheel
+> **PyPI-Pin (`mcp-server-docker-dboeckli==0.17.0`):** Der Server startet aus dem veröffentlichten Wheel
 > (kein Git-Clone/venv-Build mehr; Issue #286). Wichtig: **Distribution ≠ Command** — PyPI
 > `mcp-server-docker` gehört zum Upstream und endet bei `0.3.0`; ein bloßes `uvx mcp-server-docker`
 > liefert daher die alte Upstream-Version **ohne** `buildx_*`. Deshalb immer
@@ -82,11 +82,36 @@ abgefangen) und kein Fehler.
 >   Antwort `status: ok|degraded` inkl. Server-/Docker-Version, Latenz und redigierten Fehlern statt Exception;
 >   bleibt unter `--read-only` verfügbar).
 > - **0.14.0** — neue Write-/Prune-Tools: `docker_container_exec` (argv im laufenden Container, 1–300 s
->   Timeout, Output auf die letzten 20 KiB gekappt, kein Shell/TTY; bleibt unter `--disable-destructive`
->   verfügbar), `docker_buildx_build` (startet Buildx-Builds, liefert `buildx.build.ref` für
+>   Timeout, Output auf die letzten 20 KiB gekappt, kein Shell/TTY; seit 0.16.0 destruktiv),
+>   `docker_buildx_build` (startet Buildx-Builds, liefert `buildx.build.ref` für
 >   `docker_buildx_logs`) und die Prune-Tools `docker_system_prune`, `docker_container_prune`,
 >   `docker_image_prune`, `docker_volume_prune`, `docker_buildx_prune` (geben Platz frei, `destructiveHint`).
 >   `docker_build_image`/`docker_pull_image` haben jetzt begrenzte Timeouts + Progress-Ausgabe.
+> - **0.15.0** — Read-only-Compose-Tools: `docker_compose_ps` (Projekt-Container, `all` auch gestoppte),
+>   `docker_compose_config` (aufgelöste `config --format json`; `services.*.environment` und
+>   `services.*.build.args` redigiert) und `docker_compose_logs` (begrenztes `{logs, truncated, bytes}`,
+>   letzte 20 KiB); alle drei akzeptieren `files` und/oder `project`, bleiben unter `--read-only`
+>   verfügbar. Voraussetzung: Compose-Plugin auf dem Host; Host-Pfad-Limitation (sandbox-seitige Pfade
+>   sind für den Host-Server nicht sichtbar). Tool-Stand **47 / 26 / 36**.
+> - **0.15.1** — `docker_compose_logs` akzeptiert `files`/`project` wie die anderen Compose-Tools;
+>   `docker_recreate_container` lehnt explizites `detach` bei `preserve_configuration=true` ab, Legacy
+>   `detach=false` liefert `{mode, output, truncated, bytes}`; `docker_container_health` kappt das
+>   Health-Log auf 500 Zeichen; `server.py` in Module aufgeteilt (Facade bleibt).
+> - **0.16.0** — Compose-Lifecycle `docker_compose_up` (detached, optional `services`/`build`),
+>   `docker_compose_down` (`volumes` opt-in, **destruktiv**) und `docker_compose_pull`; Docker-Tools
+>   `docker_network_prune` (**destruktiv**), `docker_network_connect`, `docker_network_disconnect`,
+>   `docker_image_tag`, `docker_container_commit`, `docker_container_pause`/`docker_container_unpause`;
+>   Prune-Filter (`label`/`until`) für Container/Image/Volume/Netzwerk und `docker_image_prune(all=true)`;
+>   `docker_push_image` streamt `{output, truncated, bytes}` + `timeout_seconds`; Compose-CLI-Timeouts;
+>   erweiterte `docker_compose_config`-Redaction (Labels, Command/Entrypoint, Secret-Referenzen/
+>   -Definitionen, `x-*`); globale Fehler-Redaction (Credentials, Sockets, Zertifikatspfade, `DOCKER_*`);
+>   **Destructive-Gating verschärft:** `docker_build_image` und `docker_container_exec` sind jetzt
+>   destruktiv (fehlen unter `--disable-destructive`/`--read-only`); begrenzte Outputs (Buildx-Logs/
+>   Inspect, Container-Logs-Resource, Health-Log-Truncation-Marker), Buildx-du-Fehler je Builder,
+>   Sub-Sekunden-Events-Fenster, Compose-Log-Tail-Clamping, explizites `detach`/`auto_remove`-Reject im
+>   Recreate-Preserve-Mode. Tool-Stand **57 / 26 / 42**.
+> - **0.17.0** — Buildx-Lifecycle `docker_buildx_create`, `docker_buildx_use`, `docker_buildx_rm`
+>   (`rm` **destruktiv**, safety-gated); Tool-Stand **60 / 26 / 44**.
 
 ## MCP-Registry-Eintrag (`registry.modelcontextprotocol.io`)
 
@@ -104,7 +129,7 @@ Validate-Check).
   Kit-Pin (PyPI-Wheel).
 - **Publish:** seit 0.12.0 automatisch aus dem Release-Workflow (`registry-publish.yml`,
   `workflow_run`-Gate nach erfolgreichen Tag-Builds) — kein manuelles `mcp-publisher` mehr. Der Eintrag
-  trägt dieselbe Version wie PyPI/OCI (aktuell `0.14.0`; OCI ab 0.12.1 auch `linux/arm64`).
+  trägt dieselbe Version wie PyPI/OCI (aktuell `0.17.0`; OCI ab 0.12.1 auch `linux/arm64`).
 
 > **Sandbox-Zugriff:** `registry.modelcontextprotocol.io` steht in der Netzwerk-Allowlist aller
 > Agent-Kits (Issue #340) — die Abfrage funktioniert direkt aus der Sandbox (dort `curl`, nicht
@@ -149,7 +174,7 @@ Absoluten `uvx`-Pfad ermitteln:
 Server registrieren:
 
 ```powershell
-sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"
+sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker"
 ```
 
 Registrierung prüfen:
@@ -171,7 +196,7 @@ sbx mcp inspect docker
 Alternativ ohne `uvx`-Shim:
 
 ```powershell
-sbx mcp add docker --command (Get-Command uv).Source --args "tool,run,--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"
+sbx mcp add docker --command (Get-Command uv).Source --args "tool,run,--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker"
 ```
 
 ### Bestehende Registrierung umstellen
@@ -186,7 +211,7 @@ sbx mcp rm docker
 Dann den Fork registrieren:
 
 ```powershell
-sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"
+sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker"
 ```
 
 Laufende Sandbox nachladen (die `--static-mcp`-Menge ist beim Erstellen fixiert) bzw. neu erstellen:
@@ -197,15 +222,15 @@ sbx mcp load docker --sandbox <name>
 
 ### Tool-Aktivierung (Server-seitig, ab 0.12.0)
 
-Der Server registriert standardmäßig alle **44** Tools; seit 0.12.0 lässt sich das schon bei der
+Der Server registriert standardmäßig alle **60** Tools; seit 0.12.0 lässt sich das schon bei der
 Registrierung einschränken. Ein gefiltertes Tool fehlt in `tools/list` und ein Aufruf liefert
 `Unknown tool`:
 
 | Modus | Flag | Tools |
 |-------|------|-------|
-| Default | – | 44 |
-| Keine destruktiven | `--disable-destructive` (Alias `--no-destructive`) | 33 — ohne `docker_remove_container`, `docker_remove_image`, `docker_remove_network`, `docker_remove_volume`, `docker_recreate_container`, `docker_buildx_build`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`, `docker_system_prune`, `docker_buildx_prune` |
-| Read-only | `--read-only` | 23 — nur Tools mit `readOnlyHint=true` (inkl. `docker_status`) |
+| Default | – | 60 |
+| Keine destruktiven | `--disable-destructive` (Alias `--no-destructive`) | 44 — ohne die 16 destruktiven Tools: `docker_remove_container`, `docker_remove_image`, `docker_remove_network`, `docker_remove_volume`, `docker_recreate_container`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`, `docker_network_prune`, `docker_system_prune`, `docker_buildx_prune`, `docker_buildx_build`, `docker_buildx_rm`, `docker_build_image`, `docker_container_exec`, `docker_compose_down` |
+| Read-only | `--read-only` | 26 — nur Tools mit `readOnlyHint=true` (inkl. `docker_status`, Compose-Inspektion `docker_compose_ps`/`_config`/`_logs` und Buildx-Inspektion) |
 
 - `--read-only` ist strenger und gewinnt, wenn beide Flags gesetzt sind.
 - Pro Tool: `--enable-tools <name>` (übersteuert den Modus, wiederholbar) und `--disable-tools <name>`;
@@ -217,14 +242,14 @@ Registrierung einschränken. Ein gefiltertes Tool fehlt in `tools/list` und ein 
   **wiederholtes Flag** angeben — Kommas trennen die Prozess-Argumente, nicht die Tool-Liste:
 
 ```powershell
-# read-only (23 Tools)
-sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker,--read-only"
+# read-only (26 Tools)
+sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker,--read-only"
 
-# ohne destruktive Tools (33), zusätzlich docker_stop_container gesperrt
-sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker,--disable-destructive,--disable-tools,docker_stop_container"
+# ohne destruktive Tools (44), zusätzlich docker_stop_container gesperrt
+sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker,--disable-destructive,--disable-tools,docker_stop_container"
 ```
 
-> **Kit-Default bleibt „alle 44“ + Gateway-Whitelist.** Die Write-Tools bleiben so über die `ask`-Regeln
+> **Kit-Default bleibt „alle 60“ + Gateway-Whitelist.** Die Write-Tools bleiben so über die `ask`-Regeln
 > einzeln freigebbar. Der Server-Filter ist eine **harte** Grenze (Tool existiert nicht), die
 > Gateway-Whitelist nur eine Agent-Guardrail (Issue #229); beides ist kombinierbar. `--read-only` im
 > Server nimmt dem Agenten allerdings die `ask`-Freigabe für Write-Tools komplett.
@@ -262,6 +287,27 @@ Read-only-Docker-Tools = `allow`, Write/Exec = `ask` (Vibe/Pi: `deny`, kein Prom
 > One-Shot-Snapshot); die Resource `docker://containers/{container_id}/stats` bleibt daneben bestehen.
 > Deshalb steht `docker_container_stats` zu Recht in der `allow`-Liste oben.
 
+### Tool-Curation (lazy-Gruppen, Kit)
+
+Der sbx MCP Gateway bewirbt nicht alle 60 Tools sofort: Der Kit-Curation-Proxy teilt die
+Docker-Tools in vier **lazy** Gruppen (in `permissions.yaml`, kanonisch; Katalog in
+`tools/mcp-policy.json`) — keine Docker-Gruppe ist `default`, alle werden erst per
+`curator_enable_group <name>` beworben und mit `curator_disable_group <name>` wieder freigegeben
+(`curator_list_groups` zeigt den Stand):
+
+| Gruppe | Tools | Inhalt |
+|--------|------:|--------|
+| `docker` | 18 | Kern/read-only: `docker_status`, `docker_version`, `docker_system_df`/`_info`, `docker_list_*`, `docker_container_inspect`/`_processes`/`_stats`/`_health`, `docker_network_inspect`, `docker_volume_inspect`, `docker_image_inspect`/`_history`, `docker_fetch_container_logs`, `docker_events_list` (`allow`) |
+| `docker-compose` | 6 | `docker_compose_*`: Inspektion `ps`/`config`/`logs` (`allow`), Lifecycle `up`/`pull`/`down` (`ask`) |
+| `docker-buildx` | 10 | `docker_buildx_*`: Inspektion `list`/`history`/`logs`/`du`/`inspect` (`allow`), Lifecycle `create`/`use`/`build`/`rm`/`prune` (`ask`) |
+| `docker-write` | 26 | Catch-all `docker_*` für alle übrigen Write-/Destruktive-Tools (`ask`; Vibe/Pi effektiv `deny`) |
+
+Die Reihenfolge in `permissions.yaml` zählt: die spezifischen Gruppen (`docker-compose`,
+`docker-buildx`) stehen vor `docker` und vor dem breiten Catch-all `docker-write`; ein neues,
+noch nicht eingeordnetes `docker_*`-Tool landet bis zur Einordnung in `docker-write`. Der
+Effekt (`allow`/`ask`) kommt aus den `rules` in `permissions.yaml` (generiert via
+`tools/gen-mcp-permissions.py`).
+
 ## Variante 2 — containerisiert (optional)
 
 Statt `uvx` den Server als Container starten (Host-Docker via Socket-Mount):
@@ -279,7 +325,7 @@ sbx mcp add docker --command (Get-Command docker).Source --args "run,-i,--rm,-v,
 
 | Symptom | Ursache / Fix |
 |---------|---------------|
-| `mcp-docker:FAIL` in der Sandbox (Startup-Check/Sidebar), aber `mcp-k8s:OK` | Der Gateway-Prozess findet `uvx` nicht (Daemon-PATH ≠ Terminal-PATH). **Fix:** mit absolutem Pfad neu registrieren (`sbx mcp rm docker`, dann `sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"`), danach `sbx mcp load docker --sandbox <name>` bzw. Sandbox neu erstellen. |
+| `mcp-docker:FAIL` in der Sandbox (Startup-Check/Sidebar), aber `mcp-k8s:OK` | Der Gateway-Prozess findet `uvx` nicht (Daemon-PATH ≠ Terminal-PATH). **Fix:** mit absolutem Pfad neu registrieren (`sbx mcp rm docker`, dann `sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker"`), danach `sbx mcp load docker --sandbox <name>` bzw. Sandbox neu erstellen. |
 | `mcp-docker:FAIL` mit Diagnostic `"status":"degraded"` (stderr) | Der MCP-Server läuft, aber der **Host-Docker-Daemon** ist nicht erreichbar (z. B. Docker Desktop gestoppt). Seit 0.13.0 prüft der Startup-Check das über das Read-only-Tool `docker_status` (Status `ok`/`degraded`, 2 s Timeout). Docker Desktop starten, Check erneut ausführen. |
 | `sbx mcp load docker` scheitert mit `502 … tool "events_list" … collides with an existing tool already registered for server "k8s"` | Auf dem Host läuft noch **0.7.0** mit unpräfixierten Tool-Namen. **Fix:** auf den Pin neu registrieren (`sbx mcp rm docker` + `add …==<pin>`, siehe oben) und `sbx mcp load docker --sandbox <name>`; erst danach `mcp-docker:OK` erwarten. |
 | `sbx mcp add` ok, aber keine Docker-Tools im `tools/list` | Server ist nicht Teil der `--static-mcp`-Menge der Sandbox (Set ist beim Erstellen fixiert) → `sbx mcp load docker --sandbox <name>` oder neu erstellen. |
@@ -298,7 +344,7 @@ sbx mcp add docker --command (Get-Command docker).Source --args "run,-i,--rm,-v,
 
 ## Verifikation
 
-- **Host:** `sbx mcp ls` zeigt `docker`; `sbx mcp inspect docker` zeigt Command/Args (absoluter `uvx`-Pfad + `mcp-server-docker-dboeckli==0.14.0`).
+- **Host:** `sbx mcp ls` zeigt `docker`; `sbx mcp inspect docker` zeigt Command/Args (absoluter `uvx`-Pfad + `mcp-server-docker-dboeckli==0.17.0`).
 - **Sandbox:** MCP-Handshake `tools/list` enthält die Docker-Tools (`docker_list_containers`, …); ein
   Read-Tool (`docker_list_containers`) läuft ohne Prompt, ein Write-Tool (`docker_run_container`) löst den
   `ask`-Prompt aus. Der Startup-Check (`mcp-check.sh`) ruft seit 0.13.0 `docker_status` auf: `mcp-docker:OK`

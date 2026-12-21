@@ -63,7 +63,7 @@ flowchart LR
 | Profil | Tools | Verhalten |
 |--------|------:|-----------|
 | **default** (immer an) | core/nav ≈ 22, curator | direkt im Tool-Menü des Agenten |
-| **lazy** | debugger, db, inspections, k8s, docker, browser | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`), wieder freigebbar mit `curator_disable_group(name)` |
+| **lazy** | debugger, db, inspections, k8s, docker (Kern/read-only), docker-compose, docker-buildx, docker-write, browser | erst nach `curator_enable_group(name)` (via `notifications/tools/list_changed`), wieder freigebbar mit `curator_disable_group(name)` |
 | **never** | notebook, coverage, chrome, profiler, observability, gateway-meta | werden nie angeboten |
 
 `permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt
@@ -480,8 +480,8 @@ Einmalig host-seitig registrieren, dann die Sandbox mit `--static-mcp` erzeugen:
 |--------|------|--------------------------------------|
 | **IntelliJ MCP** | IntelliJ IDEA (JetBrains MCP Server, Port `64615` seit IDEA 2026.2.2, Endpoint `/stream`) | `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check` |
 | **Kubernetes** | `kubernetes-mcp-server` (voller Umfang, Toolsets `core,config,helm`; keine Sandbox-Credentials) | `sbx mcp add k8s --command "$env:USERPROFILE\.local\bin\kubernetes-mcp-server.exe" --args "--config,$env:USERPROFILE\.config\kubernetes-mcp-server\config.toml"` |
-| **Docker** | `dboeckli/mcp-server-docker`-Fork als PyPI-Wheel (`mcp-server-docker-dboeckli==0.14.0`: steuert den Host-Docker-Daemon + Docker-/Buildx-Introspektion, alle Tools mit `docker_`-Präfix, Listen-Tools `format=summary\|full`, Logs auf 20 KiB gekappt, `docker_recreate_container` mit `preserve_configuration`, `docker_status`-Health-Probe, seit 0.14.0 `docker_container_exec`/`docker_buildx_build`/Prune-Tools mit Timeouts, Issue #250/#286) | `sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.14.0,mcp-server-docker"` |
-| **Browser** | Playwright MCP (`@playwright/mcp@0.0.87`, Firefox, host-seitig via `npx`; Accessibility-Snapshots statt Screenshots, `--headless --isolated`, `browser_*`-Tools, Issue #217) | `sbx mcp add browser --command (Get-Command npx).Source --args "-y,@playwright/mcp@0.0.87,--browser,firefox,--headless,--isolated,--ignore-roots,--image-responses,omit,--output-dir,$env:LOCALAPPDATA\sbx-browser\output"` |
+| **Docker** | `dboeckli/mcp-server-docker`-Fork als PyPI-Wheel (`mcp-server-docker-dboeckli==0.17.0`: steuert den Host-Docker-Daemon + Docker-/Buildx-Introspektion, **60 Tools** (26 read-only, 44 ohne destruktive), alle mit `docker_`-Präfix, Listen-Tools `format=summary\|full`, Logs auf 20 KiB gekappt, `docker_status`-Health-Probe, seit 0.14.0 `docker_container_exec`/`docker_buildx_build`/Prune-Tools mit Timeouts, seit 0.15.0 read-only Compose-Inspektion (`docker_compose_ps`/`_config`/`_logs`), seit 0.16.0 Compose-Lifecycle (`up`/`down`/`pull`), Netzwerk-/Image-/Container-Tools (`docker_network_*`, `docker_image_tag`, `docker_container_commit`/`_pause`/`_unpause`), Prune-Filter + Redaction + bounded Outputs, seit 0.17.0 Buildx-Lifecycle (`docker_buildx_create`/`_use`/`_rm`), Issue #250/#286/#303) | `sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==0.17.0,mcp-server-docker"` |
+| **Browser** | Playwright MCP (`@playwright/mcp@0.0.88`, Firefox, host-seitig via `npx`; Accessibility-Snapshots statt Screenshots, `--headless --isolated`, `browser_*`-Tools, Issue #217) | `sbx mcp add browser --command (Get-Command npx).Source --args "-y,@playwright/mcp@0.0.88,--browser,firefox,--headless,--isolated,--ignore-roots,--image-responses,omit,--output-dir,$env:LOCALAPPDATA\sbx-browser\output"` |
 
 ```powershell
 sbx run ./opencode-v3-agent/ `
@@ -491,7 +491,7 @@ sbx run ./opencode-v3-agent/ `
 
 Nachträglich in eine laufende Sandbox laden: `sbx mcp load <name> --sandbox <sandbox-name>`. Die Tools erscheinen als `mcp-gateway_<tool>` (OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe), `mcp__mcp-gateway__<tool>` (Claude Code) bzw. `mcp__mcp_gateway__<tool>` (Pi).
 
-**Permission-Modell:** Deny-by-default — nur lesende MCP-Tools sind `allow`; K8s-/Docker-Schreib-/Exec-Tools sind bei OpenCode/Mammouth/Claude `ask` (Freigabe pro Aufruf), bei Mistral Vibe hart `deny` (auto-approve-Hook). `configuration_view` ist gesperrt (würde die Host-`kubeconfig` in die Sandbox liefern). Browser-Aktionen (`browser_*`) sind `ask`, read-only `browser_snapshot`/`browser_find`/… `allow`, `browser_evaluate`/`browser_run_code_unsafe`/`browser_file_upload`/`browser_drop` `deny`.
+**Permission-Modell:** Deny-by-default — nur lesende MCP-Tools sind `allow` (bei Docker inkl. `docker_list_*`/Inspect/Logs, Compose-Inspektion und Buildx-Inspektion, 26 Tools); K8s-/Docker-Schreib-/Exec-Tools sind bei OpenCode/Mammouth/Claude `ask` (Freigabe pro Aufruf), bei Mistral Vibe hart `deny` (auto-approve-Hook). Die Docker-Tools sind in `permissions.yaml` in die lazy-Gruppen `docker` (18 read-only Kern-Tools), `docker-compose` (6), `docker-buildx` (10) und `docker-write` (26 Write/Destruktive) aufgeteilt — per `curator_enable_group` on demand. `configuration_view` ist gesperrt (würde die Host-`kubeconfig` in die Sandbox liefern). Browser-Aktionen (`browser_*`) sind `ask`, read-only `browser_snapshot`/`browser_find`/… `allow`, `browser_evaluate`/`browser_run_code_unsafe`/`browser_file_upload`/`browser_drop` `deny`.
 
 Details: [Kubernetes-MCP-Server](docs/mcp/kubernetes-mcp-server.md) · [Docker-MCP-Server (Host)](docs/mcp/docker-mcp-server.md) · [Browser-MCP-Server (Playwright, Firefox)](docs/mcp/browser-mcp-server.md) · [IntelliJ MCP Port-Analyse](docs/mcp/intellij-mcp-port.md).
 
@@ -756,7 +756,7 @@ Das Mistral-Vibe-Szenario nutzt lokal den zuletzt **lokal** gebauten Stand (`<IM
 
 Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows/`):
 
-- **`validate.yml`** — bei jedem Push/PR + nightly (03:00 UTC): installiert eine **gepinnte `sbx`-Version**
+- **`validate.yml`** — bei jedem Push/PR + alle 2 Tage (gerade Tage, 18:00 UTC): installiert eine **gepinnte `sbx`-Version**
   (`SBX_VERSION` aus `.github/workflows/validate.yml`), meldet sich via `sbx login` an Docker an (`DOCKER_USERNAME`/`DOCKER_PAT`,
   mit Secret-Service-Setup — sbx >= v0.47.0 verlangt eine Docker-Session für `sbx kit validate`; bei Fork-PRs
   übersprungen, da keine Secrets), validiert die v3-Kits über den Kit-Builder (`sbx kit validate` ohne
@@ -764,7 +764,7 @@ Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows
   `./pi-agent/`) und prüft, dass die Install-Skript-Kopien
   (`files/home/.local/bin/`) in allen Kits identisch sind, sowie dass der Vibe-Image-Tag in
   `args.version.default` im Descriptor zum `ARG VIBE_VERSION` im Dockerfile passt.
-- **`e2e.yml`** — bei jedem Push/PR + wöchentlich Montag (03:05 UTC, nach `validate.yml`): baut echte Sandboxes für
+- **`e2e.yml`** — bei jedem Push/PR + wöchentlich Montag (00:00 UTC): baut echte Sandboxes für
   alle 6 Szenarien (`local-test-kits.py opencode-v3|opencode2|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) mit KVM-Zugriff,
   Fork-PRs laufen nicht (keine Secrets-Exposition).
 - **`build-and-publish-mistral-vibe-image.yml`** — baut/publiziert das gepinnte Vibe-Image (multi-arch amd64+arm64 über native Runner + `imagetools create`)

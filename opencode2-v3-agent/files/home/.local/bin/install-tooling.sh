@@ -116,7 +116,7 @@ version_ge() {
 # Extract to /opt/node and symlink into /usr/local/bin (which precedes /usr/bin
 # on PATH), so the distro Node stays untouched as a fallback.
 run_node() {
-	NODE_VER="26.15.0"
+	NODE_VER="26.15.1"
 	if command -v node >/dev/null 2>&1 && node --version 2>/dev/null | grep -qE '^v(2[4-9]|[3-9][0-9])\.'; then
 		log_step node
 		return 0
@@ -322,7 +322,7 @@ run_kafka() {
 # a pinned uv (incl. `uvx`) into /usr/local/bin and verify that its CPython index
 # contains 3.12.16 — the install fails otherwise (fail-closed via the Dockerfile).
 run_uv() {
-	UV_VER="0.13.15"
+	UV_VER="0.14.0"
 	UV_TEST_PYTHON="3.12.16"
 	if ! (command -v uv >/dev/null 2>&1 && command -v uvx >/dev/null 2>&1 \
 		&& version_ge "$(uv --version 2>/dev/null | awk '{print $2}')" "${UV_VER}"); then
