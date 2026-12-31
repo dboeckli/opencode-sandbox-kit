@@ -57,6 +57,7 @@ import atexit
 import json
 import os
 import re
+import shlex
 import ssl
 import subprocess
 import sys
@@ -594,6 +595,17 @@ def sbx_names(args):
 
 def exec_sandbox(name, cmd):
     return run_sbx(["exec", name, "bash", "-c", cmd])
+
+
+def host_git_config(key):
+    # Host-Identitaet fuer die sbx-Capability git-identity@1 (nur user.name/user.email;
+    # die Quell-Config wird nicht in die Sandbox gemountet).
+    try:
+        r = subprocess.run(["git", "config", "--global", "--get", key],
+                           capture_output=True, text=True, timeout=10)
+    except Exception:
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
 
 
 def _policy_entry_line(entry):
@@ -2701,6 +2713,24 @@ def main():
             pass_("github-maven maven wiring (settings.xml proxies+server, proxy-ca in cacerts, GITHUB_MAVEN_TOKEN=proxy-managed)")
         else:
             sfail("github-maven maven wiring (settings.xml proxies+server, proxy-ca in cacerts, GITHUB_MAVEN_TOKEN=proxy-managed)", out)
+
+        # Git-Identitaet: Descriptor deklariert com.docker.sandbox/git-identity@1
+        # (optional); sbx schreibt die Host-Identitaet (user.name/user.email) als
+        # globale Git-Defaults in die Sandbox. Quelle wird nicht exponiert.
+        host_git_name = host_git_config("user.name")
+        host_git_email = host_git_config("user.email")
+        if host_git_name and host_git_email:
+            git_identity_cmd = (
+                f'test "$(git config --global user.name)" = {shlex.quote(host_git_name)} '
+                f'&& test "$(git config --global user.email)" = {shlex.quote(host_git_email)} && echo OK'
+            )
+            c2, out = exec_sandbox(s["name"], git_identity_cmd)
+            if c2 == 0 and "OK" in out:
+                pass_(f"git identity from runtime ({host_git_name} <{host_git_email}>)")
+            else:
+                sfail(f"git identity from runtime ({host_git_name} <{host_git_email}>)", out)
+        else:
+            print("  " + _color("33", "[SKIP] git identity (host git config user.name/user.email unset)"))
 
         if s.get("run_checks"):
             checks_tool = s.get("checks_tool", "mammouth")
