@@ -57,6 +57,7 @@ import atexit
 import json
 import os
 import re
+import shlex
 import ssl
 import subprocess
 import sys
@@ -322,11 +323,6 @@ PLAYWRIGHT_NPM_URL = "https://registry.npmjs.org/@playwright/mcp/latest"
 # warnt (gelb) bei einem neueren GitHub-Release — der Bump erfolgt im Install-Skript
 # (alle sechs Kit-Kopien angleichen).
 MATTPOCOCK_INSTALL_SCRIPT = "opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh"
-# Git commit identity (the host git config is not mounted into the sandbox): passed to
-# the sandbox via env at create; the shared startup-maven scripts apply it to
-# user.name/user.email. Test values are written to the scratch sandboxes.
-GIT_IDENTITY_NAME = "Sandbox Test"
-GIT_IDENTITY_EMAIL = "sandbox-test@example.com"
 MATTPOCOCK_REF_RE = re.compile(r"mattpocock/skills\.git#(?P<ref>v[0-9]+(?:\.[0-9]+)+)")
 MATTPOCOCK_LATEST_URL = "https://api.github.com/repos/mattpocock/skills/releases/latest"
 # Projekt-Setup-Pointer (setup-matt-pocock-skills): Alle 6 always-loaded Profile und
@@ -599,6 +595,17 @@ def sbx_names(args):
 
 def exec_sandbox(name, cmd):
     return run_sbx(["exec", name, "bash", "-c", cmd])
+
+
+def host_git_config(key):
+    # Host-Identitaet fuer die sbx-Capability git-identity@1 (nur user.name/user.email;
+    # die Quell-Config wird nicht in die Sandbox gemountet).
+    try:
+        r = subprocess.run(["git", "config", "--global", "--get", key],
+                           capture_output=True, text=True, timeout=10)
+    except Exception:
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
 
 
 def _policy_entry_line(entry):
@@ -2426,12 +2433,6 @@ def main():
         # geteilten Trust-Boundary; die Kit-Skills kommen aus dboeckli/ai-agent-skills
         # (install-tooling-user.sh), nicht vom Host.
         create_cmd += ["--skills=off"]
-        # Git identity via env: the startup hook writes user.name/user.email from it
-        # (the host .gitconfig is not mounted, and the kit bakes no identity).
-        create_cmd += [
-            "-e", f"GIT_USER_NAME={GIT_IDENTITY_NAME}",
-            "-e", f"GIT_USER_EMAIL={GIT_IDENTITY_EMAIL}",
-        ]
         # IntelliJ MCP via sbx MCP Gateway (Issue #57): `--static-mcp idea` nur setzen, wenn der Server auf dem
         # Host registriert ist — sonst schlägt `sbx create` fehl (jeder static-mcp-Name muss registriert sein).
         # CI hat kein `idea` registriert → Sandbox ohne static-mcp; der Config-Check prüft dann nur die Whitelist,
@@ -2713,17 +2714,23 @@ def main():
         else:
             sfail("github-maven maven wiring (settings.xml proxies+server, proxy-ca in cacerts, GITHUB_MAVEN_TOKEN=proxy-managed)", out)
 
-        # Git-Identitaet: Host-.gitconfig wird nicht in die Sandbox gemountet; die Env-Variablen
-        # vom `sbx create -e` (GIT_USER_NAME/GIT_USER_EMAIL) werden vom Startup-Hook uebernommen.
-        git_identity_cmd = (
-            f'test "$(git config --global user.name)" = "{GIT_IDENTITY_NAME}" '
-            f'&& test "$(git config --global user.email)" = "{GIT_IDENTITY_EMAIL}" && echo OK'
-        )
-        c2, out = exec_sandbox(s["name"], git_identity_cmd)
-        if c2 == 0 and "OK" in out:
-            pass_(f"git identity configured ({GIT_IDENTITY_NAME} <{GIT_IDENTITY_EMAIL}>)")
+        # Git-Identitaet: Descriptor deklariert com.docker.sandbox/git-identity@1
+        # (optional); sbx schreibt die Host-Identitaet (user.name/user.email) als
+        # globale Git-Defaults in die Sandbox. Quelle wird nicht exponiert.
+        host_git_name = host_git_config("user.name")
+        host_git_email = host_git_config("user.email")
+        if host_git_name and host_git_email:
+            git_identity_cmd = (
+                f'test "$(git config --global user.name)" = {shlex.quote(host_git_name)} '
+                f'&& test "$(git config --global user.email)" = {shlex.quote(host_git_email)} && echo OK'
+            )
+            c2, out = exec_sandbox(s["name"], git_identity_cmd)
+            if c2 == 0 and "OK" in out:
+                pass_(f"git identity from runtime ({host_git_name} <{host_git_email}>)")
+            else:
+                sfail(f"git identity from runtime ({host_git_name} <{host_git_email}>)", out)
         else:
-            sfail(f"git identity configured ({GIT_IDENTITY_NAME} <{GIT_IDENTITY_EMAIL}>)", out)
+            print("  " + _color("33", "[SKIP] git identity (host git config user.name/user.email unset)"))
 
         if s.get("run_checks"):
             checks_tool = s.get("checks_tool", "mammouth")

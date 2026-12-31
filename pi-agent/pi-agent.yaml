@@ -28,6 +28,13 @@ dockerfile: ./pi-agent.dockerfile
 capabilities:
   - type: com.docker.sandbox/sbx@1
 
+  # Runtime-provided Git identity (host user.name/user.email only; the config
+  # source is not exposed in the sandbox). Optional: skipped on cloud or when
+  # the host has no Git identity configured.
+  - type: com.docker.sandbox/git-identity@1
+    optional: true
+    description: Attribute commits to the user's Git identity
+
   # Kit egress (runtime + build-time install, so a local `sbx run ./pi-agent/`
   # build can download Node/JDK/Maven/Helm/Kafka).
   - type: com.docker.sandbox/network-policy@1

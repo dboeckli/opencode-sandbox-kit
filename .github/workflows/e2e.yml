@@ -445,6 +445,14 @@ jobs:
         # list.
         run: sbx policy init balanced
 
+      - name: Configure host Git identity
+        # Die Kits deklarieren com.docker.sandbox/git-identity@1 (optional): sbx
+        # uebernimmt user.name/user.email aus der Host-Git-Config in die Sandbox.
+        # Der e2e-Check in local-test-kits.py vergleicht damit.
+        run: |
+          git config --global user.name "Sandbox Test"
+          git config --global user.email "sandbox-test@example.com"
+
       - name: Run e2e tests (${{ matrix.scenario }})
         env:
           # Zentraler Registry-Umschalter — muss zu den build-and-publish-Jobs passen.
