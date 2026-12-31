@@ -72,6 +72,7 @@ ports on that host; `host:443` is HTTPS-only.
 - `githubstatus.com:443`
 - `githubusercontent.com:443`
 - `glama.ai:443`
+- `googlechromelabs.github.io:443`
 - `host.docker.internal:5601`
 - `host.docker.internal:8200`
 - `host.docker.internal:9200`

@@ -84,6 +84,7 @@ capabilities:
           - api.github.com
           - '*.github.com'
           - dboeckli.github.io
+          - googlechromelabs.github.io
           - maven.pkg.github.com
           - githubusercontent.com
           - objects.githubusercontent.com
