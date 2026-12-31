@@ -10,6 +10,21 @@ set -euo pipefail
 #     mounted (/c/Users/*/.m2/repository, /c/*/maven-repo, /c/*/m2-repository)
 # Same behavior as the other kit startup steps.
 
+# --- git commit identity ---
+# The host git config is not mounted into the sandbox, so commits fail with
+# "Author identity unknown" unless an identity is configured. Pass it at sandbox
+# start via env (sbx create/run -e GIT_USER_NAME=... -e GIT_USER_EMAIL=...);
+# GIT_AUTHOR_NAME/GIT_AUTHOR_EMAIL are accepted as fallback. Without env vars
+# any existing config is left untouched (no identity is baked into the kit).
+git_name="${GIT_USER_NAME:-${GIT_AUTHOR_NAME:-}}"
+git_email="${GIT_USER_EMAIL:-${GIT_AUTHOR_EMAIL:-}}"
+if [ -n "${git_name}" ]; then
+	git config --global user.name "${git_name}"
+fi
+if [ -n "${git_email}" ]; then
+	git config --global user.email "${git_email}"
+fi
+
 path="${HOME}/.m2/settings.xml"
 mkdir -p "$(dirname "${path}")"
 
