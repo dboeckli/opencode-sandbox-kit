@@ -210,7 +210,7 @@ same sbx MCP gateway. Tools arrive as `mcp__mcp-gateway__<tool>`. The documented
 `defaultMode: default`, so it prompts for on-the-fly approval per call (not permanently granted). As a
 consequence, other non-listed tools (e.g. `Bash`/`Edit`/`Write`) also prompt. `configuration_view` is
 intentionally blocked (it would return the host kubeconfig incl. client certificate/key into the sandbox).
-Setup: `docs/mcp/kubernetes-mcp-server.md`.
+Setup: `docs/operations/mcp/kubernetes-mcp-server.md`.
 
 ## Docker MCP
 
@@ -236,7 +236,7 @@ tools (34: `docker_create_container`, `docker_run_container`, `docker_recreate_c
 `docker_buildx_prune`) are in `permissions.ask` (per-call
 approval). The Docker tools are split into lazy curation groups (`docker` 18 read-only core,
 `docker-compose` 6, `docker-buildx` 10, `docker-write` 26) — enable them via `curator_enable_group <name>`.
-Setup: `docs/mcp/docker-mcp-server.md`.
+Setup: `docs/operations/mcp/docker-mcp-server.md`.
 
 Since 0.9.0 the list tools (`docker_list_containers`/`_images`/`_volumes`) default to `format="summary"`
 (compact, no labels/nested image); pass `format="full"` for inspect-level data. Logs and attached
@@ -277,7 +277,7 @@ Installed skills (from [dboeckli/ai-agent-skills](https://github.com/dboeckli/ai
 
 > **Host-Docker-Zugriff:** über einen **lokalen Docker-MCP-Server** (`mcp-server-docker-dboeckli` PyPI-Wheel via `uvx`, host-seitig
 > beim sbx MCP Gateway registriert) — kein offener `2375`-Port. Die Tools laufen über den Gateway und werden
-> durch die Permission-Whitelist gegated (read-only `allow`, Write `ask`). Siehe `docs/mcp/docker-mcp-server.md`
+> durch die Permission-Whitelist gegated (read-only `allow`, Write `ask`). Siehe `docs/operations/mcp/docker-mcp-server.md`
 > (Issue #165). Hinweis: Die Whitelist ist eine Agent-Guardrail, keine Netzgrenze — der Gateway selbst ist aus
 > der Sandbox per `curl` erreichbar (Restrisiko, Issue #229).
 

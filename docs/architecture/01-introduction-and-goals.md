@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`opencode-sandbox-kit` provides reproducible Docker Sandbox workloads (Kit-Spec v3, `kind: workload`) for AI coding agents: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe and Pi Coding Agent. Each workload ships pre-baked Java/Maven tooling, agent configuration, curated MCP access to host systems (IntelliJ, Kubernetes, Host Docker, Browser) and a deny-by-default network policy. See [README](../../README.md#architektur--überblick) and [GLOSSARY](../../GLOSSARY.md).
+`opencode-sandbox-kit` provides reproducible Docker Sandbox workloads (Kit-Spec v3, `kind: workload`) for AI coding agents: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe and Pi Coding Agent. Each workload ships pre-baked Java/Maven tooling, agent configuration, curated MCP access to host systems (IntelliJ, Kubernetes, Host Docker, Browser) and a deny-by-default network policy. See [Architecture overview](README.md) and [GLOSSARY](../../GLOSSARY.md).
 
 ## Quality goals
 
@@ -17,5 +17,5 @@
 ## Stakeholders
 
 - **Maintainer** — evolves kits, pins, MCP policy and CI.
-- **Developers** — run sandboxes against their projects; see [INSTALL](../../INSTALL.md) and [docs/prerequisites.md](../prerequisites.md).
+- **Developers** — run sandboxes against their projects; see [INSTALL](../../INSTALL.md) and [docs/operations/prerequisites.md](../operations/prerequisites.md).
 - **Agents inside the sandbox** — consume staged `context.md` and MCP tools; see [AGENTS](../../AGENTS.md) and the kit `context.md` files.

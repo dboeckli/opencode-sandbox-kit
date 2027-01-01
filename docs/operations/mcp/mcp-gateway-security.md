@@ -15,7 +15,7 @@ Host-MCP-Servern (IntelliJ, Kubernetes, Docker). Er ist aber **keine Sandbox-Gre
 - Der Gateway akzeptiert den Sentinel `Authorization: Bearer proxy-managed` von **jedem** Sandbox-Prozess
   und führt die Tools **aller** registrierten Server aus — auch `ask`/`deny`-Tools. Verifiziert (Stand der Prüfung):
   der Bearer wird **überhaupt nicht geprüft** — auch ohne Header bzw. mit falschem Token antwortet
-  `tools/list` mit `200` und der vollständigen Tool-Menge (siehe `docs/mcp/permissions-report.md`).
+  `tools/list` mit `200` und der vollständigen Tool-Menge (siehe `docs/operations/mcp/permissions-report.md`).
 - Ein bash-fähiger Agent (oder prompt-injected Code) kann die Whitelist daher per `curl` **oder**
   `mcp-inspector --cli` (im Kit enthalten, Issue #231)
   umgehen.
@@ -36,7 +36,7 @@ Vorgesehener Pfad (offen, kein lokales Policy-Enforcement):
 ```
 
 Nachweis (lokale Sandbox): `initialize` + `tools/list` → vollständige Tool-Menge (siehe
-`docs/mcp/permissions-report.md`) inkl. `execute_terminal_command`,
+`docs/operations/mcp/permissions-report.md`) inkl. `execute_terminal_command`,
 `pods_exec`, `resources_delete`, `helm_install`, `run_container`, `build_image`; `tools/call`
 `pods_list` liefert echte Cluster-Daten.
 

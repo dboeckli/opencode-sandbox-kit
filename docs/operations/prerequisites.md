@@ -11,8 +11,8 @@ Host = Windows (PowerShell/CMD, Standard) oder Ubuntu-WSL; Sandbox = Docker-Micr
 | **`sbx` CLI** | Docker Sandbox CLI, `sbx` im PATH | Sandbox erstellen / verwalten |
 | **KVM-Zugriff (WSL2)** | Zugriff auf `/dev/kvm` für die MicroVM (nerdbox) | Sandbox-VM starten |
 | **IntelliJ IDEA** | MCP-Server (2025.2+ integriert) auf `127.0.0.1:64615` (Port 64615 seit IDEA 2026.2.2, davor 64342); einmalig `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check` (Gateway-Weg, Issue #57). Die Sandbox erreicht den Server **nur** über den Gateway — direkte Host-Ports sind nicht allow-listed (Issue #163) | IntelliJ MCP (optional) |
-| **Kubernetes MCP Server** | Host-seitiger MCP-Server (`containers/kubernetes-mcp-server`, native Windows-Binary via `local-scripts/install-kubernetes-mcp-server.ps1`) + `sbx mcp add k8s …`; Details: `docs/mcp/kubernetes-mcp-server.md` (Issue #40) | Kubernetes MCP (optional) |
-| **Docker MCP Server** | Lokaler Docker-MCP-Server via `uv`/`uvx` (PyPI-Wheel `mcp-server-docker-dboeckli==<pin>`, seit 0.8.0 alle Tools mit `docker_`-Präfix, inkl. Docker-/Buildx-Introspektion `docker_buildx_*`/`docker_system_*`/`docker_image_*`/`docker_container_inspect`/`docker_container_health`/`docker_container_stats`/`docker_network_inspect`/`docker_volume_inspect`/`docker_events_list`, seit 0.13.0 das Health-Tool `docker_status`, seit 0.14.0 `docker_container_exec`/`docker_buildx_build`/Prune-Tools, seit 0.15.0 Compose-Inspektion `docker_compose_ps`/`_config`/`_logs`, seit 0.16.0 Compose-Lifecycle `docker_compose_up`/`_down`/`_pull`, `docker_network_*`/`docker_image_tag`/`docker_container_commit`/`_pause`/`_unpause`, seit 0.17.0 Buildx-Lifecycle `docker_buildx_create`/`_use`/`_rm`; 60 Tools / 26 read-only / 44 ohne destruktive) + `sbx mcp add docker …` (absoluter `uvx`-Pfad); Details: `docs/mcp/docker-mcp-server.md` (Issue #165/#250/#286/#303) | Host-Docker MCP (optional) |
+| **Kubernetes MCP Server** | Host-seitiger MCP-Server (`containers/kubernetes-mcp-server`, native Windows-Binary via `local-scripts/install-kubernetes-mcp-server.ps1`) + `sbx mcp add k8s …`; Details: `docs/operations/mcp/kubernetes-mcp-server.md` (Issue #40) | Kubernetes MCP (optional) |
+| **Docker MCP Server** | Lokaler Docker-MCP-Server via `uv`/`uvx` (PyPI-Wheel `mcp-server-docker-dboeckli==<pin>`, seit 0.8.0 alle Tools mit `docker_`-Präfix, inkl. Docker-/Buildx-Introspektion `docker_buildx_*`/`docker_system_*`/`docker_image_*`/`docker_container_inspect`/`docker_container_health`/`docker_container_stats`/`docker_network_inspect`/`docker_volume_inspect`/`docker_events_list`, seit 0.13.0 das Health-Tool `docker_status`, seit 0.14.0 `docker_container_exec`/`docker_buildx_build`/Prune-Tools, seit 0.15.0 Compose-Inspektion `docker_compose_ps`/`_config`/`_logs`, seit 0.16.0 Compose-Lifecycle `docker_compose_up`/`_down`/`_pull`, `docker_network_*`/`docker_image_tag`/`docker_container_commit`/`_pause`/`_unpause`, seit 0.17.0 Buildx-Lifecycle `docker_buildx_create`/`_use`/`_rm`; 60 Tools / 26 read-only / 44 ohne destruktive) + `sbx mcp add docker …` (absoluter `uvx`-Pfad); Details: `docs/operations/mcp/docker-mcp-server.md` (Issue #165/#250/#286/#303) | Host-Docker MCP (optional) |
 | **API-Keys / Secrets** | Globale Secrets, vom Proxy verwaltet — liegen nie im Sandbox-Filesystem | je nach Agent (siehe unten) |
 
 ### Clipboard (Kopieren/Einfügen)
@@ -28,7 +28,7 @@ sbx settings set clipboard.imagePaste true    # optional: Bilder/Screenshots ein
 ```
 
 Die Settings gelten sofort für laufende Sandboxes (kein Recreate). Verifikation: `sbx settings get clipboard.textCopy`
-→ `true`, in der Sandbox `printf test | wl-copy` → Exit 0. Symptome/Fehlermeldungen: `docs/troubleshooting.md`.
+→ `true`, in der Sandbox `printf test | wl-copy` → Exit 0. Symptome/Fehlermeldungen: `docs/operations/troubleshooting.md`.
 
 ### Secrets registrieren (`sbx secret set <service>`)
 
@@ -62,7 +62,7 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 | Liberica JDK | `/usr/local/java` (`JAVA_HOME`) — alle Kits; alle JDK-Binaries via Symlink in `/usr/local/bin` |
 | Apache Maven | `/opt/maven`, Symlink `/usr/local/bin/mvn` |
 | uv (inkl. `uvx`) | `/usr/local/bin/{uv,uvx}` (Kit-Tooling; ersetzt Base-uv, Issue #284) |
-| Docker CLI | aus dem Base-Image (`docker.io/sbx/shell-docker-image:latest`, alle Kits; isolierter Daemon in der Sandbox-VM) |
+| Docker CLI | aus dem Base-Image (`docker.io/sbx/shell-docker-image (gepinnt)`, alle Kits; isolierter Daemon in der Sandbox-VM) |
 | Docker Compose (Plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
 | kubectl | `/usr/local/bin/kubectl` |
 | Helm | `/usr/local/bin/helm` (+ `helm4` Symlink) |
@@ -78,7 +78,7 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 
 > Konkrete Versionen sind bewusst nicht dupliziert — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` bzw. Dockerfile-`ARG` (Renovate-gepflegt).
 
-> **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image:20261216-6ebceacf01903b57db212148dc476e460d6dccf0@sha256:acdaac118191ea782e4a8e566935c66eb782349eee80853c1b40f0a86c1314ac` (datierter Tag + Digest gepinnt; Renovate) —
+> **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** Alle sechs basieren auf `docker.io/sbx/shell-docker-image` (datierter Tag + Digest gepinnt; Renovate; kanonischer Pin: [Images and Versions](images.md)) —
 > Docker CLI, Compose und Buildx kommen aus dem Base-Image; Node (der Installer überspringt den Download, wenn das
 > Base-Image schon Node >= 24 mitbringt), Liberica JDK, Maven, uv (inkl. `uvx`, Issue #284) usw. installiert
 > weiterhin `install-tooling.sh` (wie in allen Kits).
@@ -95,12 +95,12 @@ Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Too
 
 | Agent | Zusätzlich installiert | Konfiguration |
 |-------|-----------------------|---------------|
-| OpenCode v3 | v3-Workload (`opencode-v3-agent/`, Image `sbx-opencode`; Basis `docker.io/sbx/shell-docker-image:latest`, OpenCode-CLI via npm `opencode-ai` auf 1.x gepinnt) | `~/.config/opencode/opencode.jsonc` + `AGENTS.md` + Plugins |
-| OpenCode 2 | v3-Workload (`opencode2-v3-agent/`, Image `sbx-opencode2`; Basis `docker.io/sbx/shell-docker-image:latest`, `@opencode/cli` auf 2.x gepinnt; V2-Plugin-API) | `~/.config/opencode/opencode.jsonc` + `cli.json` + `AGENTS.md` + V2-Plugins |
-| Claude Code v3 | v3-Workload (`claude-v3-agent/`, Image `sbx-claude`; Basis `docker.io/sbx/shell-docker-image:latest`, Claude-CLI via npm `@anthropic-ai/claude-code` gepinnt); managed-settings + `claude-entrypoint` (Settings/Gateway-Merge) | `~/.claude/settings.json` + `CLAUDE.md` + `~/.claude.json` (MCP-Gateway) |
+| OpenCode v3 | v3-Workload (`opencode-v3-agent/`, Image `sbx-opencode`; Basis `docker.io/sbx/shell-docker-image (gepinnt)`, OpenCode-CLI via npm `opencode-ai` auf 1.x gepinnt) | `~/.config/opencode/opencode.jsonc` + `AGENTS.md` + Plugins |
+| OpenCode 2 | v3-Workload (`opencode2-v3-agent/`, Image `sbx-opencode2`; Basis `docker.io/sbx/shell-docker-image (gepinnt)`, `@opencode/cli` auf 2.x gepinnt; V2-Plugin-API) | `~/.config/opencode/opencode.jsonc` + `cli.json` + `AGENTS.md` + V2-Plugins |
+| Claude Code v3 | v3-Workload (`claude-v3-agent/`, Image `sbx-claude`; Basis `docker.io/sbx/shell-docker-image (gepinnt)`, Claude-CLI via npm `@anthropic-ai/claude-code` gepinnt); managed-settings + `claude-entrypoint` (Settings/Gateway-Merge) | `~/.claude/settings.json` + `CLAUDE.md` + `~/.claude.json` (MCP-Gateway) |
 | Mammouth Code | v3-Workload (`mammouth-agent/mammouth-agent.yaml`); Image `sbx-mammouth` mit CLI + Tooling | `~/.config/mammouth/opencode.jsonc` + `AGENTS.md` |
 | Mistral Vibe | v3-Workload-Image (`uv tool install mistral-vibe==<pin>`, `docker.io/domboeckli/sbx-mistral-vibe:<pin>`) | `~/.vibe/config.toml` (MCP-Gateway) + `~/.vibe/hooks.toml` (Read-only-Guard) + `~/.vibe/AGENTS.md` |
-| Pi | v3-Workload-Image (`docker.io/sbx/shell-docker-image:latest`-Basis + Kit-Tooling + `@earendil-works/pi-coding-agent`, `docker.io/domboeckli/sbx-pi-agent:<pin>`; kein OpenCode im Image) | `~/.pi/agent/settings.json` + `mcp.json` (MCP-Gateway) + `extensions/mcp-guard.ts` (Read-only-Guard, gemeinsame Allow-Liste) + `AGENTS.md` |
+| Pi | v3-Workload-Image (`docker.io/sbx/shell-docker-image (gepinnt)`-Basis + Kit-Tooling + `@earendil-works/pi-coding-agent`, `docker.io/domboeckli/sbx-pi-agent:<pin>`; kein OpenCode im Image) | `~/.pi/agent/settings.json` + `mcp.json` (MCP-Gateway) + `extensions/mcp-guard.ts` (Read-only-Guard, gemeinsame Allow-Liste) + `AGENTS.md` |
 
 ## Netzwerk (Sandbox, Deny-by-Default)
 

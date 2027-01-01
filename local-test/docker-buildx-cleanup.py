@@ -28,7 +28,7 @@ deleted anyway.
 
 `-a` (prune) includes internal/frontend images, so rebuilds are slower until the
 cache is warm again. After pruning, compact the WSL2 VHDX to return the freed
-space to C: (see docs/docker-disk-cleanup.md, section 3).
+space to C: (see docs/operations/docker-disk-cleanup.md, section 3).
 
 The console output (including the docker/buildx output) is additionally written
 to `target/docker-buildx-cleanup.log` (gitignored) for later inspection.
@@ -208,7 +208,7 @@ def cleanup():
     if not dry_run and do_prune:
         print(
             "Tip: compact the WSL2 VHDX to return space to C: "
-            "(docs/docker-disk-cleanup.md, section 3)."
+            "(docs/operations/docker-disk-cleanup.md, section 3)."
         )
 
 

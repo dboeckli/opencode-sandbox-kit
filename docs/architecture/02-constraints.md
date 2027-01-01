@@ -18,6 +18,6 @@
 - Commits, pushes and PRs require explicit user approval; AI attribution trailers are rejected by hooks.
 - Issues/specs live in GitHub Issues (`gh`), managed with the conventions in [docs/agents/issue-tracker.md](../agents/issue-tracker.md).
 - Documentation links must point to canonical URLs (see Issue #335).
-- Local verification runs on the Windows host via IntelliJ run configurations ([README](../../README.md#testing-lokale-verifikation-per-intellij-run-configs)).
+- Local verification runs on the Windows host via IntelliJ run configurations ([operations/testing.md](../operations/testing.md)).
 
-See also [docs/prerequisites.md](../prerequisites.md) for host and sandbox prerequisites.
+See also [docs/operations/prerequisites.md](../operations/prerequisites.md) for host and sandbox prerequisites.

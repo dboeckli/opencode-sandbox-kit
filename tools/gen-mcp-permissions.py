@@ -12,7 +12,7 @@ Modes:
   --generate  rewrite the six agent configs + the deny report
   --check     fail (exit 1) if the checked-in files differ from a fresh render
 
-The generator also writes ``docs/mcp/permissions-report.md`` listing every tool
+The generator also writes ``docs/operations/mcp/permissions-report.md`` listing every tool
 that is effectively ``deny`` — new tools that show up in the inventory land there
 (and make ``--check`` fail), so a new tool never silently becomes reachable.
 """
@@ -34,7 +34,7 @@ except ImportError:  # pragma: no cover
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POLICY = os.path.join(REPO, "permissions.yaml")
 INVENTORY = os.path.join(REPO, "tools", "mcp-tools.json")
-REPORT = os.path.join(REPO, "docs", "mcp", "permissions-report.md")
+REPORT = os.path.join(REPO, "docs", "operations", "mcp", "permissions-report.md")
 CATALOG = os.path.join(REPO, "tools", "mcp-policy.json")
 CURATOR_SRC = os.path.join(REPO, "tools", "mcp-curator", "curator.mjs")
 START_SRC = os.path.join(REPO, "tools", "mcp-curator", "start.sh")

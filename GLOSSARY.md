@@ -11,7 +11,7 @@ Domain terms used across this repo. Engineering skills should use this vocabular
 - **Sandbox Proxy** — the single outbound network path enforced by the sandbox via the descriptor's `network-policy@1` allowlist (deny-by-default).
 - **sbx MCP Gateway** — the host-side gateway (`mcp-gateway.docker.internal/mcp`) that exposes host MCP servers (IntelliJ, Kubernetes, Docker, Browser) to the sandbox.
 - **Curation Proxy** — the in-sandbox MCP proxy that advertises curated tool schemas, enables lazy groups on demand (`curator_enable_group` / `curator_disable_group`) and enforces `permissions.yaml`.
-- **Permission Policy** — the canonical `permissions.yaml` (deny-by-default, last matching rule wins); `tools/gen-mcp-permissions.py` generates the six agent configs and `docs/mcp/permissions-report.md` from it.
+- **Permission Policy** — the canonical `permissions.yaml` (deny-by-default, last matching rule wins); `tools/gen-mcp-permissions.py` generates the six agent configs and `docs/operations/mcp/permissions-report.md` from it.
 - **Credential / `proxy-managed`** — a kit-declared secret service whose real value is injected by the sandbox proxy; the sandbox only sees the sentinel `proxy-managed`.
 - **Image-Versionierung** — the release scheme for agent images: `<IMAGE_PREFIX>/sbx-<name>:<tag>` with `<basever>-<slug>.<ts>` for local/feature builds, `:local` as local tag, and `<basever>`/`:latest` published from `master`.
 - **Host-Cache** — the optional read-only host Maven repository mount, detected by the lifecycle startup and added as a `file://` repository in `~/.m2/settings.xml`.

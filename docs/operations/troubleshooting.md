@@ -119,7 +119,7 @@ setzen.
 ### Veraltete CA-Zertifikate in bestehenden Sandboxes (Issue #202)
 
 `sbx` v0.49.2 behebt die eMudhra-CA-Kompromittierung; die gepinnten Basis-Images
-(`docker.io/sbx/shell-docker-image:latest` für alle Custom-Workload-Kits: OpenCode v3/OpenCode 2/Claude Code v3/Mammouth/Mistral Vibe/Pi) bringen den
+(`docker.io/sbx/shell-docker-image` für alle Custom-Workload-Kits: OpenCode v3/OpenCode 2/Claude Code v3/Mammouth/Mistral Vibe/Pi) bringen den
 aktualisierten Trust-Store mit. **Bestehende** Sandboxes behalten ihren alten Trust-Store —
 ein CLI-Update allein genügt nicht. Zwei Wege:
 
@@ -286,7 +286,7 @@ Mistral Vibe wird über das **dedizierte Agent-Kit** (`mistral-vibe-agent/`,
 
 ### OpenCode-Version im OpenCode-v3-Image
 
-Das OpenCode-v3-Image basiert auf Dockers `docker.io/sbx/shell-docker-image:latest` (ohne Agent) und
+Das OpenCode-v3-Image basiert auf Dockers `docker.io/sbx/shell-docker-image` (ohne Agent) und
 installiert die OpenCode-CLI beim Image-Build per npm (`opencode-ai@OPENCODE_VERSION`, bewusst 1.x). Die
 Version ist damit ausschließlich über den `ARG OPENCODE_VERSION` im Kit-Dockerfile gepinnt (Single Source of
 Truth, Renovate-managed, Issue #184) — für ein
@@ -298,3 +298,16 @@ Sandbox `npm install -g` ausführen (das würde beim nächsten Start überschrie
 Falls Skills in der Sandbox nicht sichtbar sind (`ls ~/.agents/skills/` leer), liegt es meist daran,
 dass der `skills add`-Befehl als `root` statt als `agent` lief. Im Kit ist `user: "1000"` gesetzt –
 beim Test muss die Sandbox neu erstellt werden (`sbx template rm ...` + `sbx run ...`).
+
+## Caveats
+
+- **Docker Socket**: Jede Sandbox hat einen **isolierten Docker Daemon** im eigenen MicroVM (`docker info` zeigt den Sandbox-Namen als Servername) – kein Host-Socket-Mount nötig. Host-Docker-Zugriff (Container des Hosts sehen/steuern) läuft über einen **lokalen Docker-MCP-Server** (PyPI-Wheel `mcp-server-docker-dboeckli` via `uvx`, host-seitig via `sbx mcp add docker …` registriert; siehe `docs/operations/mcp/docker-mcp-server.md`, Issue #165) — **kein offener `2375`-Port** mehr; die Permission-Whitelist gatet die Tools (read-only `allow`, Write `ask`).
+- **Pre-installed opencode**: Das Base-Image enthält eine eigene OpenCode CLI. `npm install -g` überschreibt sie, aber bei Abweichungen ist die Base-Image-Version die Ursache.
+- **Skills in `~/.agents/skills/`**: Werden via `skills add -g` mit `user: "1000"` installiert (dboeckli-Bundle + Matt-Pocock, siehe „Skills"), damit sie beim `agent`-User landen.
+- **Mammouth Code**: Wird vom Agent-Kit (`mammouth-agent/`) automatisch installiert und ausschließlich über das Agent-Kit betrieben (`sbx run --skills=off ./mammouth-agent/`).
+- **Claude Code v3**: `claude-v3-agent/` ist ein v3-Workload (Issue #242). v3 braucht sbx >= v0.45, ist nicht mit v1/v2 kombinierbar; Start per Image-Ref (`sbx run <IMAGE_PREFIX>/sbx-claude:<tag>`) oder Verzeichnis. Image-Bootstrap: `build-and-publish-claude-v3-image.yml`.
+- **OpenCode 2**: `opencode2-v3-agent/` ist ein eigener v3-Workload (Issue #266, `@opencode/cli` 2.x) parallel zum 1.x-Kit. V2 bricht die V1-Plugin-API (`@opencode/plugin`, `Plugin.define`, `ctx.*`-Hooks), nutzt native Config-Keys (`providers`/`permissions`/`mcp.servers`) und `cli.json` statt `tui.json`; Start per Image-Ref (`sbx run <IMAGE_PREFIX>/sbx-opencode2:<tag>`) oder Verzeichnis. Image-Bootstrap: `build-and-publish-opencode2-image.yml`.
+- **OpenCode v3**: `opencode-v3-agent/` ist ein v3-Workload (Issue #242). v3 braucht sbx >= v0.45, ist nicht mit v1/v2 kombinierbar; Start per Image-Ref (`sbx run <IMAGE_PREFIX>/sbx-opencode:<tag>`) oder Verzeichnis. Image-Bootstrap: `build-and-publish-opencode-v3-image.yml`.
+- **Pi**: Wird über das Agent-Kit (`pi-agent/`) als v3-Workload betrieben (`sbx run --skills=off ./pi-agent/`); v3 braucht sbx >= v0.45, ist nicht mit v1/v2-Kits kombinierbar, und `--template`/`--kit-arg imageTag` entfallen. Image-Bootstrap: `build-and-publish-pi-image.yml` (workflow_dispatch).
+- **Mistral Vibe**: Wird über das Agent-Kit (`mistral-vibe-agent/`) als v3-Workload betrieben (`sbx run --skills=off ./mistral-vibe-agent/`); v3 braucht sbx >= v0.45, ist nicht mit v1/v2-Kits kombinierbar, `--template`/`--kit-arg imageTag` entfallen. Version steckt im Image (`ARG VIBE_VERSION`). Image-Bootstrap: `build-and-publish-mistral-vibe-image.yml` (workflow_dispatch).
+- **Kit-spec v3**: Alle Kits sind v3-Workloads (`schemaVersion: "3"`, `kind: workload`, Descriptor + Dockerfile). Validieren via `sbx kit validate ./<kit>/` (ohne `--offline`, Kit-Builder-Sandbox `sbx-kit-builder`) bzw. buildx/e2e und `sbx kit inspect ... --json | jq '.warnings'` (erwartet `[]`). v3-Kits sind nicht mit v1/v2-Kits kombinierbar (`--template`/`--kit` entfallen).

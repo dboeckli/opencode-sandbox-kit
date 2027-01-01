@@ -212,7 +212,7 @@ same sbx MCP gateway. Tools arrive as `mcp-gateway_<tool>`. The documented read-
 `resources_delete`, `resources_scale`, `helm_install`, `helm_uninstall`, `vm_*`, `tekton_*`, …) are **`ask`**:
 the sandbox prompts for on-the-fly approval per call (not permanently granted). `configuration_view` is
 intentionally blocked (it would return the host kubeconfig incl. client certificate/key into the sandbox).
-Setup: `docs/mcp/kubernetes-mcp-server.md`.
+Setup: `docs/operations/mcp/kubernetes-mcp-server.md`.
 
 ## Docker MCP
 
@@ -237,7 +237,7 @@ Kubernetes `events_list`). Read-only tools (26) — `docker_list_containers`, `d
 `docker_system_prune`, `docker_container_prune`, `docker_image_prune`, `docker_volume_prune`,
 `docker_buildx_prune`) are **`ask`** (per-call approval, not permanently granted). The Docker tools are split
 into lazy curation groups (`docker` 18 read-only core, `docker-compose` 6, `docker-buildx` 10,
-`docker-write` 26) — enable them via `curator_enable_group <name>`. Setup: `docs/mcp/docker-mcp-server.md`.
+`docker-write` 26) — enable them via `curator_enable_group <name>`. Setup: `docs/operations/mcp/docker-mcp-server.md`.
 
 Since 0.9.0 the list tools (`docker_list_containers`/`_images`/`_volumes`) default to `format="summary"`
 (compact, no labels/nested image); pass `format="full"` for inspect-level data. Logs and attached
@@ -278,7 +278,7 @@ Installed skills (from [dboeckli/ai-agent-skills](https://github.com/dboeckli/ai
 
 > **Host-Docker-Zugriff:** über einen **lokalen Docker-MCP-Server** (`mcp-server-docker-dboeckli` PyPI-Wheel via `uvx`, host-seitig
 > beim sbx MCP Gateway registriert) — kein offener `2375`-Port. Die Tools laufen über den Gateway und werden
-> durch die Permission-Whitelist gegated (read-only `allow`, Write `ask`). Siehe `docs/mcp/docker-mcp-server.md`
+> durch die Permission-Whitelist gegated (read-only `allow`, Write `ask`). Siehe `docs/operations/mcp/docker-mcp-server.md`
 > (Issue #165). Hinweis: Die Whitelist ist eine Agent-Guardrail, keine Netzgrenze — der Gateway selbst ist aus
 > der Sandbox per `curl` erreichbar (Restrisiko, Issue #229).
 

@@ -30,4 +30,16 @@ The repository contains only kit definitions, scripts, configs and documentation
 
 **Out of scope**: sbx CLI itself, Docker Desktop, host MCP server implementations (except documented registration and pinned versions), LLM provider services, host-shared skills store.
 
-Related: [prerequisites.md](../prerequisites.md), [mcp-gateway-security.md](../mcp/mcp-gateway-security.md), [intellij-mcp-port.md](../mcp/intellij-mcp-port.md).
+Related: [prerequisites.md](../operations/prerequisites.md), [mcp-gateway-security.md](../operations/mcp/mcp-gateway-security.md), [intellij-mcp-port.md](../operations/mcp/intellij-mcp-port.md).
+
+## Development environment (maintaining this repo)
+
+Der Agent läuft in einer **Docker-Sandbox** (MicroVM). Das Kit ist aber ein **Windows-Setup** — der Host
+(IntelliJ MCP auf `localhost:64615`, Port 64615 seit IDEA 2026.2.2, Legacy 64342; in die Sandbox **nur** über den
+sbx MCP Gateway, die direkten Host-Ports sind bewusst nicht allow-listed, Issue #163) läuft immer auf Windows:
+
+- **Agent-Sandbox** (hier): Agent-Laufzeit — ich teste Linux-Tools (`ctx7`, `curl`, ...), Versions-Checks und Doku-Recherche. `sbx` ist hier **nicht** verfügbar (nicht im Sandbox-Image installiert).
+- **Windows/PowerShell** (User, **Standard**): Alle Sandbox-Befehle (`sbx run`, `sbx exec`, `sbx template rm`, `sbx secret set`) führt der User in PowerShell aus — Docker Desktop läuft nativ auf Windows.
+- **Ubuntu-WSL** (User, Alternative): Die Sandbox-Befehle laufen auch aus einem Ubuntu-WSL-Setup heraus (Laufzeitumgebung dort: **Ubuntu 26.04**) — inkl. Host-MCP-Zugriff über den sbx MCP Gateway (`host.docker.internal` für Docker) und der Secret-Injection. Der Host bleibt derselbe: IntelliJ auf Windows.
+- Dokus (AGENTS.md/README) müssen **PowerShell-Syntax** verwenden.
+

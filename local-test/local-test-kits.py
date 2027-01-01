@@ -272,12 +272,12 @@ PI_DOCKERFILE_VERSION_RE = re.compile(r"ARG PI_VERSION=(?P<v>[0-9]+(?:\.[0-9]+)+
 PI_NPM_URL = "https://registry.npmjs.org/@earendil-works%2Fpi-coding-agent/latest"
 
 # Lokaler Docker-MCP-Server (Issue #165/#250/#286): Pin im Doku-Command als **PyPI-Wheel**
-# (`--from mcp-server-docker-dboeckli==<v>`, docs/mcp/docker-mcp-server.md)
-# und im README; Update-Check gegen die latest PyPI-Version
+# (`--from mcp-server-docker-dboeckli==<v>`, docs/operations/mcp/docker-mcp-server.md)
+# im kanonischen Doku-Ort; Update-Check gegen die latest PyPI-Version
 # (mcp-server-docker-dboeckli), warnt (gelb), Drift zwischen den Dateien = fail.
 # Reiner Host-Server (nicht Teil des Sandbox-Images).
-DOCKER_MCP_DOC = "docs/mcp/docker-mcp-server.md"
-DOCKER_MCP_FILES = (DOCKER_MCP_DOC, "README.md")
+DOCKER_MCP_DOC = "docs/operations/mcp/docker-mcp-server.md"
+DOCKER_MCP_FILES = (DOCKER_MCP_DOC,)
 DOCKER_MCP_PIN_RE = re.compile(r"mcp-server-docker-dboeckli==(?P<v>[0-9]+(?:\.[0-9]+)+)")
 DOCKER_MCP_LATEST_URL = "https://pypi.org/pypi/mcp-server-docker-dboeckli/json"
 
@@ -312,9 +312,9 @@ INSPECTOR_PIN_RE = re.compile(r"@modelcontextprotocol/inspector@(?P<v>[0-9]+(?:\
 INSPECTOR_NPM_URL = "https://registry.npmjs.org/@modelcontextprotocol/inspector/latest"
 
 # Playwright MCP (Issue #217): host-seitig via npx registrierter Browser-MCP-Server
-# (@playwright/mcp@<v>, Firefox). Pin in docs/mcp/browser-mcp-server.md + README;
+# (@playwright/mcp@<v>, Firefox). Pin in docs/operations/mcp/browser-mcp-server.md;
 # Drift = fail, neueres npm-Release = warn (Renovate-Custom-Manager).
-PLAYWRIGHT_PIN_FILES = ["docs/mcp/browser-mcp-server.md", "README.md"]
+PLAYWRIGHT_PIN_FILES = ["docs/operations/mcp/browser-mcp-server.md"]
 PLAYWRIGHT_PIN_RE = re.compile(r"@playwright/mcp@(?P<v>[0-9]+(?:\.[0-9]+)+)")
 PLAYWRIGHT_NPM_URL = "https://registry.npmjs.org/@playwright/mcp/latest"
 
@@ -1171,7 +1171,7 @@ def check_workflow_job_references():
 
 def check_docs_relative_links(root=ROOT):
     """Prueft alle relativen Markdown-Links im Repo auf existierende Zieldateien.
-    Fingt Drift wie Issue #202 (docs/troubleshooting.md -> docs/mcp/intellij-mcp-port.md)
+    Fingt Drift wie Issue #202 (docs/operations/troubleshooting.md -> docs/operations/mcp/intellij-mcp-port.md)
     im Validate-Lauf. Externe Links, Anker und optionale Titel werden ignoriert."""
     broken = []
     checked = 0
@@ -1691,7 +1691,7 @@ def check_pi_mcp_guard():
 
 
 def _docker_mcp_pins():
-    """Liest den PyPI-Pin `mcp-server-docker-dboeckli==<v>` aus allen Doku-/README-Dateien."""
+    """Liest den PyPI-Pin `mcp-server-docker-dboeckli==<v>` aus der kanonischen Doku-Datei."""
     pins = {}
     for rel in DOCKER_MCP_FILES:
         path = os.path.join(ROOT, rel)
@@ -1708,7 +1708,7 @@ def _docker_mcp_pins():
 def check_docker_mcp_update():
     """Prueft den PyPI-Pin des lokalen Docker-MCP-Servers
     (`--from mcp-server-docker-dboeckli==<v>`,
-    docs/mcp/docker-mcp-server.md + README.md) auf Gleichheit und vergleicht ihn mit der
+    docs/operations/mcp/docker-mcp-server.md) auf Gleichheit und vergleicht ihn mit der
     latest PyPI-Version. Drift zwischen den Dateien = fail; neuere Version =
     warn (gelb). Der Server laeuft host-seitig (nicht Teil des Sandbox-Images)."""
     pins, err = _docker_mcp_pins()
@@ -1720,7 +1720,7 @@ def check_docker_mcp_update():
         detail = ", ".join(f"{rel}={v}" for rel, v in pins.items())
         fail(
             f"mcp-server-docker pin drift ({detail})",
-            "alle Vorkommen (docs/mcp/docker-mcp-server.md + README.md) auf denselben PyPI-Pin setzen",
+            "Pin in docs/operations/mcp/docker-mcp-server.md auf den neuesten PyPI-Pin setzen",
         )
         return
     pin = unique[0]
@@ -1736,7 +1736,7 @@ def check_docker_mcp_update():
     if _version_newer(latest, pin):
         warn(
             f"mcp-server-docker update available (Pin {pin}, PyPI latest {latest})",
-            f"Pin in {DOCKER_MCP_DOC} + README.md auf {latest} heben; auf dem Host neu registrieren "
+            f"Pin in {DOCKER_MCP_DOC} auf {latest} heben; auf dem Host neu registrieren "
             f"(`sbx mcp rm docker` + `sbx mcp add docker --command (Get-Command uvx).Source "
             f"--args \"--from,mcp-server-docker-dboeckli=={latest},mcp-server-docker\"`)",
         )
@@ -1827,8 +1827,8 @@ def check_inspector_cli_update():
 
 
 def check_playwright_mcp_update():
-    """Prueft den Playwright-MCP-Pin (`@playwright/mcp@<v>` in docs/mcp/browser-mcp-server.md
-    + README) auf Gleichheit und vergleicht ihn mit der latest npm-Version.
+    """Prueft den Playwright-MCP-Pin (`@playwright/mcp@<v>` in docs/operations/mcp/browser-mcp-server.md
+    auf Gleichheit und vergleicht ihn mit der latest npm-Version.
     Drift = fail; neueres npm-Release = warn (Renovate-Bump)."""
     pins = {}
     for rel in PLAYWRIGHT_PIN_FILES:
@@ -1847,7 +1847,7 @@ def check_playwright_mcp_update():
         detail = ", ".join(f"{rel}={v}" for rel, v in pins.items())
         fail(
             f"playwright MCP pin drift ({detail})",
-            "docs/mcp/browser-mcp-server.md + README auf dieselbe @playwright/mcp-Version setzen",
+            "docs/operations/mcp/browser-mcp-server.md auf die @playwright/mcp-Version setzen",
         )
         return
     pin = unique[0]
@@ -1860,7 +1860,7 @@ def check_playwright_mcp_update():
     if _version_newer(latest, pin):
         warn(
             f"playwright MCP update available (Pin v{pin}, npm latest v{latest})",
-            "Optional: @playwright/mcp-Pin in docs/mcp/browser-mcp-server.md + README auf "
+            "Optional: @playwright/mcp-Pin in docs/operations/mcp/browser-mcp-server.md auf "
             f"v{latest} heben (Renovate-Custom-Manager uebernimmt den Bump)",
         )
     else:

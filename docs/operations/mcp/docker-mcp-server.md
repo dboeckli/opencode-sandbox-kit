@@ -270,7 +270,7 @@ sbx run ./opencode-v3-agent/ `
 ## 5. Permission-Whitelist (Kit)
 
 Die Tools des Servers erscheinen (wie bei K8s) als `mcp-gateway_<tool>`. **Kanonisch ist `permissions.yaml`**
-(generiert via `tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/mcp/permissions-report.md`) —
+(generiert via `tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/operations/mcp/permissions-report.md`) —
 die Tool-Listen sind hier bewusst **nicht** dupliziert. Deny-by-default, letzte passende Regel gewinnt:
 Read-only-Docker-Tools = `allow`, Write/Exec = `ask` (Vibe/Pi: `deny`, kein Prompt). Ein Server-Filter
 (Abschnitt 3) kann das Set vorher verkleinern.
@@ -336,7 +336,7 @@ sbx mcp add docker --command (Get-Command docker).Source --args "run,-i,--rm,-v,
 
 | Aktion | Befehl |
 |--------|--------|
-| Update (neue Version) | Renovate-PR für `docs/mcp/docker-mcp-server.md` (`mcp-server-docker-dboeckli==<v>`) mergen, dann auf dem Host neu registrieren: `sbx mcp rm docker` + `sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==<neu>,mcp-server-docker"`; laufende Sandbox: `sbx mcp load docker --sandbox <name>` |
+| Update (neue Version) | Renovate-PR für `docs/operations/mcp/docker-mcp-server.md` (`mcp-server-docker-dboeckli==<v>`) mergen, dann auf dem Host neu registrieren: `sbx mcp rm docker` + `sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==<neu>,mcp-server-docker"`; laufende Sandbox: `sbx mcp load docker --sandbox <name>` |
 | Status prüfen | `sbx mcp ls` (Status `ready`), `sbx mcp inspect docker` (Command/Args) |
 | In Sandbox prüfen | `sbx exec <name> bash -lc 'bash ~/.local/bin/mcp-check.sh'` → `mcp-docker:OK` (seit 0.13.0 inkl. `docker_status`-Health-Probe: `OK` nur bei erreichbarem Host-Daemon; ältere Host-Registrierungen fallen auf Tool-Presence zurück) |
 | Nachladen in laufende Sandbox | `sbx mcp load docker --sandbox <name>` |

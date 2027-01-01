@@ -249,7 +249,7 @@ Namespace default", „Zeig die Logs von Pod X", „Welche Helm-Releases laufen?
 ## 5. Sandbox-Permission-Whitelist (Kit)
 
 Die Kit-Whitelist ist **deny-by-default**. **Kanonisch ist `permissions.yaml`** (generiert via
-`tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/mcp/permissions-report.md`) — die
+`tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/operations/mcp/permissions-report.md`) — die
 Tool-Listen sind hier bewusst **nicht** dupliziert. Kurz: K8s-Read-only-Tools = `allow`, die übrigen
 K8s-Tools = `ask` (OpenCode/Mammouth/OpenCode 2/Claude; Vibe/Pi: `deny`, kein Prompt). Voraussetzung ist
 der volle Server-Umfang (`read_only = false`) — sonst existieren die Tools gar nicht. Der TUI-Block
