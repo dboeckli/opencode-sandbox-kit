@@ -79,6 +79,15 @@ here, so effectively only the `allow` (read-only) tools are usable. Everything e
   IntelliJ via `mcp__mcp_gateway__open_file_in_editor`.
 - Never add AI/co-authoring trailers (`Co-authored-by`, `Generated with …`).
 
+## Sonatype Central Portal
+
+The Central Portal API (`https://central.sonatype.com`) and legacy Nexus
+(`https://oss.sonatype.org`) are allow-listed. The user token (**base64**
+`username:password`, create at https://central.sonatype.com/account) is proxy-managed
+as `SONATYPE_TOKEN` (`echo $SONATYPE_TOKEN` shows `proxy-managed`). Register via
+`sbx secret set sonatype`; the credential binding for `central.sonatype.com` and
+`oss.sonatype.org` is required. The proxy injects `Authorization: Bearer`.
+
 ## Offline docs
 
 - `~/sbx-cli.md` — sbx CLI reference (pinned version).

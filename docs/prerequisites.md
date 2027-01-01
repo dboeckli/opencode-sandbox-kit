@@ -46,6 +46,7 @@ Die Settings gelten sofort für laufende Sandboxes (kein Recreate). Verifikation
 | `google` | OpenCode, Pi | https://aistudio.google.com/apikey (Kit-deklarierter Service; Pi: `GEMINI_API_KEY`) |
 | `stackoverflow` | alle | https://stackapps.com/applications (Fallback-Quelle) |
 | `sonarcloud` | alle | SonarCloud API-Token (Web-API) — https://sonarcloud.io/account/security |
+| `sonatype` | alle | Sonatype Central Portal User Token (Base64 `username:password`) — https://central.sonatype.com/account |
 
 ## Sandbox (im Kit-Image eingebacken)
 

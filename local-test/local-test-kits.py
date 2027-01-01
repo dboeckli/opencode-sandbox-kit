@@ -14,8 +14,8 @@ Szenarien:
 
 Voraussetzungen:
   - Docker laeuft, `sbx` CLI im PATH
-  - Globale Secrets registriert: github, github-maven, anthropic, mammouth, deepseek, mistral, context7, openrouter, google, stackoverflow, sonarcloud
-    (sbx secret set github-maven / sbx secret set mammouth / sbx secret set mistral / sbx secret set context7 / sbx secret set openrouter / sbx secret set google / sbx secret set stackoverflow / sbx secret set sonarcloud — seit v0.38 ohne `-g`)
+  - Globale Secrets registriert: github, github-maven, anthropic, mammouth, deepseek, mistral, context7, openrouter, google, stackoverflow, sonarcloud, sonatype
+    (sbx secret set github-maven / sbx secret set mammouth / sbx secret set mistral / sbx secret set context7 / sbx secret set openrouter / sbx secret set google / sbx secret set stackoverflow / sbx secret set sonarcloud / sbx secret set sonatype — seit v0.38 ohne `-g`)
   - Mammouth-Szenario: v3-Workload; `MAMMOUTH_IMAGE_TAG` (default `local`) referenziert das publizierte Image
   - Mistral-Vibe-Szenario (lokal): das Image `<IMAGE_PREFIX>/sbx-mistral-vibe:local` ist publiziert
     (IntelliJ-Run-Config `build-and-publish-mistral-vibe-image` bzw. `python local-test/build-and-publish-mistral-vibe-image.py`);
@@ -390,16 +390,16 @@ SCENARIO_KIT = {
     "claude-v3": "claude-v3-agent",
 }
 SCENARIO_SECRETS = {
-    "mammouth": ("github", "github-maven", "mammouth", "zai", "mistral", "context7", "stackoverflow", "sonarcloud"),
-    "mistral-vibe": ("github", "github-maven", "mistral", "zai", "context7", "stackoverflow", "sonarcloud"),
-    "pi": ("github", "github-maven", "deepseek", "zai", "mistral", "openrouter", "google", "context7", "stackoverflow", "sonarcloud"),
-    "opencode-v3": ("github", "github-maven", "deepseek", "context7", "openrouter", "google", "zai", "mistral", "stackoverflow", "sonarcloud"),
-    "opencode2": ("github", "github-maven", "deepseek", "context7", "openrouter", "google", "zai", "mistral", "stackoverflow", "sonarcloud"),
-    "claude-v3": ("github", "github-maven", "anthropic", "context7", "mistral", "zai", "stackoverflow", "sonarcloud"),
+    "mammouth": ("github", "github-maven", "mammouth", "zai", "mistral", "context7", "stackoverflow", "sonarcloud", "sonatype"),
+    "mistral-vibe": ("github", "github-maven", "mistral", "zai", "context7", "stackoverflow", "sonarcloud", "sonatype"),
+    "pi": ("github", "github-maven", "deepseek", "zai", "mistral", "openrouter", "google", "context7", "stackoverflow", "sonarcloud", "sonatype"),
+    "opencode-v3": ("github", "github-maven", "deepseek", "context7", "openrouter", "google", "zai", "mistral", "stackoverflow", "sonarcloud", "sonatype"),
+    "opencode2": ("github", "github-maven", "deepseek", "context7", "openrouter", "google", "zai", "mistral", "stackoverflow", "sonarcloud", "sonatype"),
+    "claude-v3": ("github", "github-maven", "anthropic", "context7", "mistral", "zai", "stackoverflow", "sonarcloud", "sonatype"),
 }
 # Reihenfolge der Checks (Ausgabe stabil halten)
 SECRET_ORDER = ("github", "github-maven", "anthropic", "mammouth", "deepseek", "mistral", "zai", "context7", "openrouter",
-                "google", "stackoverflow", "sonarcloud")
+                "google", "stackoverflow", "sonarcloud", "sonatype")
 
 
 def enable_ansi():
@@ -2680,6 +2680,14 @@ def main():
             pass_("sonarcloud proxy env wiring (SONAR_TOKEN=proxy-managed)")
         else:
             sfail("sonarcloud proxy env wiring (SONAR_TOKEN=proxy-managed)", out)
+
+        # Kit-deklarierter sonatype-Service (alle 6 Kits) → Platzhalter in allen Szenarien
+        sonatype_env_cmd = 'echo "SONATYPE_TOKEN=${SONATYPE_TOKEN:-<unset>}"'
+        c2, out = exec_sandbox(s["name"], sonatype_env_cmd)
+        if c2 == 0 and "SONATYPE_TOKEN=proxy-managed" in out:
+            pass_("sonatype proxy env wiring (SONATYPE_TOKEN=proxy-managed)")
+        else:
+            sfail("sonatype proxy env wiring (SONATYPE_TOKEN=proxy-managed)", out)
 
         # SonarCloud-Erreichbarkeit (Web-API): 200 (Token gültig) oder 401 (kein/ungültiger
         # Token) = erreichbar; 403 (Netzwerk-Policy blockt) oder 000 (Timeout) = FAIL.

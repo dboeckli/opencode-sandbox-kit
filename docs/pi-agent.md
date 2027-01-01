@@ -112,6 +112,7 @@ ihn bei Requests an die jeweilige API-Domain. Pi liest die Env-Namen:
 | Stack Overflow | `STACKOVERFLOW_API_KEY` | `sbx secret set stackoverflow` |
 | GitHub Packages Maven | `GITHUB_MAVEN_TOKEN` | `sbx secret set github-maven` |
 | SonarCloud | `SONAR_TOKEN` | `sbx secret set sonarcloud` |
+| Sonatype Central | `SONATYPE_TOKEN` | `sbx secret set sonatype` |
 
 ## Starten
 
