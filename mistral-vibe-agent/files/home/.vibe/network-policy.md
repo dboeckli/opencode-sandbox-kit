@@ -43,11 +43,13 @@ ports on that host; `host:443` is HTTPS-only.
 - `artifacts.cibseven.org:443`
 - `azure.status.microsoft:443`
 - `camel.apache.org:443`
+- `central.sonatype.com:443`
 - `cloud.google.com:443`
 - `cloudflarestatus.com:443`
 - `context7.com:443`
 - `cr.jaegertracing.io:443`
 - `dboeckli.github.io:443`
+- `developer.mend.io:443`
 - `dl.k8s.io:443`
 - `dlcdn.apache.org:443`
 - `docker-auth.elastic.co:443`
@@ -89,6 +91,7 @@ ports on that host; `host:443` is HTTPS-only.
 - `models.dev:443`
 - `nodejs.org:443`
 - `objects.githubusercontent.com:443`
+- `oss.sonatype.org:443`
 - `packages.scm-manager.org:443`
 - `plugins.jetbrains.com:443`
 - `ports.ubuntu.com`

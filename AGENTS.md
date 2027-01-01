@@ -372,7 +372,7 @@ stehen im generierten Report `docs/mcp/permissions-report.md` — neue Gateway-T
 > **`sbx secret` (v0.38+):** Seit v0.38 ist das `-g`-Flag bei `sbx secret set` entfernt — Service-Secrets sind
 > standardmäßig **global**, der Service ist ein Positionsargument (`sbx secret set github` statt
 > `sbx secret set -g github`). Mit `--sandbox <name>` wird ein Secret auf eine Sandbox gescoped.
-> Kit-deklarierte Services (context7, deepseek, openrouter, google, mammouth, zai, stackoverflow, sonarcloud, github-maven) funktionieren identisch zu den Built-ins.
+> Kit-deklarierte Services (context7, deepseek, openrouter, google, mammouth, zai, stackoverflow, sonarcloud, sonatype, github-maven) funktionieren identisch zu den Built-ins.
 > **Neu:** Third-Party-v2-Kits benötigen pro Service ein **Credential-Binding** (`credentials.yaml`,
 > Windows: `%APPDATA%\sbx\credentials.yaml`) — beim ersten Lauf interaktiv abgefragt, in CI vorab anlegen.
 
@@ -563,6 +563,26 @@ Beispiel (Quality Gate; `<key>` = SonarCloud-Projekt-Key):
 curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
   "https://sonarcloud.io/api/qualitygates/project_status?projectKey=<key>"
 ```
+
+## Sonatype Central Portal Authentication
+
+Die Central Portal API (`https://central.sonatype.com`, Publisher-API) und das Legacy-Nexus
+(`https://oss.sonatype.org`) sind in der Netzwerk-Allowlist. Das Kit deklariert den Service
+`sonatype` (`credentials[].apiKey` mit `name: SONATYPE_TOKEN`, `proxyManaged: true`, Injection als
+`Authorization: Bearer` für beide Domains). Der User Token wird unter
+https://central.sonatype.com/account erzeugt und ist ein `username:password`-Paar — als Secret den
+**fertigen Base64-String** hinterlegen:
+
+```powershell
+$b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("username:password"))
+sbx secret set sonatype -t $b64
+```
+
+In der Sandbox ist `SONATYPE_TOKEN=proxy-managed` gesetzt (`echo $SONATYPE_TOKEN` zeigt nie den
+echten Token); der Proxy injiziert den echten `Authorization: Bearer`-Header bei Requests an
+`central.sonatype.com`/`oss.sonatype.org`. Credential-Binding nötig (`sonatype.apiKey.domains:
+[central.sonatype.com, oss.sonatype.org]`). Für öffentliche Abfragen (Suche, Maven-Central-
+Metadaten, Mend-Badges) ist kein Token nötig.
 
 ## Offline Dokumentation (Repsy)
 

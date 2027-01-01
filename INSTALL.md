@@ -181,6 +181,7 @@ sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\
 | Context7 | Context7 API-Key (optional) | `sbx secret set context7` | ctx7 (höheres Rate-Limit) |
 | Stack Overflow | Stack Overflow API-Key (optional) | `sbx secret set stackoverflow` | Fallback-Quelle bei Fehlermeldungen |
 | SonarCloud | SonarCloud API-Token (optional) | `sbx secret set sonarcloud` | Web-API für CI-Ergebnis-Abfragen (Quality Gate/Issues/Measures) |
+| Sonatype Central | Central Portal User Token, Base64 `username:password` (optional) | `sbx secret set sonatype` | Central-Portal-API (Deployment-Status) / Legacy `oss.sonatype.org` |
 
 Für den e2e-Test in GitHub Actions werden benötigt: `DOCKER_USERNAME` (Repo-Variable) +
 `DOCKER_PAT` (Secret) für den **`sbx login`** (Docker-Account-Session — sbx verlangt sie zum
@@ -554,6 +555,26 @@ curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
 ```
 
 Es läuft **kein** `sonar-scanner` in der Sandbox — nur Ergebnis-Abfrage; Scans bleiben in der CI.
+
+#### Sonatype Central Portal User Token (optional)
+
+Die Central Portal API (`https://central.sonatype.com`, Publisher-API) und das Legacy-Nexus
+(`https://oss.sonatype.org`) sind in der Netzwerk-Allowlist. Das Kit deklariert den Service
+`sonatype` (`credentials[].apiKey` mit `name: SONATYPE_TOKEN`, `proxyManaged: true`, Injection
+als `Authorization: Bearer` für beide Domains). Der User Token wird unter
+**https://central.sonatype.com/account** erzeugt und ist ein `username:password`-Paar — als Secret
+den **fertigen Base64-String** hinterlegen:
+
+```powershell
+$b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("username:password"))
+sbx secret set sonatype -t $b64
+```
+
+> **Wichtig:** `SONATYPE_TOKEN` ist in der Sandbox auf `proxy-managed` gesetzt; der Proxy injiziert
+> den echten Bearer-Header bei Requests an `central.sonatype.com`/`oss.sonatype.org`. Das
+> Credential-Binding (`~/.config/sbx/credentials.yaml` bzw. `%APPDATA%\sbx\credentials.yaml`)
+> muss `sonatype.apiKey.domains: [central.sonatype.com, oss.sonatype.org]` enthalten. Für
+> öffentliche Abfragen (Suche, Maven-Central-Metadaten, Mend-Badges) ist kein Token nötig.
 
 ## 6. Sandbox starten
 
