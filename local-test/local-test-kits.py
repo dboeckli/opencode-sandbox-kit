@@ -1034,6 +1034,22 @@ def check_network_policy_md():
         fail("network-policy.md drift", out or "python tools/gen-network-policy-md.py")
 
 
+def check_kit_context_sync():
+    """Die sechs context.md sind aus dem Shared-Fragment-Pool + Kit-Deltas
+    generiert (tools/gen-kit-context.py). Drift = fail (Issue #350)."""
+    script = os.path.join(ROOT, "tools", "gen-kit-context.py")
+    if not os.path.isfile(script):
+        fail("kit context sync (tools/gen-kit-context.py fehlt)")
+        return
+    run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
+    out = (run.stdout + run.stderr).strip()
+    if run.returncode == 0:
+        pass_("kit context in sync (tools/context-src -> 6 context.md)")
+    else:
+        fail("kit context drift", out or "python tools/gen-kit-context.py --check")
+
+
 def _http_get(url):
     """Text eines HTTP-GET mit TLS-Fallback abrufen (kein API-Key noetig)."""
     try:
@@ -2134,6 +2150,9 @@ def main():
         print()
         info("==> network-policy.md sync (generated from kit descriptors)")
         check_network_policy_md()
+        print()
+        info("==> kit context.md sync (tools/context-src -> 6 context.md)")
+        check_kit_context_sync()
         print()
         info("==> e2e.yml Workflow-Referenzen (needs/uses)")
         check_workflow_job_references()
