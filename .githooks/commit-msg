@@ -1,7 +1,9 @@
 #!/bin/sh
-# Strip AI-attribution trailers from the commit message. Human
-# `Co-authored-by:`/`Assisted-by:` are kept; only trailers/footers that name an
-# AI tool/agent (Claude/opencode/Cursor/Codex/Copilot/…) or robot emoji are removed.
+# Commit message hook:
+# 1) Strip AI-attribution trailers from the commit message. Human
+#    `Co-authored-by:`/`Assisted-by:` are kept; only trailers/footers that name an
+#    AI tool/agent (Claude/opencode/Cursor/Codex/Copilot/…) or robot emoji are removed.
+# 2) Require a `Refs: #<issue-number>` footer (mandatory, see CONTRIBUTING.md).
 #
 # Enable the repo copy once per clone:  git config core.hooksPath .githooks
 
@@ -14,5 +16,17 @@ grep -v -iE '^[[:space:]]*(co-authored-by|co-authored by|assisted-by|assisted by
 	| grep -v -E '^[[:space:]]*🤖' > "$tmp" || true
 cat "$tmp" > "$msg_file"
 rm -f "$tmp"
+
+# Skip merge commits (git writes MERGE_MSG) — they have no Refs footer.
+subject="$(grep -v '^#' "$msg_file" | sed -n '1p')"
+case "$subject" in
+	Merge\ *) exit 0 ;;
+esac
+
+if ! grep -qE '^[[:space:]]*Refs:[[:space:]]*#[0-9]+([[:space:]]*,[[:space:]]*#[0-9]+)*[[:space:]]*$' "$msg_file"; then
+	echo "commit-msg: missing mandatory 'Refs: #<issue-number>' footer (e.g. 'Refs: #123')." >&2
+	echo "            See CONTRIBUTING.md (Branch & commit conventions)." >&2
+	exit 1
+fi
 
 exit 0

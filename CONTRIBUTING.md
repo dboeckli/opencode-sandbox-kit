@@ -24,7 +24,7 @@ AI-assisted contributions are welcome **if** they are deliberate and reviewable:
 ## Branch & commit conventions
 
 - Branch name: `feature/<issue-number>-<short-text>` (max. 4 words), e.g. `feature/66-github-packages-maven`.
-- Commits: [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope): summary`).
+- Commits: [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope): summary`) with a **mandatory `Refs: #<issue-number>` footer** (e.g. `Refs: #123`); `.githooks/commit-msg` rejects commits without it.
 - Never commit secrets or keys.
 
 ## Pull requests
