@@ -912,6 +912,6 @@ Skills landen in `~/.agents/skills/` (werden als `user: "1000"` installiert).
 - [sbx CLI Offline-Referenz](opencode-v3-agent/files/home/sbx-cli.md) (`~/sbx-cli.md` in der Sandbox — generiert aus der Release-Binary; Version siehe Header)
 - [Contributing](CONTRIBUTING.md) — issue-first, AI-contribution policy, conventions
 - [GitHub Repo](https://github.com/dboeckli/opencode-sandbox-kit) (kanonisch)
-- [Docker Sandbox Kits](https://docs.docker.com/ai/sandboxes/customize/kits/)
-- [Kit Spec Reference](https://docs.docker.com/ai/sandboxes/customize/kit-reference/)
+- [Docker Sandbox Kits](https://docs.docker.com/sandboxes/kits/migrate/)
+- [Kit Spec Reference](https://docs.docker.com/sandboxes/kits/migrate/)
 - [Docker Blog — AI Coding Agent Horror Stories: Security Risks](https://www.docker.com/blog/ai-coding-agent-horror-stories-security-risks/)
