@@ -167,61 +167,10 @@ See [Authentication and Secrets](auth-secrets.md) — secret registration, API k
 
 ## 6. Sandbox starten
 
-> **Host-MCP-Server vorab registrieren** (einmalig): IntelliJ (Abschnitt 3) `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`,
-> Kubernetes (`docs/operations/mcp/kubernetes-mcp-server.md`) und Host-Docker (`docs/operations/mcp/docker-mcp-server.md`) via `sbx mcp add k8s …`/`sbx mcp add docker …`.
-> — dann `--static-mcp idea,k8s,docker` in den `sbx run`-Kommandos verwenden (bzw. `sbx mcp load <name> --sandbox <name>`
-> für bereits laufende Sandboxes; die `--static-mcp`-Menge ist beim Erstellen fixiert).
+Sandbox start with published release images: [README Quickstart](../../README.md#quickstart).
+Local development builds (`:local` tag, directory builds, run configurations): [development.md](development.md).
 
-```powershell
-# Alle Kits sind v3-Workloads mit eigenen Images (Template + Tooling + Config), lokal gebauter
-# Tag :local (vorher Run-Config build-and-publish-<name>-v3-image bzw. build-and-publish-mammouth-image /
-# build-and-publish-mistral-vibe-image / build-and-publish-pi-image ausfuehren; der Release-Tag
-# :<version>/:latest entsteht erst beim Master-Publish).
-
-# OpenCode v3 (v3-Workload): lokaler Build-Tag :local
-# (vorher Run-Config build-and-publish-opencode-v3-image); Release-Image via Workflow build-and-publish-opencode-v3-image.yml
-# OpenCode 2 analog: Run-Config build-and-publish-opencode2-image / Workflow build-and-publish-opencode2-image.yml
-sbx run docker.io/domboeckli/sbx-opencode:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker
-
-# Claude Code v3 (v3-Workload): lokaler Build-Tag :local
-# (vorher Run-Config build-and-publish-claude-v3-image); Release-Image via Workflow build-and-publish-claude-v3-image.yml
-sbx run docker.io/domboeckli/sbx-claude:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker
-
-# Mammouth Code (v3-Workload): lokaler Build-Tag :local
-# (vorher Run-Config build-and-publish-mammouth-image); Release-Image via Workflow build-and-publish-mammouth-image.yml
-sbx run docker.io/domboeckli/sbx-mammouth:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker
-
-# Mistral Vibe (v3-Workload): lokaler Build-Tag :local
-# (vorher Run-Config build-and-publish-mistral-vibe-image); Release-Image via Workflow build-and-publish-mistral-vibe-image.yml
-sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker
-
-# Pi Coding Agent (v3-Workload): sbx baut das Kit-Verzeichnis (oder publiziertes Image
-# docker.io/domboeckli/sbx-pi-agent:local verwenden, vorher Run-Config build-and-publish-pi-image)
-sbx run ./pi-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker
-```
-
-Projekt einbinden + Kubernetes-/Host-Docker-Support:
-
-```powershell
-sbx run ./opencode-v3-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker `
-    "C:\development\projects\dein-projekt" `
-    "C:\development\maven-repo:ro"
-```
-
-Weitere Varianten (Remote-Git-Kit/Registry-Image, Ubuntu-WSL-Pfade): [Commands](#commands) und
-[README Quickstart](../../README.md#quickstart).
+Host MCP servers must be registered once before starting (`idea`, `k8s`, `docker`, `browser`): [Host MCP Servers](mcp/README.md); pass them via `--static-mcp idea,k8s,docker,browser`.
 
 ## 7. Verifikation
 
@@ -348,76 +297,10 @@ verfügbar sind. Sind nur `code-mode`/`execute_tool`/`mcp-exec` sichtbar → Rou
 
 
 
-## Release images, CLI versions and WSL
+## Image versions and WSL
 
 
-Alle sechs Kits sind v3-Workloads und starten direkt per Image-Ref (`docker.io/domboeckli/sbx-<name>:<tag>`) — die früheren Kit-Configs per `git+…` sind entfallen. Einmalig `kit.allowedSources` freigeben, damit die Registry-Images bezogen werden dürfen (siehe [Schritt 4](#4-kit-quellen-freigeben-remote-git-kits)). `latest` ist der bewegliche master-Publish — für reproduzierbare Läufe den Pin-Tag verwenden.
-
-Ins Projekt wechseln (wird als Workspace gemountet):
-
-```powershell
-cd C:\development\projects\mein-projekt
-```
-
-**OpenCode v3** (v3-Workload, Release-Image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-opencode:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**OpenCode 2** (v3-Workload, Release-Image, Issue #266):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-opencode2:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Claude Code v3** (v3-Workload, Release-Image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-claude:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Mammouth Code** (v3-Workload, Release-Image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-mammouth:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Mistral Vibe** (v3-Workload, Release-Image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Pi Coding Agent** (v3-Workload, Release-Image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-pi-agent:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
+Published release images: see [README Quickstart](../../README.md#quickstart). Image/version details: [images.md](images.md).
 
 ### CLI-Versionen & Tooling-Image-Tags (gepinnt, Renovate-managed)
 
@@ -452,7 +335,7 @@ bzw. `CLAUDE_VERSION` (Claude v3) bzw. die Agent-Version (Mammouth/Mistral Vibe/
 
 Die Images müssen vor dem ersten Start **publiziert** sein — CI via `.github/workflows/build-and-publish-<name>-image.yml`
 (`workflow_dispatch`/Push auf `master`), lokal via Run-Config `build-and-publish-<name>-image`. Für die **lokale
-Entwicklung** daher `:local` verwenden (siehe „Lokale Entwicklung"); für Remote-Bezug `:latest`. Details: `AGENTS.md`
+Entwicklung** daher `:local` verwenden (siehe [development.md](development.md)); für Remote-Bezug `:latest`. Details: `AGENTS.md`
 → "Image-Versionierung (Tooling-/Agent-Images)".
 
 ### Ubuntu-WSL

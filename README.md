@@ -25,171 +25,87 @@ Enthält zusätzlich dedizierte Agent-Kits:
 
 ## Quickstart
 
-### Lokale Entwicklung (opencode-sandbox-kit)
+### Sandbox starten (Release-Images)
 
-Zuerst ins geklonte Repo wechseln — die Kit-Pfade (`./opencode-v3-agent/`, `./opencode2-v3-agent/`, `./claude-v3-agent/`, `./mammouth-agent/`, `./mistral-vibe-agent/`, `./pi-agent/`) sind relativ:
+Alle sechs Kits sind v3-Workloads und starten direkt per Image-Ref (`docker.io/domboeckli/sbx-<name>:<tag>`) — die früheren Kit-Configs per `git+…` sind entfallen. Einmalig `kit.allowedSources` freigeben, damit die Registry-Images bezogen werden dürfen (siehe [Installation, Schritt 4](docs/operations/installation.md#4-kit-quellen-freigeben-remote-git-kits)). `latest` ist der bewegliche master-Publish — für reproduzierbare Läufe den Pin-Tag verwenden.
+
+Ins Projekt wechseln (wird als Workspace gemountet):
 
 ```powershell
-cd C:\development\projects\opencode-sandbox-kit
+cd C:\development\projects\mein-projekt
 ```
 
-> **Hinweis (Ressourcen & Cache):** Ohne `-m`/`--cpus` bekommt jede Sandbox per Default **50 % des
-> Host-RAM** (bei 32 GB ≈ 15.8 GiB) und alle Host-Cores. Beim `sbx run` explizit begrenzen, z. B.
-> `-m 6g --cpus 4` (gilt nur bei der Erzeugung — bestehende Sandbox vorher `sbx rm`). Das erste
-> `sbx run ./<kit>/` baut das Kit kalt (mehrere Minuten); Folgeläufe sind schneller, solange der
-> gemeinsame Buildx-Builder `sbx-kits` erhalten bleibt (`--stop-active` statt `--remove-active`,
-> kein `buildx prune`). Details: [`docs/operations/docker-disk-cleanup.md`](docs/operations/docker-disk-cleanup.md).
+**OpenCode v3** (v3-Workload, Release-Image):
+
+```powershell
+sbx run docker.io/domboeckli/sbx-opencode:latest `
+    --skills=off `
+    --static-mcp idea,k8s,docker,browser `
+    . `
+    "C:\development\maven-repo:ro"
+```
+
+**OpenCode 2** (v3-Workload, Release-Image, Issue #266):
+
+```powershell
+sbx run docker.io/domboeckli/sbx-opencode2:latest `
+    --skills=off `
+    --static-mcp idea,k8s,docker,browser `
+    . `
+    "C:\development\maven-repo:ro"
+```
+
+**Claude Code v3** (v3-Workload, Release-Image):
+
+```powershell
+sbx run docker.io/domboeckli/sbx-claude:latest `
+    --skills=off `
+    --static-mcp idea,k8s,docker,browser `
+    . `
+    "C:\development\maven-repo:ro"
+```
+
+**Mammouth Code** (v3-Workload, Release-Image):
+
+```powershell
+sbx run docker.io/domboeckli/sbx-mammouth:latest `
+    --skills=off `
+    --static-mcp idea,k8s,docker,browser `
+    . `
+    "C:\development\maven-repo:ro"
+```
+
+**Mistral Vibe** (v3-Workload, Release-Image):
+
+```powershell
+sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
+    --skills=off `
+    --static-mcp idea,k8s,docker,browser `
+    . `
+    "C:\development\maven-repo:ro"
+```
+
+**Pi Coding Agent** (v3-Workload, Release-Image):
+
+```powershell
+sbx run docker.io/domboeckli/sbx-pi-agent:latest `
+    --skills=off `
+    --static-mcp idea,k8s,docker,browser `
+    . `
+    "C:\development\maven-repo:ro"
+```
 
 > **Clipboard (optional):** Sandbox → Host-Textkopie ist seit sbx v0.51 opt-in — einmalig
 > `sbx settings set clipboard.textCopy true` (plus `clipboard.imagePaste true` für Screenshots). Ohne das
 > schlägt Copy in Pi/OpenCode fehl (Pi meldet irreführend „Clipboard unavailable …"). Details:
 > [`docs/operations/prerequisites.md`](docs/operations/prerequisites.md), [`docs/operations/troubleshooting.md`](docs/operations/troubleshooting.md).
 
-Beispiel lokal mit Ressourcen-Limits (empfohlen):
-
-```powershell
-sbx run ./opencode-v3-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    -m 6g --cpus 4 `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-Vor dem lokalen Start einmalig die Run-Config `build-and-publish-<agent>-image` ausführen — sie baut/pusht den Tag `:local`:
-
-- [`build-and-publish-opencode-v3-image`](.run/build-and-publish-opencode-v3-image.run.xml)
-- [`build-and-publish-opencode2-image`](.run/build-and-publish-opencode2-image.run.xml)
-- [`build-and-publish-claude-v3-image`](.run/build-and-publish-claude-v3-image.run.xml)
-- [`build-and-publish-mammouth-image`](.run/build-and-publish-mammouth-image.run.xml)
-- [`build-and-publish-mistral-vibe-image`](.run/build-and-publish-mistral-vibe-image.run.xml)
-- [`build-and-publish-pi-image`](.run/build-and-publish-pi-image.run.xml)
-
-**OpenCode v3** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-opencode:<basever>`):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-opencode:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
-
-```powershell
-sbx run ./opencode-v3-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**OpenCode 2** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-opencode2:<basever>`, Issue #266):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-opencode2:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
-
-```powershell
-sbx run ./opencode2-v3-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Claude Code v3** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-claude:<basever>`):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-claude:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
-
-```powershell
-sbx run ./claude-v3-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Mammouth Code** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-mammouth:<mammouth-version>`):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-mammouth:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-Alternativ baut `sbx` das Kit direkt aus dem Verzeichnis:
-
-```powershell
-sbx run ./mammouth-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Mistral Vibe** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>`):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
-
-```powershell
-sbx run ./mistral-vibe-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Pi Coding Agent** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-pi-agent:<pi-version>`):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-pi-agent:local `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
-
-```powershell
-sbx run ./pi-agent/ `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
+> **Kit-Entwicklung** (eigene Kit-Änderungen testen: `:local`-Images, Verzeichnis-Builds, Run-Configs): [docs/operations/development.md](docs/operations/development.md).
 
 ## Documentation
 
 - [Architecture (arc42)](docs/architecture/README.md)
-- [Installation](docs/operations/installation.md) · [Prerequisites](docs/operations/prerequisites.md) · [Authentication & Secrets](docs/operations/auth-secrets.md)
+- [Installation](docs/operations/installation.md) · [Development](docs/operations/development.md) · [Prerequisites](docs/operations/prerequisites.md) · [Authentication & Secrets](docs/operations/auth-secrets.md)
 - [Images & Versions](docs/operations/images.md) · [Testing](docs/operations/testing.md) · [Tooling](docs/operations/tooling.md) · [Skills](docs/operations/skills.md)
 - [Agent Kits](docs/operations/kits.md) · [Host MCP Servers](docs/operations/mcp/README.md) · [Startup Checks](docs/operations/startup-checks.md)
 - [Git Workflow](docs/operations/git-workflow.md) · [Troubleshooting](docs/operations/troubleshooting.md) · [References](docs/operations/references.md)
