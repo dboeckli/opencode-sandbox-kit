@@ -41,7 +41,7 @@ flowchart LR
     G --> H["Host MCP servers"]
 ```
 
-- Gateway client wiring: every kit declares `mcp-gateway` itself (`~/.config/opencode/opencode.jsonc` for OpenCode v3/OpenCode 2, `~/.claude.json` via `claude-config.py`, `~/.config/mammouth/opencode.jsonc`, `~/.vibe/config.toml`, `~/.pi/agent/mcp.json`).
+- Gateway client wiring: every kit declares `mcp-gateway` itself (config paths: [Agent Kits](../operations/kits.md); registration/gateway details: [Host MCP Servers](../operations/mcp/README.md)).
 - Curation proxy: default/lazy/never visibility, `curator_enable_group`/`curator_disable_group` lazy groups, meta-tools (`curator_status`, `curator_list_groups`, `curator_explain_tool`, `curator_refresh`, `curator_search_tools`). Policy from `tools/mcp-curator/mcp-policy.json` generated from [permissions.yaml](../../tools/mcp-curator/permissions.yaml).
 - Permission enforcement differs per agent: OpenCode-family `permission` rules (deny → ask → allow, last match wins), OpenCode 2 `permissions` array (native, `codemode: false`), Claude `permissions` allow/ask/deny lists with `defaultMode: default`, Vibe pre-tool hook, Pi extension guard.
 
