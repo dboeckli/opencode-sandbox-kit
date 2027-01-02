@@ -154,13 +154,6 @@ sbx policy log opencode-sandbox
 (Only hosts from `permissions.network.allow` are reachable; everything else → HTTP 403. The
 `local-test-kits.py` run checks this automatically via `blocked_requests()`.)
 
-### Stack Overflow API version check
-
-`local-test-kits.py --validate-only` compares the API version documented in `~/stackexchange-api.md`
-with the official change log — fails if a newer version exists
-(update doc files + `api_revision`). Keep all kit copies
-(`opencode-v3-agent/files/home/`, `opencode2-v3-agent/files/home/`, `mammouth-agent/files/home/`, `mistral-vibe-agent/files/home/`, ...) identical.
-
 ### IntelliJ: analyze problems statically
 
 Inspect directly via the IntelliJ MCP (read-only tools only, whitelist; tools come via the sbx MCP Gateway,

@@ -129,8 +129,7 @@ COPY --chown=agent:agent files/home/.local/bin/pi-startup-ca.sh /home/agent/.loc
 COPY --chown=agent:agent files/home/.local/bin/pi-startup-maven.sh /home/agent/.local/bin/pi-startup-maven.sh
 COPY --chown=agent:agent files/home/.local/bin/mcp-check.sh /home/agent/.local/bin/mcp-check.sh
 COPY --chown=agent:agent files/home/.pi/agent/ /home/agent/.pi/agent/
-COPY --chown=agent:agent files/home/sbx-cli.md files/home/stackexchange-api.md \
-    files/home/stackexchange-api-detail.md /home/agent/
+COPY --chown=agent:agent files/home/sbx-cli.md /home/agent/
 # sbx MCP curation proxy (#378): runtime policy + proxy + start helper + wrapper.
 RUN mkdir -p /home/agent/.config/sandbox-kit && chown agent:agent /home/agent/.config/sandbox-kit
 COPY --chown=agent:agent files/home/.config/sandbox-kit/mcp-policy.json /home/agent/.config/sandbox-kit/mcp-policy.json

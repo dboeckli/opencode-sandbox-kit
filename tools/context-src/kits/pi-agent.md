@@ -50,8 +50,8 @@ No automatic session hook injects a check report (Pi has none). Run manually:
 3. **GitHub / `gh`** for GitHub-hosted docs and releases.
 4. **Web search** only against allow-listed hosts, last resort.
 5. **Stack Overflow API** only after Context7 returned nothing and the user
-   explicitly agreed; direct call to `api.stackexchange.com` (docs in
-   `~/stackexchange-api.md`, details in `~/stackexchange-api-detail.md`).
+   explicitly agreed; direct call to `api.stackexchange.com` (API docs via
+   `npx ctx7 docs /websites/api_stackexchange "<query>"`).
 
 If IntelliJ MCP, Context7 or `gh api` fails, say which source failed before
 falling back.
@@ -93,7 +93,6 @@ as `SONATYPE_TOKEN` (`echo $SONATYPE_TOKEN` shows `proxy-managed`). Register via
 ## Offline docs
 
 - `~/sbx-cli.md` — sbx CLI reference (pinned version).
-- `~/stackexchange-api.md`, `~/stackexchange-api-detail.md` — Stack Exchange API.
 - `~/docs/repsy-docs/` — Repsy documentation (Hugo markdown source; read the
   markdown, update with `git -C ~/docs/repsy-docs pull --ff-only`).
 

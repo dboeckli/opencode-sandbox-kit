@@ -92,7 +92,6 @@ jobs:
               - '**/files/home/.config/git/hooks/**'
               - '**/mcp-policy.json'
               - '**/sbx-cli.md'
-              - '**/stackexchange-api*.md'
             kit_opencode_v3:
               - 'opencode-v3-agent/**'
             kit_opencode2:

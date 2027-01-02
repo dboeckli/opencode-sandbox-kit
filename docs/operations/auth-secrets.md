@@ -349,18 +349,10 @@ sbx secret set stackoverflow
 > transparently on outbound requests to `api.stackexchange.com`. This is intended, not an error.
 > `echo $STACKOVERFLOW_API_KEY` shows `proxy-managed` (never the real key).
 
-The API docs are **offline in the kit**: `opencode-v3-agent/files/home/stackexchange-api.md` → `~/stackexchange-api.md`
-(compact endpoint table, generic parameters, API version `api_revision`); detailed docs with all
-parameters per method are in `~/stackexchange-api-detail.md` (read only when needed). This saves context —
-the website https://api.stackexchange.com/docs is only fetched when things are unclear. The
-API version (`api_revision`) can be verified via `GET /2.3/info?site=stackoverflow`.
-The **update check** runs in the validate script (`local-test/local-test-kits.py --validate-only`,
-IntelliJ config `local-test-kits-validate-only`): it compares the documented version in the
-doc files with the official change log (`https://api.stackexchange.com/docs/change-log`) and
-**fails** when a newer version exists (update doc files + `api_revision`).
-All kits carry identical copies (`opencode-v3-agent/files/home/`, `mammouth-agent/files/home/`, ...),
-because each agent has its own
-`files/home/` mapping.
+API docs are available through the Context7 library `/websites/api_stackexchange`
+(`npx ctx7 docs /websites/api_stackexchange "<endpoint or topic>"`) — endpoints, parameters and
+API version; the website https://api.stackexchange.com/docs is the fallback when anything is
+unclear. The API version can also be verified via `GET /2.3/info?site=stackoverflow`.
 
 Usage rules (SO-1…SO-4):
 - **Last source** in the query hierarchy (after Context7/other sources, only on empty results).

@@ -23,7 +23,7 @@ pi-agent/
     ├── .local/bin/        # install-*.sh (copies), pi-startup-*.sh, mcp-check.sh
     ├── .config/git/hooks/ # commit-msg (remove AI attribution)
     ├── .pi/agent/         # AGENTS.md (always-loaded hard rules), settings.json, mcp.json, extensions/mcp-guard.ts, lib/mcp-guard-policy.ts
-    ├── sbx-cli.md, stackexchange-api*.md
+    ├── sbx-cli.md
 ```
 
 v3 specifics compared to the v2 kits:
