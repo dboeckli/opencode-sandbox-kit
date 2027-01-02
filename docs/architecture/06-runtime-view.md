@@ -12,14 +12,14 @@ sequenceDiagram
     Dev->>sbx: sbx run ./<kit>/ --skills=off --static-mcp ...
     sbx->>Img: build or pull image
     sbx->>VM: start MicroVM, mount workspace, inject env sentinels
-    sbx->>VM: run lifecycle setup.install / startup hooks
+    sbx->>VM: run lifecycle startup hooks
     VM->>Proxy: lifecycle traffic (e.g. package installs, CA, Maven settings)
     sbx->>VM: start agent entrypoint
     VM->>VM: startup checks + MCP client handshake
 ```
 
 1. **Image / kit build**: Dockerfile installs tooling via `install-tooling.sh`, agent CLI, pinned plugin dependencies (`npm ci` where applicable) and agent-user tooling via `install-tooling-user.sh` (skills bundle, git hook, Claude statusline), bakes config and `context.md` (staged via `agent-context@1`).
-2. **Lifecycle hooks** (descriptor): `setup.install` / `startup` — e.g. proxy CA into JDK cacerts, `~/.m2/settings.xml` with proxy settings and `github` server, host-cache detection.
+2. **Lifecycle hooks** (descriptor): `lifecycle@1 startup` — e.g. proxy CA into JDK cacerts, `~/.m2/settings.xml` with proxy settings and `github` server, host-cache detection.
 3. **Entrypoint** (where kit defines one): seeds model-picker favorites before the TUI starts (OpenCode/Mammouth), merges settings + MCP gateway (Claude).
 4. **Staging**: `context.md` is staged to `/usr/share/sandbox/kit/<kit>/context.md`; the always-loaded profile (`AGENTS.md`/`CLAUDE.md`) points to it.
 

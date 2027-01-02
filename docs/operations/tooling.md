@@ -14,10 +14,10 @@ curl -fsSL https://docs.repsy.io/maven/
 ## Tools installed by the kit
 
 > The tooling installation is deduplicated across all kit specs: for the
-> **heavy tools**, `setup.install` uses `bash /home/agent/.local/bin/install-tooling.sh <tool>` — **one command per tool**
-> (`node|shfmt|uv|jdk|maven|docker|compose|kubectl|helm|kafka`, default `all`), so that the `sbx run` console
-> shows each tool as its own line (spinner → ✓). npm/apt packages are inline commands directly in
-> the specs (`npm_config_bin_links=true npm install -g ctx7` etc., `apt-get update && …`). The scripts
+> **heavy tools**, the image build runs `install-tooling.sh <tool>` during the Dockerfile `RUN`
+> (`node|shfmt|uv|jdk|maven|docker|compose|kubectl|helm|kafka`, default `all`), logging each tool
+> (`phase=<tool> start/done`). npm/apt packages are inline commands directly in the Dockerfiles
+> (`npm_config_bin_links=true npm install -g ctx7` etc., `apt-get update && …`). The scripts
 > exist as identical copies in the kits' `files/home/.local/bin/` bundles (no separate
 > canonical directory). Make **version changes**
 > (Node.js, JDK, Maven, Docker, Compose, Helm, Kafka, shfmt, uv) in one kit copy, then keep the others identical

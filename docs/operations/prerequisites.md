@@ -54,7 +54,7 @@ Source of truth: `opencode-v3-agent/files/home/.local/bin/install-tooling.sh` + 
 (identical copies in all kits; drift check via `local-test-kits.py --validate-only`).
 Tool table: [tooling.md](tooling.md).
 
-### Root tooling (`install-tooling.sh`, setup install)
+### Root tooling (`install-tooling.sh`, image build)
 
 | Tool | Path |
 |------|------|

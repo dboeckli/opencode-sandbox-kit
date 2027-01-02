@@ -40,7 +40,7 @@ All kits are v3 workloads with their own image `<IMAGE_PREFIX>/sbx-<name>:<tag>`
 
 Properties:
 - **Not content-addressed:** the tag only depends on `<basever>`; tool/CLI bumps do not change it — a master publish **overwrites** `<basever>` and `:latest`.
-- Manually pushed feature-branch tags are unique via `<slug>.<ts>`; the moving `<slug>` tag points to the latest manual branch publish. `e2e` on branches and PRs pushes nothing; `:latest` exists only on master.
+- Manually pushed feature-branch tags are unique via `<slug>.<ts>`; the moving `<slug>` tag points to the latest manual branch publish. `e2e` on branches (and `schedule`/`workflow_dispatch`) pushes nothing; `:latest` exists only on master.
 
 Images must be published before the first start: CI via `.github/workflows/build-and-publish-<name>-image.yml` (`workflow_dispatch`/push to `master`), locally via run configuration `build-and-publish-<name>-image`. Use `:local` for **local development** (see [development.md](development.md)), `:latest` for remote usage.
 

@@ -1,7 +1,7 @@
 # Troubleshooting & Caveats
 
 Common problems running the sandboxes (KVM/WSL2, IntelliJ MCP, Mistral rate limits) and
-known limitations (Kit-Spec v2, pre-installed tools, skills).
+known limitations (pre-installed tools, skills, sbx version requirements).
 
 ## Troubleshooting
 
@@ -278,8 +278,7 @@ symlink; pin via Renovate).
 
 Mistral Vibe is operated via the **dedicated agent kit** (`mistral-vibe-agent/`,
 `sbx run --skills=off ./mistral-vibe-agent/`). The kit uses its own pinned image
-(`docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>`), which installs Vibe at image build — there is no
-`setup.install` step for Vibe. The image must be published before the first start
+(`docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>`), which installs Vibe at image build — there is no separate install lifecycle step for Vibe. The image must be published before the first start
 (`build-and-publish-mistral-vibe-image.yml`, `workflow_dispatch`).
 
 ### OpenCode version in the OpenCode v3 image
