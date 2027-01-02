@@ -28,7 +28,7 @@ Canonical pin locations: CLI versions in kit Dockerfile `ARG`s; base image dated
 
 ## Host prerequisites and MCP registration
 
-- Host: Docker Desktop (Windows native or Ubuntu-WSL runtime), `sbx` CLI, KVM access for WSL2, optional IntelliJ IDEA MCP server on port 64615, host MCP servers for Kubernetes, Host Docker and Browser registered once with `sbx mcp add ...`.
+- Host: Docker Desktop (Windows native or Ubuntu-WSL runtime), `sbx` CLI, KVM access for WSL2, optional IntelliJ IDEA MCP server on its dynamic local port ([intellij-mcp-port.md](../operations/mcp/intellij-mcp-port.md)), host MCP servers for Kubernetes, Host Docker and Browser registered once with `sbx mcp add ...`.
 - Sandbox start: `sbx run ./<kit>/ --skills=off --static-mcp idea,k8s,docker,browser` (workspace + optional read-only host Maven cache mount).
 - Full procedure: [installation.md](../operations/installation.md), [prerequisites.md](../operations/prerequisites.md), [Host MCP Servers](../operations/mcp/README.md).
 
@@ -40,7 +40,7 @@ flowchart TB
 
     subgraph Host["Windows Host"]
         SBX["sbx CLI"]
-        IDE["IntelliJ IDEA\nMCP Server :64615"]
+        IDE["IntelliJ IDEA\nMCP Server"]
         WS["📁 Workspace\nC:\\development\\projects\\..."]
         K8SMCP["☸️ Kubernetes MCP Server (full scope)\nhost-side, no sandbox credentials\nWhitelist: read-only allow, write ask"]
         DOCKERMCP["🐳 Docker MCP Server\nhost Docker (read-only allow, write ask)"]

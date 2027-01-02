@@ -16,7 +16,7 @@ Kit-declared `credentials[]` in descriptors set placeholder env vars (`proxy-man
 
 - Declared per descriptor (`network-policy@1` → `permissions.network.allow`); enforced by the sandbox proxy; non-allowlisted hosts return HTTP 403.
 - Generated per-kit `files/home/**/network-policy.md` via [tools/gen-network-policy-md.py](../../tools/gen-network-policy-md.py) (`--check` enforced).
-- Host ports (`localhost`, `127.0.0.1`, `host.docker.internal:64615`/`:64342`) are deliberately not allowlisted (Issue #163).
+- Host ports (`localhost`, `127.0.0.1`, `host.docker.internal:<port>`) are deliberately not allowlisted (Issue #163).
 
 ## MCP gateway and curation
 
