@@ -95,11 +95,6 @@ sbx run docker.io/domboeckli/sbx-pi-agent:latest `
     "C:\development\maven-repo:ro"
 ```
 
-> **Clipboard (optional):** Sandbox → Host-Textkopie ist seit sbx v0.51 opt-in — einmalig
-> `sbx settings set clipboard.textCopy true` (plus `clipboard.imagePaste true` für Screenshots). Ohne das
-> schlägt Copy in Pi/OpenCode fehl (Pi meldet irreführend „Clipboard unavailable …"). Details:
-> [`docs/operations/prerequisites.md`](docs/operations/prerequisites.md), [`docs/operations/troubleshooting.md`](docs/operations/troubleshooting.md).
-
 > **Kit-Entwicklung** (eigene Kit-Änderungen testen: `:local`-Images, Verzeichnis-Builds, Run-Configs): [docs/operations/development.md](docs/operations/development.md).
 
 ## Documentation
