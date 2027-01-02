@@ -89,7 +89,6 @@ Tool table: [tooling.md](tooling.md).
 |------|--------|
 | skills bundle | `~/.agents/skills/` (dboeckli: camel-matrix, cc-best-practices, cron-schedule-planner, project-references, skill-best-practices; Matt-Pocock: entire repo, pinned to `v1.3.2` — 38 skills, incl. grilling/grill-me/grill-with-docs, tdd, diagnosing-bugs, code-review) |
 | Claude statusline | `~/.claude/statusline.sh` |
-| Repsy docs (offline) | `~/docs/repsy-docs/` (shallow clone of `github.com/repsyio/repsy-docs`) |
 
 ### Agent-specific
 

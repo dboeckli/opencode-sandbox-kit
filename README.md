@@ -7,7 +7,7 @@
 > **Canonical repository: [GitHub](https://github.com/dboeckli/opencode-sandbox-kit).** Please use
 > GitHub for issues, pull requests and releases.
 
-Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker/Browser MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
+Docker Sandbox Kit for OpenCode / OpenCode 2 / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker/Browser MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
 
 Six agent kits: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe and Pi Coding Agent — see [Agent Kits](docs/operations/kits.md) and [Architecture](docs/architecture/05-building-block-view.md).
 

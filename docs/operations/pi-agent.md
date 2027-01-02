@@ -61,7 +61,7 @@ The image uses the same scripts and versions as the other kits:
 - npm: `ctx7`, `skills`, `prettier`, `renovate`, `@usebruno/cli`, `@modelcontextprotocol/inspector`,
   `@earendil-works/pi-coding-agent`
 - Agent user: git `commit-msg` hook, Matt-Pocock + dboeckli skills (`~/.agents/skills`, Pi recognizes
-  them natively), Repsy docs clone (`~/docs/repsy-docs`)
+  them natively)
 - Fail-closed verify in the build (all tools + `pi --version` == pin)
 
 The script copies are checked for drift by `python local-test/local-test-kits.py --validate-only`

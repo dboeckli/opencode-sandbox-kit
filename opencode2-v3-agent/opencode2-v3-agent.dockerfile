@@ -42,7 +42,7 @@ ARG OPENCODE2_VERSION=2.7.0
 USER root
 
 # Kit content: ~/.config/opencode (config, plugins, guards), sandbox-kit scripts,
-# git hook, offline docs.
+# git hook, CLI reference.
 COPY --chown=agent:agent files/home/ /home/agent/
 
 # Root-level installer scripts (executed below from /tmp).
@@ -128,7 +128,7 @@ RUN set -eux; \
     opencode --version; \
     opencode --version | grep -Fq "${OPENCODE2_VERSION}"
 
-# Agent-user tooling (skills, Claude statusline, repsy docs) as uid 1000 / `agent`.
+# Agent-user tooling (skills, Claude statusline) as uid 1000 / `agent`.
 RUN runuser -u agent -- env HOME=/home/agent bash /tmp/kit/install-tooling-user.sh
 
 # Seed the model-picker favorites at build time (the entrypoint re-runs it).

@@ -1,21 +1,14 @@
 # Tooling
 
-## Offline documentation (Repsy)
+## Repsy documentation
 
 The Repsy docs (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) are
-**not available in Context7**. During `setup.install`, the kit checks out the Hugo Markdown source
-(as user 1000) offline to `~/docs/repsy-docs/` — shallow clone (without theme submodules,
-only `content/`), idempotent (`git pull --ff-only` on reinstall):
+**not available in Context7**. They are published at https://docs.repsy.io/; the host is in the
+network allowlist of every kit descriptor (`docs.repsy.io`). Read them with `webfetch` or `curl`:
 
 ```bash
-git clone --depth 1 --single-branch https://github.com/repsyio/repsy-docs.git ~/docs/repsy-docs
+curl -fsSL https://docs.repsy.io/maven/
 ```
-
-When needed, the agent reads the **Markdown source directly** (more token-efficient than HTML parsing
-of the rendered site) and can update it via `git -C ~/docs/repsy-docs pull --ff-only`. The
-clone runs via `opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh` (all kit copies, drift check
-applies automatically) — `github.com` is already in the network allowlist, no spec.yaml change
-needed.
 
 
 ## Tools installed by the kit

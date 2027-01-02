@@ -39,9 +39,9 @@ else
 fi
 
 # Idempotenz-Guard: bereits vollständig provisioniert (vorgebackenes Custom-Template-Image)
-# → kein Netzwerk-Refetch (skills/clone) beim Sandbox-Start.
+# → kein Netzwerk-Refetch (skills/statusline) beim Sandbox-Start.
 if [ -d "${HOME}/.agents/skills" ] && [ -n "$(ls -A "${HOME}/.agents/skills" 2>/dev/null)" ] \
-  && [ -d "${HOME}/docs/repsy-docs/.git" ] && [ -x "${HOME}/.claude/statusline.sh" ]; then
+  && [ -x "${HOME}/.claude/statusline.sh" ]; then
   echo "install-tooling-user: bereits provisioniert, überspringe"
   exit 0
 fi
@@ -55,13 +55,3 @@ mkdir -p ~/.claude
 cp /tmp/ai-agent-skills/scripts/statusline.sh ~/.claude/statusline.sh
 chmod +x ~/.claude/statusline.sh
 rm -rf /tmp/ai-agent-skills
-
-# --- Repsy docs (offline reference) → ~/docs/repsy-docs ---
-# Shallow clone of the Hugo markdown source (content/), no theme submodule needed.
-# Idempotent: existing checkout is fast-forwarded on re-install (e.g. `sbx kit add`).
-if [ -d ~/docs/repsy-docs/.git ]; then
-  git -C ~/docs/repsy-docs pull --ff-only --quiet
-else
-  mkdir -p ~/docs
-  git clone --depth 1 --single-branch https://github.com/repsyio/repsy-docs.git ~/docs/repsy-docs
-fi

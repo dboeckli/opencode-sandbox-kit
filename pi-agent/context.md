@@ -90,11 +90,10 @@ as `SONATYPE_TOKEN` (`echo $SONATYPE_TOKEN` shows `proxy-managed`). Register via
 `sbx secret set sonatype`; the credential binding for `central.sonatype.com` and
 `oss.sonatype.org` is required. The proxy injects `Authorization: Bearer`.
 
-## Offline docs
+## Docs
 
 - `~/sbx-cli.md` — sbx CLI reference (pinned version).
-- `~/docs/repsy-docs/` — Repsy documentation (Hugo markdown source; read the
-  markdown, update with `git -C ~/docs/repsy-docs pull --ff-only`).
+- Repsy documentation — https://docs.repsy.io/ (not in Context7; `webfetch`/`curl`, allow-listed).
 
 ## Credentials
 

@@ -17,7 +17,7 @@ All kits are v3 workloads with their own image `<IMAGE_PREFIX>/sbx-<name>:<tag>`
 | OpenCode 2 | `docker.io/domboeckli/sbx-opencode2:<basever>` | `OPENCODE2_VERSION` (npm `@opencode/cli`, 2.x) | v3 workload (Issue #266), V2 plugin API + `cli.json` |
 | Claude Code v3 | `docker.io/domboeckli/sbx-claude:<basever>` | `CLAUDE_VERSION` (npm `@anthropic-ai/claude-code`) | v3 workload (Issue #242) |
 | Mammouth Code | `docker.io/domboeckli/sbx-mammouth:<basever>` | `MAMMOUTH_VERSION` | v3 workload, CLI baked in, entrypoint `mammouth-entrypoint` |
-| Mistral Vibe | `docker.io/domboeckli/sbx-mistral-vibe:<basever>` | `VIBE_VERSION` (PyPI `mistral-vibe`) | v3 workload, `uv tool install mistral-vibe==<pin>`, entrypoint `vibe --agent auto-approve` |
+| Mistral Vibe | `docker.io/domboeckli/sbx-mistral-vibe:<basever>` | `VIBE_VERSION` (PyPI `mistral-vibe`) | v3 workload, `uv tool install mistral-vibe==<pin>`, entrypoint `vibe-entrypoint` (starts curator, then `vibe --agent auto-approve`) |
 | Pi Coding Agent | `docker.io/domboeckli/sbx-pi-agent:<basever>` | `PI_VERSION` (npm `@earendil-works/pi-coding-agent`) | v3 workload (descriptor + Dockerfile), entrypoint `pi`, no OpenCode in image |
 
 `<slug>` = branch name (lowercase, non-alphanumeric → `-`); `<ts>` = UTC `YYYYMMDDHHMMSS` (semver prerelease, no `+`). The same logic lives in `.github/workflows/build-and-publish-<name>-image.yml` and `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`opencode2`/`claude-v3`/`mammouth`/`mistral-vibe`/`pi`).

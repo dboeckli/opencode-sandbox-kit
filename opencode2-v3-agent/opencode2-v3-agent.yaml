@@ -135,6 +135,7 @@ capabilities:
           - cr.jaegertracing.io
           - ghcr.io
           - repo.repsy.io
+          - docs.repsy.io
           - jitpack.io
           - artifacts.cibseven.org
           - artifacts.camunda.com

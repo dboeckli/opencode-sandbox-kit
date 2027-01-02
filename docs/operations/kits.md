@@ -87,7 +87,7 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
   (`ubuntu-latest` / `ubuntu-24.04-arm`), per-arch image with the architecture in the **repo name**
   (`docker.io/domboeckli/sbx-mistral-vibe-amd64` / `-arm64`), then manifest merge into the multi-arch index under
   `docker.io/domboeckli/sbx-mistral-vibe` (`docker buildx imagetools create`; `uv tool install` does not run under QEMU arm64).
-- **Launch**: `sandbox.entrypoint: [vibe, "--agent", "auto-approve"]` in the spec (for `kind: sandbox`, sbx starts the default shell without `entrypoint`); the Dockerfile `CMD` remains for `docker run`.
+- **Launch**: Dockerfile `ENTRYPOINT [vibe-entrypoint]` — the wrapper starts the curation proxy, then executes `vibe --agent auto-approve`.
 - **Auth**: kit-declared service `mistral` → `MISTRAL_API_KEY` (built-in service `mistral`, sentinel
   `proxy-managed`, proxy injects `Authorization: Bearer` for `api.mistral.ai`).
 - **Startup model GLM-5.3-Flash (Z.AI)**: `spec.yaml` pins `VIBE_ACTIVE_MODEL=glm-flash` (the env layer wins,

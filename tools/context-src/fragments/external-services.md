@@ -32,23 +32,12 @@ curl -s -H "Authorization: Bearer $SONATYPE_TOKEN" \
   "https://central.sonatype.com/api/v1/publisher/status?id=<deployment-id>"
 ```
 
-## Offline documentation (Repsy)
+## Repsy documentation
 
 Repsy documentation (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) is **not
-available in Context7**. The Hugo Markdown source is available offline in the checkout
-`~/docs/repsy-docs/` (shallow clone of https://github.com/repsyio/repsy-docs, installed via
-`setup.install`).
-
-When Repsy documentation is needed: **read directly from the Markdown source** (more token-efficient than
-HTML-parsing the website), e.g.:
+available in Context7**. The docs are available at https://docs.repsy.io/ and the host is
+allow-listed in the network policy; read them with `webfetch` (or `curl`), e.g.:
 
 ```bash
-ls ~/docs/repsy-docs/content/            # maven, helm, nuget, npm, pypi, cargo, go, ruby, docker, ...
-grep -r "repo.repsy.io" ~/docs/repsy-docs/content/maven/
-```
-
-Update (if newer docs are expected):
-
-```bash
-git -C ~/docs/repsy-docs pull --ff-only --quiet
+curl -fsSL https://docs.repsy.io/maven/
 ```

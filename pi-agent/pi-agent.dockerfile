@@ -109,7 +109,7 @@ RUN set -eux; \
 # Global git hook must exist before install-tooling-user.sh sets core.hooksPath.
 COPY --chown=agent:agent files/home/.config/git/hooks/commit-msg /home/agent/.config/git/hooks/commit-msg
 
-# Agent-user tooling (skills, git hook, repsy docs) as uid 1000 / `agent`.
+# Agent-user tooling (skills, git hook) as uid 1000 / `agent`.
 RUN runuser -u agent -- env HOME=/home/agent bash /tmp/kit/install-tooling-user.sh
 
 # Pi lazy-downloads `fd` (and `rg`) into ~/.pi/agent/bin on first run when they

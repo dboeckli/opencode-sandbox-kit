@@ -10,7 +10,6 @@ Distinction from the other script locations:
 | `local-test/` | Host | local tests/validation (Python, `--validate-only`, image builds) |
 | `local-scripts/` | Host | local setup/utility (PowerShell) |
 | `*/files/home/.local/bin/` | Sandbox | tooling/agent config *in* the sandbox |
-| `.github/workflows/scripts/` | CI | pipeline helpers |
 
 ## Scripts
 
