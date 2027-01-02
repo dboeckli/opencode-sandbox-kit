@@ -126,9 +126,9 @@ The Mistral Vibe scenario uses locally the most recently **locally** built state
 ## GitHub Actions (CI)
 
 
-The tests additionally run automatically in GitHub Actions (`.github/workflows/`):
+The tests additionally run automatically in GitHub Actions (`.github/workflows/`); workflow triggers, schedules, tags and build/publish rules are canonical in [Images and Versions](images.md#workflows-and-schedules). What the jobs validate:
 
-- **`validate.yml`** — on every push/PR + every 2 days (even days, 18:00 UTC): installs a **pinned `sbx` version**
+- **`validate.yml`** — installs a **pinned `sbx` version**
   (`SBX_VERSION` from `.github/workflows/validate.yml`), logs in to Docker via `sbx login` (`DOCKER_USERNAME`/`DOCKER_PAT`,
   with secret service setup — sbx >= v0.47.0 requires a Docker session for `sbx kit validate`; skipped for fork PRs
   since there are no secrets), runs the offline kit probe (`sbx kit validate --offline ./<kit>/`; when sbx reports
@@ -138,18 +138,10 @@ The tests additionally run automatically in GitHub Actions (`.github/workflows/`
   checks (`--checks-only`: gen-kit-context, permissions, network-policy, install-script sync, links), and checks that
   the install script copies (`files/home/.local/bin/`) are identical in all kits, and that the Vibe image tag in
   `args.version.default` in the descriptor matches `ARG VIBE_VERSION` in the Dockerfile.
-- **`e2e.yml`** — on every push + manual `workflow_dispatch` + weekly on Monday (00:00 UTC): builds real sandboxes for
+- **`e2e.yml`** — builds real sandboxes for
   all 6 scenarios (`local-test-kits.py opencode-v3|opencode2|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) with KVM access;
   PRs do not trigger e2e.
-- **`build-and-publish-*-image.yml`** (e.g. `build-and-publish-mistral-vibe-image.yml`) — builds/publishes the pinned image
-  (multi-arch amd64+arm64 via native runners + `imagetools create`) under `<IMAGE_PREFIX>` (repo variable `IMAGE_PREFIX`,
-  default `docker.io/domboeckli`). The Vibe, Mammouth, OpenCode v3/2, Claude and Pi workflows are called by `e2e.yml`
-  as `publish-image` jobs before the matrix; additionally manually via `workflow_dispatch` (build-only possible via
-  the `push` input). With `push: false` (branches, `schedule`), the build loads the image (`load`) and a verify step
-  checks the baked-in version against the Dockerfile `ARG` (`docker run --entrypoint vibe <img> --version` for Vibe;
-  similarly Mammouth). Tag pattern `<basever>-<branch-slug>.<YYYYMMDDHHMMSS>` + moving tag `<slug>`; master images
-  `<basever>`/`latest`. In the image builds, `provenance`/`sbom` is **disabled** (no attestation manifests → less
-  package bloat).
+- **`build-and-publish-*-image.yml`** (e.g. `build-and-publish-mistral-vibe-image.yml`) — build/publish rules, multi-arch strategy, tags and version verification: canonical [Images and Versions](images.md#workflows-and-schedules).
 
 > The **pinned `sbx` version** (`SBX_VERSION`) is updated by Renovate
 > (`customManager` for `docker/sbx-releases`, `github-releases` datasource).

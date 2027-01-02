@@ -83,11 +83,7 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
 
 - **Base image**: own pinned image `docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>` — built from
   `docker.io/sbx/shell-docker-image` + `uv tool install mistral-vibe==<pin>` (see `mistral-vibe-agent/mistral-vibe-agent.dockerfile`).
-  Published **multi-arch (linux/amd64 + linux/arm64)** via
-  `.github/workflows/build-and-publish-mistral-vibe-image.yml`: one **native** runner per architecture
-  (`ubuntu-latest` / `ubuntu-24.04-arm`), per-arch image with the architecture in the **repo name**
-  (`docker.io/domboeckli/sbx-mistral-vibe-amd64` / `-arm64`), then manifest merge into the multi-arch index under
-  `docker.io/domboeckli/sbx-mistral-vibe` (`docker buildx imagetools create`; `uv tool install` does not run under QEMU arm64).
+  Multi-arch build details: [Images and Versions](images.md#workflows-and-schedules).
 - **Launch**: Dockerfile `ENTRYPOINT [vibe-entrypoint]` — the wrapper starts the curation proxy, then executes `vibe --agent auto-approve`.
 - **Auth**: kit-declared service `mistral` → `MISTRAL_API_KEY` (built-in service `mistral`, sentinel
   `proxy-managed`, proxy injects `Authorization: Bearer` for `api.mistral.ai`).
@@ -113,40 +109,9 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
 > `mistral`, `MISTRAL_API_KEY`). The default is GLM-5.3-Flash via the Z.AI provider; `glm` (Mistral-hosted
 > `zai-glm-5-3`) is the key-free alternative.
 
-> **Image publish:** The image is built in CI (multi-arch amd64+arm64; native runners + `imagetools create`). The e2e workflow
-> calls the (also manually startable via `workflow_dispatch`) `build-and-publish-mistral-vibe-image.yml` as a
-> `publish-image` job **before** the scenario matrix. Via `e2e`, it is pushed only on **push to `master`/`main`** (`push: true`);
-> on branches, `schedule`/nightly, and `workflow_dispatch`, the build only runs (`push: false`) — the `e2e` scenario then builds
-> the **local kit directory**. A **manual** `workflow_dispatch` of `build-and-publish-mistral-vibe-image`
-> can also push branch tags with `push: true` (default). The **freshly built branch image** is checked by the build job itself:
-> it loads it (`load`) and compares `vibe --version` in the image with `ARG VIBE_VERSION`
-> (`docker run --entrypoint vibe <img> --version`). Manually: workflow `Publish Mistral Vibe image` → *Run workflow*.
+> **Image publish:** tags, triggers, multi-arch build and verification: canonical [Images and Versions](images.md). The Vibe pin is in `mistral-vibe-agent/mistral-vibe-agent.yaml` (`args.version.default`) and in the Dockerfile (`ARG VIBE_VERSION`); both are updated together by Renovate (PyPI `mistral-vibe`).
 >
-> **Tags:** `master`/`main` → `<pin>` (= `ARG VIBE_VERSION`) **and** `latest`. Branch tags (only on manual `workflow_dispatch`
-> with `push: true`) are `<pin>-<branch-slug>.<YYYYMMDDHHMMSS>` + moving tag `<branch-slug>`; the `e2e` build on
-> branches pushes nothing. The `e2e` scenario uses the release tag `<pin>` on `master` push (image ref
-> `<IMAGE_PREFIX>/sbx-mistral-vibe:<pin>`), otherwise (`schedule`, branches) the local kit directory. The pin is in
-> `mistral-vibe-agent/mistral-vibe-agent.yaml` (`args.version.default`) and in the Dockerfile (`ARG VIBE_VERSION`).
->
-> **Local (Windows host):** IntelliJ run config **`build-and-publish-mistral-vibe-image`** (builds + pushes) — tag like the
-> feature branch build (`<pin>-<branch-slug>.<timestamp>`, semver) **plus** moving tag `local`.
->
-> Build + push + load locally:
-> ```powershell
-> python local-test\build-and-publish-mistral-vibe-image.py
-> ```
-> Push only:
-> ```powershell
-> python local-test\build-and-publish-mistral-vibe-image.py --no-load
-> ```
-> Build only:
-> ```powershell
-> python local-test\build-and-publish-mistral-vibe-image.py --build-only
-> ```
-> In addition to pushing to the registry, the image is loaded into the **local Docker daemon** (second,
-> cached build).
-> Prerequisite: `docker` (Docker Desktop) with `docker login` (push to Docker Hub). The Vibe pin and
-> `args.version.default` in the descriptor are updated together by Renovate (PyPI `mistral-vibe`).
+> **Local (Windows host):** run config **`build-and-publish-mistral-vibe-image`** or `python local-test\build-and-publish-mistral-vibe-image.py` (`--no-load` = push only, `--build-only` = build without pushing; otherwise builds, pushes and loads into the local Docker daemon). Prerequisite: `docker` (Docker Desktop) with `docker login` (push to Docker Hub).
 
 > **Auth / Secret / Verification:** see [Authentication and Secrets](auth-secrets.md#mistral-authentication) — secret registration, placeholder check.
 

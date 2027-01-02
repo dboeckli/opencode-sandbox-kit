@@ -44,4 +44,14 @@ Properties:
 
 Images must be published before the first start: CI via `.github/workflows/build-and-publish-<name>-image.yml` (`workflow_dispatch`/push to `master`), locally via run configuration `build-and-publish-<name>-image`. Use `:local` for **local development** (see [development.md](development.md)), `:latest` for remote usage.
 
+## Workflows and schedules
+
+| Workflow | Triggers / schedule | Purpose |
+|----------|---------------------|---------|
+| `validate.yml` | `push`, `pull_request`, schedule every 2 days on even days at 18:00 UTC | Kit validation + offline drift checks (`--checks-only`) |
+| `e2e.yml` | `push`, `workflow_dispatch`, schedule weekly on Monday at 00:00 UTC | End-to-end sandbox scenarios for all six kits; calls the build-and-publish workflows as `publish-image` jobs before the matrix |
+| `build-and-publish-<name>-image.yml` | `master` push / `workflow_dispatch`, or called by `e2e.yml` | Multi-arch image builds (linux/amd64 + linux/arm64 via native runners; Vibe builds per-arch repos and merges with `docker buildx imagetools create`); tags per the table above |
+
+Image builds disable `provenance`/`sbom` (no attestation manifests, less package bloat). With `push: false` (branches, `schedule`), the build loads the image and verifies the baked-in tool version against the Dockerfile `ARG` (`docker run --entrypoint <tool> <img> --version`).
+
 `python local-test/local-test-kits.py --validate-only` **warns** (yellow) about newer Docker Hub/npm versions and fails on drift of shared tooling/base pins.

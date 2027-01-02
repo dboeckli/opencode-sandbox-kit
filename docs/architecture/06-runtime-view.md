@@ -54,5 +54,4 @@ flowchart LR
 
 ## Image build and publish (runtime variant)
 
-Local: `local-test/build-and-publish-<name>-image.py` / IntelliJ run config builds with buildx and pushes `<basever>-<slug>.<ts>` + `:local`.
-CI: workflow `build-and-publish-<name>-image.yml`; `master` push publishes `<basever>` + `:latest`; branch dispatch publishes `<basever>-<slug>.<ts>` + `<slug>`. See [Deployment View](07-deployment-view.md).
+Local builds (`local-test/build-and-publish-<name>-image.py` / run config) and CI publishing (`build-and-publish-<name>-image.yml`, tags, schedules): canonical [Images and Versions](../operations/images.md#workflows-and-schedules). See [Deployment View](07-deployment-view.md).

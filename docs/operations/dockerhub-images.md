@@ -4,7 +4,8 @@ Quick reference: `sbx run` commands for the **6 scenarios** that pull the images
 (`docker.io/domboeckli/sbx-…`) — the default registry. Background and switch:
 
 There are **local** commands (tag `:local`, previously built/pushed locally) and **remote**
-commands (published images, tag `:latest`).
+commands (published images, tag `:latest`). Tag semantics, publish triggers and workflow schedules:
+[Images and Versions](images.md).
 
 ## Prerequisites
 
@@ -14,8 +15,8 @@ commands (published images, tag `:latest`).
 - Images on Docker Hub (public, pullable anonymously):
   `domboeckli/sbx-opencode`, `domboeckli/sbx-opencode2`, `domboeckli/sbx-claude`, `domboeckli/sbx-mammouth`, `domboeckli/sbx-mistral-vibe`, `domboeckli/sbx-pi-agent`
 - `--skills=off` belongs in **every** command (trust boundary).
-- `--static-mcp idea,k8s,docker` only if the host MCP servers are registered
-  (`sbx mcp add idea …` / `k8s` / `docker`); otherwise omit.
+- `--static-mcp idea,k8s,docker,browser` only for host MCP servers that are registered
+  (`sbx mcp add idea …` / `k8s` / `docker` / `browser`); otherwise omit.
 - Add workspace/mounts as usual (project path, `:ro` mounts, …).
 
 ## Remote — published Docker Hub images (`:latest`)
