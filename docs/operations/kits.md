@@ -25,7 +25,7 @@ The multi-line start commands are in the [Quickstart](../../README.md#quickstart
 > sandbox via `curl` (residual risk, issue #229). The same applies to the bundled MCP Inspector CLI
 > (`mcp-inspector --cli`, issue #231): it talks to the gateway directly and is therefore also a way around the
 > whitelist — a tool, not a boundary.
-> All six receive the same tools (JDK, Maven, Docker CLI, kubectl, Helm, Apache Kafka CLI, Bruno CLI, MCP Inspector CLI, skills, ctx7) and the
+> All six receive the same kit tooling (canonical list: [tooling.md](tooling.md)) and the
 > host MCP servers (IntelliJ/Kubernetes/Docker/Browser) via the gateway
 > (`mcp-gateway_<tool>` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp-gateway__<tool>` in Claude Code, `mcp__mcp_gateway__<tool>` in Pi). The respective
 > configuration is read automatically:
@@ -48,7 +48,7 @@ v3 workload** (`kind: workload`, name `mammouth`) — analogous to the Pi kit:
 - **Entrypoint**: `mammouth-entrypoint` (seeds favorites, then `exec mammouth`)
 - **Auth**: `credential@1` for `api.mammouth.ai` (`name: MAMMOUTH_API_KEY`, `proxyManaged: true`,
   `inject` as `Authorization: Bearer`) — kit-spec v3
-- **Tools**: installs the same tools as the other kits (JDK, Maven, Docker CLI, kubectl, Helm, Apache Kafka CLI, Bruno CLI, MCP Inspector CLI, ctx7, skills)
+- **Tools**: same kit tooling as all kits (canonical list: [tooling.md](tooling.md))
 - **Config**: `~/.config/mammouth/opencode.jsonc` + `~/.config/mammouth/AGENTS.md`
 
 The configuration lives under `~/.config/mammouth/` (XDG app `mammouth`):
@@ -105,7 +105,7 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
 - **Config**: `~/.vibe/config.toml` (MCP gateway at `http://mcp-gateway.docker.internal/mcp` + GLM provider/models),
   `~/.vibe/hooks.toml` + `~/.config/sandbox-kit/vibe-mcp-guard.py` (read-only guard for the IntelliJ MCP tools,
   since `auto-approve` bypasses the permission system) and `~/.vibe/AGENTS.md`.
-- **Tools**: the same as the other kits (JDK, Maven, Docker CLI, kubectl, Helm, Apache Kafka CLI, Bruno CLI, MCP Inspector CLI, ctx7, skills).
+- **Tools**: same kit tooling as all kits (canonical list: [tooling.md](tooling.md)).
 
 > **Model availability (important):** **GLM-5.3-Flash** (`glm-5.3-flash`), **GLM-5.3** (`glm-5.3`), and
 > **GLM-4.7-Flash** (`glm-4.7-flash`, free) are available directly at Z.AI (`api.z.ai`, provider `zai`, `ZAI_API_KEY`) — **not via

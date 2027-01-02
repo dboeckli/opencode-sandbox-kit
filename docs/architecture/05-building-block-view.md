@@ -5,7 +5,7 @@
 | Building block | Location | Responsibility |
 |----------------|----------|----------------|
 | Workload kits | `opencode-v3-agent/`, `opencode2-v3-agent/`, `claude-v3-agent/`, `mammouth-agent/`, `mistral-vibe-agent/`, `pi-agent/` | Descriptor (`<kit>.yaml`), Dockerfile, `context.md`, `files/home/**` (config, entrypoints, scripts, offline docs) |
-| Shared tooling installer | `*/files/home/.local/bin/install-tooling.sh` (+ `install-tooling-user.sh`) | Installs Node, shfmt, uv, JDK, Maven, kubectl, Helm, Kafka; identical copies across kits, drift-checked |
+| Shared tooling installer | `*/files/home/.local/bin/install-tooling.sh` (+ `install-tooling-user.sh`) | Installs the shared kit tooling (canonical list: [tooling.md](../operations/tooling.md)); identical copies across kits, drift-checked |
 | Permission policy | [permissions.yaml](../../tools/mcp-curator/permissions.yaml), [tools/mcp-curator/gen-mcp-permissions.py](../../tools/mcp-curator/gen-mcp-permissions.py), [tools/mcp-curator/mcp-tools.json](../../tools/mcp-curator/mcp-tools.json) | Single source for agent permissions + curator catalog/policy; generates agent configs and report |
 | Network policy generator | [tools/gen-network-policy-md.py](../../tools/gen-network-policy-md.py) | Generates `network-policy.md` per kit from descriptors |
 | Kit context generator | [tools/gen-kit-context.py](../../tools/gen-kit-context.py), `tools/context-src/` | Generates the six `context.md` files from shared fragments + kit deltas ([ADR-0001](../adr/0001-kit-context-from-shared-fragments.md)) |

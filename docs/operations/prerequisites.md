@@ -37,45 +37,9 @@ Canonical service list, per-kit usage, key sources and commands:
 
 ## Sandbox (baked into the kit image)
 
-Source of truth: `opencode-v3-agent/files/home/.local/bin/install-tooling.sh` + `install-tooling-user.sh`
-(identical copies in all kits; drift check via `local-test-kits.py --validate-only`).
-Tool table: [tooling.md](tooling.md).
-
-### Root tooling (`install-tooling.sh`, image build)
-
-| Tool | Path |
-|------|------|
-| Node.js | `/opt/node`, symlinks `/usr/local/bin/{node,npm,npx,corepack}` (npm CLIs such as renovate ≥43) |
-| Liberica JDK | `/usr/local/java` (`JAVA_HOME`) — all kits; all JDK binaries via symlink in `/usr/local/bin` |
-| Apache Maven | `/opt/maven`, symlink `/usr/local/bin/mvn` |
-| uv (incl. `uvx`) | `/usr/local/bin/{uv,uvx}` (kit tooling; replaces base uv, Issue #284) |
-| Docker CLI | from the base image (`docker.io/sbx/shell-docker-image (pinned)`, all kits; isolated daemon in the sandbox VM) |
-| Docker Compose (plugin, Renovate) | `/usr/local/lib/docker/cli-plugins/docker-compose` |
-| kubectl | `/usr/local/bin/kubectl` |
-| Helm | `/usr/local/bin/helm` (+ `helm4` symlink) |
-| Apache Kafka CLI (Scala 2.13) | `/opt/kafka` + `kafka-*.sh` wrappers in `/usr/local/bin` |
-| shfmt | `/usr/local/bin/shfmt` |
-| ctx7 | npm global (`/usr/local/share/npm-global/bin`) |
-| skills | npm global (vercel-labs) |
-| prettier | npm global |
-| renovate | npm global |
-| Bruno CLI (`bru`) | npm global (`@usebruno/cli`, pinned; Renovate) |
-| MCP Inspector CLI (`mcp-inspector`, `mcpdo`) | npm global (`@modelcontextprotocol/inspector`, pinned; Renovate) |
-| jq, python3, pip, python3-yaml | apt |
-
-> Concrete versions are deliberately not duplicated — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` or Dockerfile `ARG` (maintained by Renovate).
-
-> **opencode-v3/opencode2-v3/claude-v3/mammouth/mistral-vibe/pi (Issue #254/#266):** All six are based on `docker.io/sbx/shell-docker-image` (pinned by dated tag + digest; Renovate; canonical pin: [Images and Versions](images.md)) —
-> Docker CLI, Compose and Buildx come from the base image; Node (the installer skips the download if the
-> base image already ships Node >= 24), Liberica JDK, Maven, uv (incl. `uvx`, Issue #284), etc. are still installed
-> by `install-tooling.sh` (as in all kits).
-
-### Agent user tooling (`install-tooling-user.sh`, user 1000)
-
-| Tool | Target |
-|------|--------|
-| skills bundle | `~/.agents/skills/` (dboeckli: camel-matrix, cc-best-practices, cron-schedule-planner, project-references, skill-best-practices; Matt-Pocock: entire repo, pinned to `v1.3.2` — 38 skills, incl. grilling/grill-me/grill-with-docs, tdd, diagnosing-bugs, code-review) |
-| Claude statusline | `~/.claude/statusline.sh` |
+Kit tooling (root + agent-user tools, paths, versions SSOT) is documented in
+[Tooling](tooling.md); source of truth is `install-tooling.sh` / `install-tooling-user.sh` (identical copies in all kits; drift check via `local-test-kits.py --validate-only`).
+All six kits are based on `docker.io/sbx/shell-docker-image` (pinned by dated tag + digest; Renovate; canonical pin: [Images and Versions](images.md)).
 
 ### Agent-specific
 
