@@ -141,7 +141,7 @@ sbx run ./opencode-v3-agent/ `
 ### IntelliJ MCP Zugriff einschränken (kanonisch: `permissions.yaml`)
 
 Die Rechte **aller sechs Kits** werden aus der kanonischen **`permissions.yaml`** generiert
-(`tools/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in `docs/operations/mcp/permissions-report.md`.
+(`tools/mcp-curator/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in `docs/operations/mcp/permissions-report.md`.
 **Keine** Duplizierung der Tool-Listen hier. Deny-by-default, letzte passende Regel gewinnt:
 Read-only-Tools = `allow`, K8s-/Docker-/IDE-Schreib-/Exec-Tools = `ask` (Vibe/Pi: `deny`, kein Prompt),
 `configuration_view` = `deny`. `execute_run_configuration` ist überall `ask` (keine Run-Config-Einschränkung).

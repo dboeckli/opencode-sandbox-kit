@@ -2,13 +2,13 @@
 """Generate the per-agent MCP permission configs from the canonical policy.
 
 Single source of truth: ``permissions.yaml`` (agent-neutral tool globs).
-Tool inventory: ``tools/mcp-tools.json`` (sorted gateway tool names; refresh
+Tool inventory: ``tools/mcp-curator/mcp-tools.json`` (sorted gateway tool names; refresh
 with ``--snapshot``). Every agent gets the SAME effective permissions; only the
 rendering differs (native permission block vs. explicit allow/ask/deny lists vs.
 a hook allow-list that turns ``ask`` into ``deny`` for agents without a prompt).
 
 Modes:
-  --snapshot  query the sbx MCP gateway and rewrite tools/mcp-tools.json
+  --snapshot  query the sbx MCP gateway and rewrite tools/mcp-curator/mcp-tools.json
   --generate  rewrite the six agent configs + the deny report
   --check     fail (exit 1) if the checked-in files differ from a fresh render
 
@@ -31,13 +31,14 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("PyYAML required: python3 -m pip install pyyaml")
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-POLICY = os.path.join(REPO, "permissions.yaml")
-INVENTORY = os.path.join(REPO, "tools", "mcp-tools.json")
+PKG = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(PKG))
+POLICY = os.path.join(PKG, "permissions.yaml")
+INVENTORY = os.path.join(PKG, "mcp-tools.json")
 REPORT = os.path.join(REPO, "docs", "operations", "mcp", "permissions-report.md")
-CATALOG = os.path.join(REPO, "tools", "mcp-policy.json")
-CURATOR_SRC = os.path.join(REPO, "tools", "mcp-curator", "curator.mjs")
-START_SRC = os.path.join(REPO, "tools", "mcp-curator", "start.sh")
+CATALOG = os.path.join(PKG, "mcp-policy.json")
+CURATOR_SRC = os.path.join(PKG, "curator.mjs")
+START_SRC = os.path.join(PKG, "start.sh")
 KITS = ("opencode-v3-agent", "opencode2-v3-agent", "claude-v3-agent",
         "mammouth-agent", "mistral-vibe-agent", "pi-agent")
 KIT_CURATOR = "files/home/.local/bin/sbx-mcp-curator.mjs"
@@ -52,9 +53,9 @@ CLAUDE_KIT = os.path.join(REPO, "claude-v3-agent", "files", "home", ".claude", "
 VIBE_GUARD = os.path.join(REPO, "mistral-vibe-agent", "files", "home", ".config", "sandbox-kit", "vibe-mcp-guard.py")
 PI_POLICY = os.path.join(REPO, "pi-agent", "files", "home", ".pi", "agent", "lib", "mcp-guard-policy.ts")
 
-VIBE_BEGIN = "# >>> GENERATED ALLOW (tools/gen-mcp-permissions.py) >>>"
+VIBE_BEGIN = "# >>> GENERATED ALLOW (tools/mcp-curator/gen-mcp-permissions.py) >>>"
 VIBE_END = "# <<< GENERATED ALLOW <<<"
-PI_BEGIN = "// >>> GENERATED ALLOW (tools/gen-mcp-permissions.py) >>>"
+PI_BEGIN = "// >>> GENERATED ALLOW (tools/mcp-curator/gen-mcp-permissions.py) >>>"
 PI_END = "// <<< GENERATED ALLOW <<<"
 
 # Curator proxy meta-tools (see tools/mcp-curator/curator.mjs) are NOT part of the
@@ -385,9 +386,9 @@ def render_report(policy: dict, effects: dict[str, str], catalog: dict) -> str:
     lines = [
         "# MCP-Permission-Report (generiert)",
         "",
-        "Quelle: `permissions.yaml` + `tools/mcp-tools.json` (Gateway-Tool-Inventar).",
-        "Generiert von `tools/gen-mcp-permissions.py` — **nicht** manuell editieren.",
-        "Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.",
+        "Quelle: `tools/mcp-curator/permissions.yaml` + `tools/mcp-curator/mcp-tools.json` (Gateway-Tool-Inventar).",
+        "Generiert von `tools/mcp-curator/gen-mcp-permissions.py` — **nicht** manuell editieren.",
+        "Refresh des Inventars: `python tools/mcp-curator/gen-mcp-permissions.py --snapshot`.",
         "",
         "## Zusammenfassung",
         "",
@@ -421,8 +422,8 @@ def render_report(policy: dict, effects: dict[str, str], catalog: dict) -> str:
     )
     lines.append("## Katalog (Proxy-Curation)")
     lines.append("")
-    lines.append("Quelle: `groups` in `permissions.yaml` + `tools/mcp-tools.json`; "
-                 "gerendert nach `tools/mcp-policy.json`.")
+    lines.append("Quelle: `groups` in `tools/mcp-curator/permissions.yaml` + `tools/mcp-curator/mcp-tools.json`; "
+                 "gerendert nach `tools/mcp-curator/mcp-policy.json`.")
     lines.append("Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.")
     ask_mode = catalog.get("ask_mode", {})
     extra = "".join(f", {k}=`{v}`" for k, v in ask_mode.items() if k != "default")
@@ -520,7 +521,7 @@ def outputs() -> dict[str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--snapshot", action="store_true", help="refresh tools/mcp-tools.json from the gateway")
+    g.add_argument("--snapshot", action="store_true", help="refresh tools/mcp-curator/mcp-tools.json from the gateway")
     g.add_argument("--generate", action="store_true", help="write the agent configs + report")
     g.add_argument("--check", action="store_true", help="fail if checked-in files differ from a fresh render")
     args = ap.parse_args()
@@ -547,7 +548,7 @@ def main() -> int:
 
     if args.check:
         if drift:
-            print("MCP permission drift (run `python tools/gen-mcp-permissions.py --generate`):")
+            print("MCP permission drift (run `python tools/mcp-curator/gen-mcp-permissions.py --generate`):")
             for rel in drift:
                 print(f"  - {rel}")
             return 1

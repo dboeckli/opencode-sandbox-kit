@@ -852,7 +852,7 @@ def check_install_scripts_sync():
 #                                    (Mammouth/Vibe/Pi haengen "# 9. <Agent>" an; opencode-v3 wrappt Cache)
 #   - run-checks-hook.sh           = nur Claude (Issue #244)
 # Nicht geprueft (bewusst agent-spezifisch/generiert): startup-checks.md, mcp-policy.json
-# (von gen-mcp-permissions.py --check abgedeckt), vibe-mcp-guard.py, plugins.
+# (von tools/mcp-curator/gen-mcp-permissions.py --check abgedeckt), vibe-mcp-guard.py, plugins.
 SANDBOX_KIT_DIR = os.path.join("files", "home", ".config", "sandbox-kit")
 CHECK_INFRA_CURATED = ("opencode-v3-agent", "opencode2-v3-agent")
 CHECK_INFRA_PASSTHROUGH = (
@@ -956,14 +956,14 @@ def check_sandbox_kit_drift():
 
 def check_mcp_permissions_sync():
     """Drift-Check: die 6 Agent-Configs + der Deny-Report muessen exakt das
-    ergeben, was `permissions.yaml` + `tools/mcp-tools.json` beschreiben."""
-    script = os.path.join(ROOT, "tools", "gen-mcp-permissions.py")
+    ergeben, was `tools/mcp-curator/permissions.yaml` + `tools/mcp-curator/mcp-tools.json` beschreiben."""
+    script = os.path.join(ROOT, "tools", "mcp-curator", "gen-mcp-permissions.py")
     if not os.path.isfile(script):
-        fail("MCP permissions sync (tools/gen-mcp-permissions.py fehlt)")
+        fail("MCP permissions sync (tools/mcp-curator/gen-mcp-permissions.py fehlt)")
         return
-    if not os.path.isfile(os.path.join(ROOT, "tools", "mcp-tools.json")):
-        fail("MCP permissions sync (tools/mcp-tools.json fehlt)",
-             "python tools/gen-mcp-permissions.py --snapshot")
+    if not os.path.isfile(os.path.join(ROOT, "tools", "mcp-curator", "mcp-tools.json")):
+        fail("MCP permissions sync (tools/mcp-curator/mcp-tools.json fehlt)",
+             "python tools/mcp-curator/gen-mcp-permissions.py --snapshot")
         return
     run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
                          capture_output=True, text=True)
@@ -972,7 +972,7 @@ def check_mcp_permissions_sync():
         pass_("MCP permissions in sync (permissions.yaml -> 6 Agent-Configs + Report)")
     else:
         fail("MCP permissions drift",
-             out if out else "python tools/gen-mcp-permissions.py --check")
+             out if out else "python tools/mcp-curator/gen-mcp-permissions.py --check")
 
 
 def check_curator_meta_tools():
@@ -1013,7 +1013,7 @@ def check_curator_meta_tools():
                 problems.append(f"{label} ohne {needle}")
     if problems:
         fail("curator meta-tools (curator_*) nicht erlaubt",
-             "; ".join(problems) + " — python tools/gen-mcp-permissions.py --generate")
+             "; ".join(problems) + " — python tools/mcp-curator/gen-mcp-permissions.py --generate")
     else:
         pass_("curator meta-tools (curator_*) erlaubt (Claude/Vibe/Pi)")
 

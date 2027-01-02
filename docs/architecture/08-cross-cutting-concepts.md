@@ -2,9 +2,9 @@
 
 ## Permission policy (single source)
 
-- Canonical policy: [permissions.yaml](../../permissions.yaml) — agent-neutral tool globs, `default: deny`, last matching rule wins.
-- Generator: [tools/gen-mcp-permissions.py](../../tools/gen-mcp-permissions.py) `--generate` writes the six agent configs, [tools/mcp-policy.json](../../tools/mcp-policy.json) and the effective deny report [docs/operations/mcp/permissions-report.md](../operations/mcp/permissions-report.md); `--check` (run by `--validate-only` and CI drift job) fails on drift.
-- Tool inventory: [tools/mcp-tools.json](../../tools/mcp-tools.json) (gateway snapshot) feeds expansion and the deny report.
+- Canonical policy: [permissions.yaml](../../tools/mcp-curator/permissions.yaml) — agent-neutral tool globs, `default: deny`, last matching rule wins.
+- Generator: [tools/mcp-curator/gen-mcp-permissions.py](../../tools/mcp-curator/gen-mcp-permissions.py) `--generate` writes the six agent configs, [tools/mcp-curator/mcp-policy.json](../../tools/mcp-curator/mcp-policy.json) and the effective deny report [docs/operations/mcp/permissions-report.md](../operations/mcp/permissions-report.md); `--check` (run by `--validate-only` and CI drift job) fails on drift.
+- Tool inventory: [tools/mcp-curator/mcp-tools.json](../../tools/mcp-curator/mcp-tools.json) (gateway snapshot) feeds expansion and the deny report.
 - No per-agent deviation and no run-config restriction; K8s/Docker/IDE write/exec tools are `ask` for prompting agents and `deny` for Vibe/Pi; `configuration_view` is denied.
 - Runtime guardrails: OpenCode-family permission rules, OpenCode 2 native permission array, Claude allow/ask/deny, Vibe pre-tool hook, Pi extension guard.
 

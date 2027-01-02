@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CURATOR = resolve(HERE, "curator.mjs");
-const POLICY = resolve(HERE, "..", "mcp-policy.json");
+const POLICY = resolve(HERE, "mcp-policy.json");
 
 // Tool fixture: names match the real permissions.yaml globs so the test also
 // validates the generated policy, not a hand-tuned one.

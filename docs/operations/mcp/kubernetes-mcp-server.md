@@ -249,7 +249,7 @@ Namespace default", „Zeig die Logs von Pod X", „Welche Helm-Releases laufen?
 ## 5. Sandbox-Permission-Whitelist (Kit)
 
 Die Kit-Whitelist ist **deny-by-default**. **Kanonisch ist `permissions.yaml`** (generiert via
-`tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/operations/mcp/permissions-report.md`) — die
+`tools/mcp-curator/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/operations/mcp/permissions-report.md`) — die
 Tool-Listen sind hier bewusst **nicht** dupliziert. Kurz: K8s-Read-only-Tools = `allow`, die übrigen
 K8s-Tools = `ask` (OpenCode/Mammouth/OpenCode 2/Claude; Vibe/Pi: `deny`, kein Prompt). Voraussetzung ist
 der volle Server-Umfang (`read_only = false`) — sonst existieren die Tools gar nicht. Der TUI-Block
@@ -313,7 +313,7 @@ der volle Server-Umfang (`read_only = false`) — sonst existieren die Tools gar
   `execute_sql_query`/`execute_cross_db_query` bleiben unberührt). Deny-Regeln stehen **am Ende** der Regel-Liste
   (last match wins), damit die breiten IDE-`get_*`/`list_*`-Allows die unprefixten Namen nicht durchlassen.
   Effektives `deny` ⇒ Curation **`never`** (nie beworben); die `K8S_PREFIXES` im Generator ordnen sie im Report
-  trotzdem dem Kubernetes-Server zu. In der aktuellen Gateway-Inventur (`tools/mcp-tools.json`) sind sie noch
+  trotzdem dem Kubernetes-Server zu. In der aktuellen Gateway-Inventur (`tools/mcp-curator/mcp-tools.json`) sind sie noch
   nicht enthalten, weil die Toolsets serverseitig nicht aktiviert sind.
 - **Nur mit Backend sinnvoll:** Kiali/NetObserv/Tekton/KCP und die neuen `observability/*`-Toolsets sind
   ohne installiertes Backend registriert/nicht erreichbar und blähen die Tool-Liste auf — daher nicht im

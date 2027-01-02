@@ -270,7 +270,7 @@ sbx run ./opencode-v3-agent/ `
 ## 5. Permission-Whitelist (Kit)
 
 Die Tools des Servers erscheinen (wie bei K8s) als `mcp-gateway_<tool>`. **Kanonisch ist `permissions.yaml`**
-(generiert via `tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/operations/mcp/permissions-report.md`) —
+(generiert via `tools/mcp-curator/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/operations/mcp/permissions-report.md`) —
 die Tool-Listen sind hier bewusst **nicht** dupliziert. Deny-by-default, letzte passende Regel gewinnt:
 Read-only-Docker-Tools = `allow`, Write/Exec = `ask` (Vibe/Pi: `deny`, kein Prompt). Ein Server-Filter
 (Abschnitt 3) kann das Set vorher verkleinern.
@@ -291,7 +291,7 @@ Read-only-Docker-Tools = `allow`, Write/Exec = `ask` (Vibe/Pi: `deny`, kein Prom
 
 Der sbx MCP Gateway bewirbt nicht alle 60 Tools sofort: Der Kit-Curation-Proxy teilt die
 Docker-Tools in vier **lazy** Gruppen (in `permissions.yaml`, kanonisch; Katalog in
-`tools/mcp-policy.json`) — keine Docker-Gruppe ist `default`, alle werden erst per
+`tools/mcp-curator/mcp-policy.json`) — keine Docker-Gruppe ist `default`, alle werden erst per
 `curator_enable_group <name>` beworben und mit `curator_disable_group <name>` wieder freigegeben
 (`curator_list_groups` zeigt den Stand):
 
@@ -306,7 +306,7 @@ Die Reihenfolge in `permissions.yaml` zählt: die spezifischen Gruppen (`docker-
 `docker-buildx`) stehen vor `docker` und vor dem breiten Catch-all `docker-write`; ein neues,
 noch nicht eingeordnetes `docker_*`-Tool landet bis zur Einordnung in `docker-write`. Der
 Effekt (`allow`/`ask`) kommt aus den `rules` in `permissions.yaml` (generiert via
-`tools/gen-mcp-permissions.py`).
+`tools/mcp-curator/gen-mcp-permissions.py`).
 
 ## Variante 2 — containerisiert (optional)
 

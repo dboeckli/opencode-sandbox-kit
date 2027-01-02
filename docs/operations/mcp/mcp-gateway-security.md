@@ -10,7 +10,7 @@ Der sbx MCP-Gateway (`mcp-gateway.docker.internal/mcp`) ist der **einzige** Weg 
 Host-MCP-Servern (IntelliJ, Kubernetes, Docker). Er ist aber **keine Sandbox-Grenze**:
 
 - Die `mcp-gateway_*`-Permission-Whitelist (kanonisch `permissions.yaml`, generiert via
-  `tools/gen-mcp-permissions.py`) wird **agent-seitig** erzwungen (OpenCode/Mammouth `permission`,
+  `tools/mcp-curator/gen-mcp-permissions.py`) wird **agent-seitig** erzwungen (OpenCode/Mammouth `permission`,
   Claude `permissions`/`settings.kit.json`, Vibe `pre_tool`-Hook, Pi `tool_call`-Extension).
 - Der Gateway akzeptiert den Sentinel `Authorization: Bearer proxy-managed` von **jedem** Sandbox-Prozess
   und führt die Tools **aller** registrierten Server aus — auch `ask`/`deny`-Tools. Verifiziert (Stand der Prüfung):

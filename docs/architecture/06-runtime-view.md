@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 - Gateway client wiring: sbx auto-injects `mcp-gateway` for supported agents (OpenCode, Claude); Mammouth/Vibe/Pi ship their own kit config.
-- Curation proxy: default/lazy/never visibility, `curator_enable_group`/`curator_disable_group` lazy groups, meta-tools (`curator_status`, `curator_list_groups`, `curator_explain_tool`, `curator_refresh`, `curator_search_tools`). Policy from `tools/mcp-policy.json` generated from [permissions.yaml](../../permissions.yaml).
+- Curation proxy: default/lazy/never visibility, `curator_enable_group`/`curator_disable_group` lazy groups, meta-tools (`curator_status`, `curator_list_groups`, `curator_explain_tool`, `curator_refresh`, `curator_search_tools`). Policy from `tools/mcp-curator/mcp-policy.json` generated from [permissions.yaml](../../tools/mcp-curator/permissions.yaml).
 - Permission enforcement differs per agent: OpenCode-family `permission` rules (deny → ask → allow, last match wins), OpenCode 2 `permissions` array (native, `codemode: false`), Claude `permissions` allow/ask/deny lists with `defaultMode: default`, Vibe pre-tool hook, Pi extension guard.
 
 ## Outbound traffic and credential injection

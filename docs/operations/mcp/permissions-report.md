@@ -1,8 +1,8 @@
 # MCP-Permission-Report (generiert)
 
-Quelle: `permissions.yaml` + `tools/mcp-tools.json` (Gateway-Tool-Inventar).
-Generiert von `tools/gen-mcp-permissions.py` — **nicht** manuell editieren.
-Refresh des Inventars: `python tools/gen-mcp-permissions.py --snapshot`.
+Quelle: `tools/mcp-curator/permissions.yaml` + `tools/mcp-curator/mcp-tools.json` (Gateway-Tool-Inventar).
+Generiert von `tools/mcp-curator/gen-mcp-permissions.py` — **nicht** manuell editieren.
+Refresh des Inventars: `python tools/mcp-curator/gen-mcp-permissions.py --snapshot`.
 
 ## Zusammenfassung
 
@@ -199,7 +199,7 @@ _keine_
 
 ## Katalog (Proxy-Curation)
 
-Quelle: `groups` in `permissions.yaml` + `tools/mcp-tools.json`; gerendert nach `tools/mcp-policy.json`.
+Quelle: `groups` in `tools/mcp-curator/permissions.yaml` + `tools/mcp-curator/mcp-tools.json`; gerendert nach `tools/mcp-curator/mcp-policy.json`.
 Aufloesung: `never` -> `lazy` -> `default`; effektives `deny` -> nie beworben.
 `ask`-Mode: default=`passthrough`, vibe=`passthrough`, pi=`passthrough` (Vibe/Pi bleiben via lokalem Guard fail-closed).
 

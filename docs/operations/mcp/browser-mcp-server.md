@@ -137,7 +137,7 @@ sbx run ./opencode-v3-agent/ `
 
 Die Tools erscheinen als `mcp-gateway_browser_*` (Claude: `mcp__mcp-gateway__browser_*`, Pi:
 `mcp__mcp_gateway__browser_*`). **Kanonisch ist `permissions.yaml`** (generiert via
-`tools/gen-mcp-permissions.py`; effektive `deny`-Liste in `permissions-report.md`) — Deny-by-default,
+`tools/mcp-curator/gen-mcp-permissions.py`; effektive `deny`-Liste in `permissions-report.md`) — Deny-by-default,
 letzte passende Regel gewinnt:
 
 - **`allow`** (Read-only/safe): `browser_snapshot`, `browser_find`, `browser_console_messages`,

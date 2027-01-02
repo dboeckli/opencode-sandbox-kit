@@ -31,7 +31,7 @@ The agent does **not** talk to the sbx MCP Gateway directly; it talks to the **c
 | **lazy** | debugger, db, inspections, k8s, docker (core/read-only), docker-compose, docker-buildx, docker-write, browser | only after `curator_enable_group(name)` (via `notifications/tools/list_changed`), released again with `curator_disable_group(name)` |
 | **never** | notebook, coverage, chrome, profiler, observability, gateway-meta | never offered |
 
-`permissions.yaml` is the single source: `tools/gen-mcp-permissions.py` generates the agent configs **and** `tools/mcp-policy.json` (proxy catalog/policy) — one choke point, drift-checked with `--check`. The proxy is an **agent guardrail, not a network/sandbox boundary** (Issue #229): the gateway remains directly reachable.
+`permissions.yaml` is the single source: `tools/mcp-curator/gen-mcp-permissions.py` generates the agent configs **and** `tools/mcp-curator/mcp-policy.json` (proxy catalog/policy) — one choke point, drift-checked with `--check`. The proxy is an **agent guardrail, not a network/sandbox boundary** (Issue #229): the gateway remains directly reachable.
 
 Diagram: [README — Architecture overview](../../README.md#architecture-overview).
 

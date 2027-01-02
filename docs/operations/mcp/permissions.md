@@ -69,7 +69,7 @@ Die Config liegt je Agent-Location vor:
   `--agent auto-approve` startet (approvt alle Tool-Calls, umgeht das Permission-System). Der Hook matcht
   `mcp-gateway_*` und erlaubt dieselbe Read-only-Liste; `strict = true` (fail closed).
 - **Erlaubt / `ask` / `deny`**: die vollständige Tool-Liste ist **nicht** hier dupliziert. Kanonisch ist
-  `permissions.yaml` (generiert via `tools/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in
+  `permissions.yaml` (generiert via `tools/mcp-curator/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in
   `docs/operations/mcp/permissions-report.md`. Kurz: Read-only-Tools = `allow`, K8s-/Docker-/IDE-Schreib-/Exec-Tools =
   `ask` (Vibe/Pi: `deny`, weil sie nicht prompten können); `configuration_view` = `deny`. Der
   K8s-/Docker-MCP-Server läuft im vollen Umfang (`read_only = false`) — die Policy begrenzt den Agenten.
@@ -77,8 +77,8 @@ Die Config liegt je Agent-Location vor:
   > (sonst bricht das `helm`-Toolset). Dadurch können `resources_get`/`resources_list` Cluster-Secrets
   > inkl. `.data` lesen — nur Entwicklungs-Cluster: `docs/operations/mcp/kubernetes-mcp-server.md#sicherheit-kurz`.
 **MCP-Permission-Policy (eine Quelle)**: Die Rechte aller sechs Kits werden aus der kanonischen
-`permissions.yaml` (Repo-Root) generiert — agent-neutrale Tool-Globs, `default: deny`, letzte passende Regel
-gewinnt. `tools/gen-mcp-permissions.py --generate` schreibt daraus die sechs Agent-Configs; `--check`
+`tools/mcp-curator/permissions.yaml` generiert — agent-neutrale Tool-Globs, `default: deny`, letzte passende Regel
+gewinnt. `tools/mcp-curator/gen-mcp-permissions.py --generate` schreibt daraus die sechs Agent-Configs; `--check`
 (ausgeführt in `local-test-kits.py --validate-only`) schlägt bei Drift fehl. Die effektiven `deny`-Tools
 stehen im generierten Report `docs/operations/mcp/permissions-report.md` — neue Gateway-Tools erscheinen dort
 (Drift-Anzeige). Es gibt **keine per-Agent-Abweichung** und **keine Run-Config-Einschränkung**:

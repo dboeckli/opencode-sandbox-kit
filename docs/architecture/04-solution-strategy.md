@@ -4,7 +4,7 @@
 
 1. **Six self-contained v3 workload kits** share one base image and one tooling install script, but each owns its descriptor, Dockerfile, agent config, entrypoint (where needed) and `context.md`. Differences are limited to the agent integration: CLI install, config file format, MCP wiring, permission syntax, startup-check mechanism.
 2. **Generated and single-sourced artifacts** replace duplicated hand-maintained files:
-   - `permissions.yaml` → six agent configs, `tools/mcp-policy.json` and [permissions-report.md](../operations/mcp/permissions-report.md) via `tools/gen-mcp-permissions.py`
+   - `permissions.yaml` → six agent configs, `tools/mcp-curator/mcp-policy.json` and [permissions-report.md](../operations/mcp/permissions-report.md) via `tools/mcp-curator/gen-mcp-permissions.py`
    - descriptors → generated `network-policy.md` per kit via `tools/gen-network-policy-md.py`
    - pinned sbx CLI version → generated `sbx-cli.md` copies via `local-test/regenerate-sbx-doc.py`
    - kit `context.md` files: shared fragment pool (`tools/context-src/fragments/`) + kit deltas (`tools/context-src/kits/`) via `tools/gen-kit-context.py`

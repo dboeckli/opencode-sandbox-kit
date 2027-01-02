@@ -6,7 +6,7 @@
 |----------------|----------|----------------|
 | Workload kits | `opencode-v3-agent/`, `opencode2-v3-agent/`, `claude-v3-agent/`, `mammouth-agent/`, `mistral-vibe-agent/`, `pi-agent/` | Descriptor (`<kit>.yaml`), Dockerfile, `context.md`, `files/home/**` (config, entrypoints, scripts, offline docs) |
 | Shared tooling installer | `*/files/home/.local/bin/install-tooling.sh` (+ `install-tooling-user.sh`) | Installs Node, shfmt, uv, JDK, Maven, kubectl, Helm, Kafka; identical copies across kits, drift-checked |
-| Permission policy | [permissions.yaml](../../permissions.yaml), [tools/gen-mcp-permissions.py](../../tools/gen-mcp-permissions.py), [tools/mcp-tools.json](../../tools/mcp-tools.json) | Single source for agent permissions + curator catalog/policy; generates agent configs and report |
+| Permission policy | [permissions.yaml](../../tools/mcp-curator/permissions.yaml), [tools/mcp-curator/gen-mcp-permissions.py](../../tools/mcp-curator/gen-mcp-permissions.py), [tools/mcp-curator/mcp-tools.json](../../tools/mcp-curator/mcp-tools.json) | Single source for agent permissions + curator catalog/policy; generates agent configs and report |
 | Network policy generator | [tools/gen-network-policy-md.py](../../tools/gen-network-policy-md.py) | Generates `network-policy.md` per kit from descriptors |
 | Kit context generator | [tools/gen-kit-context.py](../../tools/gen-kit-context.py), `tools/context-src/` | Generates the six `context.md` files from shared fragments + kit deltas |
 | Local test automation | [local-test/local-test-kits.py](../../local-test/local-test-kits.py), `local-test/build-and-publish-*.py`, `local-test/regenerate-sbx-doc.py` | Validation, drift/pin checks, e2e scenarios, image builds, doc regeneration |
@@ -22,7 +22,7 @@ flowchart TB
     Kit --> Desc
     Kit --> Img
     Perm["permissions.yaml"] --> Cfg
-    ToolJson["tools/mcp-tools.json"] --> Cfg
+    ToolJson["tools/mcp-curator/mcp-tools.json"] --> Cfg
     Cfg --> Kit
 ```
 
@@ -43,9 +43,9 @@ Details: [Agent Kits](../operations/kits.md), [pi-agent.md](../operations/pi-age
 
 ## Detailed repository layout
 
-- `permissions.yaml` — canonical MCP permission policy (single source of truth; agent-neutral tool globs, `default: deny`, last match wins)
-- `tools/gen-mcp-permissions.py` — generator: `--snapshot` (gateway inventory), `--generate` (6 agent configs + deny report), `--check` (drift, in `--validate-only`)
-- `tools/mcp-tools.json` — gateway tool inventory (snapshot; basis for expansion + deny report)
+- `tools/mcp-curator/permissions.yaml` — canonical MCP permission policy (single source of truth; agent-neutral tool globs, `default: deny`, last match wins)
+- `tools/mcp-curator/gen-mcp-permissions.py` — generator: `--snapshot` (gateway inventory), `--generate` (6 agent configs + deny report), `--check` (drift, in `--validate-only`)
+- `tools/mcp-curator/mcp-tools.json` — gateway tool inventory (snapshot; basis for expansion + deny report)
 - `docs/operations/mcp/permissions-report.md` — generated report: effective `deny` per MCP server (drift indicator for new tools)
 
 - `opencode-v3-agent/opencode-v3-agent.yaml` — v3 workload descriptor (Issue #242; entrypoint `opencode-entrypoint`, credentials incl. openrouter/google, lifecycle)

@@ -227,7 +227,7 @@ jobs:
 
   drift:
     # Deterministic, OFFLINE drift gate for generated files + pins (Issue #199):
-    #  - gen-mcp-permissions.py --check   (permissions.yaml -> 6 agent configs, report, mcp-policy.json)
+    #  - tools/mcp-curator/gen-mcp-permissions.py --check   (permissions.yaml -> 6 agent configs, report, mcp-policy.json)
     #  - gen-network-policy-md.py --check (descriptor network-policy@1 -> network-policy.md)
     #  - install-script sync + sbx-doc<->SBX_VERSION pin
     #  - sandbox-kit/ common-script drift (check-infra/run-checks/mcp-tool-counts, Issue #246)

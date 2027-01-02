@@ -3,7 +3,7 @@
 # Zweck: EINE agent-neutrale Quelle für die MCP-Rechte der sechs Kits
 # (OpenCode v3, OpenCode 2, Claude Code v3, Mammouth, Mistral Vibe, Pi).
 # Die Policy gilt fuer ALLE sechs Kits identisch — keine per-Agent-Abweichungen.
-# Der Generator `tools/gen-mcp-permissions.py` (`--generate`, `--check`) erzeugt
+# Der Generator `tools/mcp-curator/gen-mcp-permissions.py` (`--generate`, `--check`) erzeugt
 # daraus alle Agent-Configs und den Deny-Report. Die Agent-Emitter setzen den
 # jeweiligen Namensraum davor: `mcp-gateway_` (OpenCode/Mammouth/Vibe),
 # `mcp__mcp-gateway__` (Claude), `mcp__mcp_gateway__` (Pi).
@@ -34,7 +34,7 @@
 #     `core`-Globs (get_*/list_*) keine DB-/Notebook-/Profiler-Tools.
 #   - Zusatzregel: effektives `deny` => nie beworben (wer nicht ausfuehrbar
 #     ist, kostet auch keine Schema-Tokens).
-# Der Generator schreibt daraus `tools/mcp-policy.json` (Proxy-Runtime).
+# Der Generator schreibt daraus `tools/mcp-curator/mcp-policy.json` (Proxy-Runtime).
 
 version: 2
 default: deny
