@@ -11,7 +11,7 @@
 | Kit context generator | [tools/gen-kit-context.py](../../tools/gen-kit-context.py), `tools/context-src/` | Generates the six `context.md` files from shared fragments + kit deltas |
 | Local test automation | [local-test/local-test-kits.py](../../local-test/local-test-kits.py), `local-test/build-and-publish-*.py`, `local-test/regenerate-sbx-doc.py` | Validation, drift/pin checks, e2e scenarios, image builds, doc regeneration |
 | CI | `.github/workflows/validate.yml`, `e2e.yml`, `build-and-publish-*-image.yml` | Validation/drift on PRs, e2e and image publishing |
-| Documentation | `README.md`, `INSTALL.md`, `AGENTS.md`, `docs/architecture/`, `docs/operations/`, `docs/operations/mcp/`, `docs/adr/`, `GLOSSARY.md` | See chapter 3 and [README](../../README.md) |
+| Documentation | `README.md`, `AGENTS.md`, `docs/architecture/`, `docs/operations/`, `docs/operations/mcp/`, `docs/adr/`, `GLOSSARY.md` | See chapter 3 and [README](../../README.md) |
 
 ```mermaid
 flowchart TB

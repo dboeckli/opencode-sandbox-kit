@@ -11,7 +11,7 @@ Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / P
 
 Six agent kits: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe and Pi Coding Agent — see [Agent Kits](docs/operations/kits.md) and [Architecture](docs/architecture/05-building-block-view.md).
 
-> **Setup guide:** [`INSTALL.md`](INSTALL.md) — prerequisites, Docker Desktop setup, IntelliJ MCP, secrets (`sbx secret set`), verification.
+> **Setup guide:** [docs/operations/installation.md](docs/operations/installation.md) — prerequisites, Docker Desktop setup, IntelliJ MCP, secrets (`sbx secret set`), verification.
 
 > **Troubleshooting & caveats:** [`docs/operations/troubleshooting.md`](docs/operations/troubleshooting.md) — KVM/WSL2, IntelliJ MCP, Mistral rate limits, Kit-Spec v3, skills.
 

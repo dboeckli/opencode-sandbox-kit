@@ -30,7 +30,7 @@ Canonical pin locations: CLI versions in kit Dockerfile `ARG`s; base image dated
 
 - Host: Docker Desktop (Windows native or Ubuntu-WSL runtime), `sbx` CLI, KVM access for WSL2, optional IntelliJ IDEA MCP server on port 64615, host MCP servers for Kubernetes, Host Docker and Browser registered once with `sbx mcp add ...`.
 - Sandbox start: `sbx run ./<kit>/ --skills=off --static-mcp idea,k8s,docker,browser` (workspace + optional read-only host Maven cache mount).
-- Full procedure: [INSTALL](../../INSTALL.md), [prerequisites.md](../operations/prerequisites.md), [docs/operations/mcp/](../operations/mcp/).
+- Full procedure: [installation.md](../operations/installation.md), [prerequisites.md](../operations/prerequisites.md), [Host MCP Servers](../operations/mcp/README.md).
 
 ## Deployment overview diagrams
 

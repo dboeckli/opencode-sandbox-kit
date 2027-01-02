@@ -17,5 +17,5 @@
 ## Stakeholders
 
 - **Maintainer** — evolves kits, pins, MCP policy and CI.
-- **Developers** — run sandboxes against their projects; see [INSTALL](../../INSTALL.md) and [docs/operations/prerequisites.md](../operations/prerequisites.md).
+- **Developers** — run sandboxes against their projects; see [installation.md](../operations/installation.md) and [prerequisites.md](../operations/prerequisites.md).
 - **Agents inside the sandbox** — consume staged `context.md` and MCP tools; see [AGENTS](../../AGENTS.md) and the kit `context.md` files.
