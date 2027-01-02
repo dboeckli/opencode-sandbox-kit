@@ -28,18 +28,9 @@ flowchart TB
 
 ## Kit matrix
 
-| Kit | Image (`IMAGE_PREFIX/sbx-<name>`) | Agent config (in sandbox) | Always-loaded profile | Entrypoint / startup specifics |
-|-----|-----------------------------------|---------------------------|-------------------|--------------------------------|
-| opencode-v3 | `sbx-opencode` | `~/.config/opencode/opencode.jsonc` + server/TUI plugins | `~/.config/opencode/AGENTS.md` | `opencode-entrypoint`, plugin startup checks, model favorites seeded |
-| opencode2-v3 | `sbx-opencode2` | `~/.config/opencode/opencode.jsonc` (V2 schema) + `cli.json` | `~/.config/opencode/AGENTS.md` | `opencode2-entrypoint`, V2 plugin startup checks; no `node_modules` bootstrap |
-| claude-v3 | `sbx-claude` | `~/.claude/settings.json`, `~/.claude.json`; hooks/statusLine in `/etc/claude-code/managed-settings.json` | `~/.claude/CLAUDE.md` | `claude-entrypoint` merges settings + gateway; SessionStart hook |
-| mammouth | `sbx-mammouth` | `~/.config/mammouth/opencode.jsonc` + plugins | `~/.config/mammouth/AGENTS.md` | `mammouth-entrypoint` seeds model favorites then `exec mammouth` |
-| mistral-vibe | `sbx-mistral-vibe` | `~/.vibe/config.toml`, `~/.vibe/hooks.toml` (read-only guard) | `~/.vibe/AGENTS.md` | `vibe-entrypoint` starts curator then `vibe --agent auto-approve`; default model GLM via Z.AI/Mistral |
-| pi | `sbx-pi-agent` | `~/.pi/agent/settings.json`, `mcp.json`, `extensions/mcp-guard.ts` | `~/.pi/agent/AGENTS.md` | `pi`; no OpenCode in image |
+The six kits (images, sandbox config paths, always-loaded profiles, entrypoint/startup specifics) and the MCP tool prefixes are canonical in [Agent Kits](../operations/kits.md). Pin locations are canonical in [Images and Versions](../operations/images.md) (agent CLI `ARG`s) and [Tooling](../operations/tooling.md) (shared tooling `*_VER`).
 
-Agent CLI pins are Dockerfile `ARG`s (single source of truth); shared tooling versions live in `install-tooling.sh` `*_VER`. MCP tool prefixes: `mcp-gateway_<tool>` (OpenCode family, Mammouth, Vibe), `mcp__mcp-gateway__<tool>` (Claude), `mcp__mcp_gateway__<tool>` (Pi).
-
-Details: [Agent Kits](../operations/kits.md), [pi-agent.md](../operations/pi-agent.md), [Host MCP Servers](../operations/mcp/README.md).
+Details: [pi-agent.md](../operations/pi-agent.md), [Host MCP Servers](../operations/mcp/README.md).
 
 ## Detailed repository layout
 

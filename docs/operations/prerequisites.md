@@ -43,14 +43,7 @@ All six kits are based on `docker.io/sbx/shell-docker-image` (pinned by dated ta
 
 ### Agent-specific
 
-| Agent | Additionally installed | Configuration |
-|-------|-----------------------|---------------|
-| OpenCode v3 | v3 workload (`opencode-v3-agent/`, image `sbx-opencode`; base `docker.io/sbx/shell-docker-image (pinned)`, OpenCode CLI via npm `opencode-ai` pinned to 1.x) | `~/.config/opencode/opencode.jsonc` + `AGENTS.md` + plugins |
-| OpenCode 2 | v3 workload (`opencode2-v3-agent/`, image `sbx-opencode2`; base `docker.io/sbx/shell-docker-image (pinned)`, `@opencode/cli` pinned to 2.x; V2 plugin API) | `~/.config/opencode/opencode.jsonc` + `cli.json` + `AGENTS.md` + V2 plugins |
-| Claude Code v3 | v3 workload (`claude-v3-agent/`, image `sbx-claude`; base `docker.io/sbx/shell-docker-image (pinned)`, Claude CLI via npm `@anthropic-ai/claude-code` pinned); managed settings + `claude-entrypoint` (settings/gateway merge) | `~/.claude/settings.json` + `CLAUDE.md` + `~/.claude.json` (MCP gateway) |
-| Mammouth Code | v3 workload (`mammouth-agent/mammouth-agent.yaml`); image `sbx-mammouth` with CLI + tooling | `~/.config/mammouth/opencode.jsonc` + `AGENTS.md` |
-| Mistral Vibe | v3 workload image (`uv tool install mistral-vibe==<pin>`, `docker.io/domboeckli/sbx-mistral-vibe:<pin>`) | `~/.vibe/config.toml` (MCP gateway) + `~/.vibe/hooks.toml` (read-only guard) + `~/.vibe/AGENTS.md` |
-| Pi | v3 workload image (`docker.io/sbx/shell-docker-image (pinned)` base + kit tooling + `@earendil-works/pi-coding-agent`, `docker.io/domboeckli/sbx-pi-agent:<pin>`; no OpenCode in the image) | `~/.pi/agent/settings.json` + `mcp.json` (MCP gateway) + `extensions/mcp-guard.ts` (read-only guard, shared allow list) + `AGENTS.md` |
+Agent images, installed CLIs, sandbox config paths and entrypoints: canonical [Agent Kits](kits.md).
 
 ## Network (sandbox, deny-by-default)
 

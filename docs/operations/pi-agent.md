@@ -42,26 +42,19 @@ Pi has **no** session hook that injects a check report into the system prompt. T
 therefore stored as scripts in the kit and are run **manually**:
 
 ```bash
-bash ~/.config/sandbox-kit/run-checks.sh   # Tooling report (ctx7, gh, java/maven, docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar, pi)
+bash ~/.config/sandbox-kit/run-checks.sh   # Tooling report (checked tools: see startup-checks.md; Pi adds its CLI check)
 bash ~/.config/sandbox-kit/check-infra.sh  # MCP/gateway reachability (mcp-check.sh)
 ```
 
-Details: `~/.config/sandbox-kit/startup-checks.md` (analogous to Mistral Vibe, without auto hook).
+Details: [startup-checks.md](startup-checks.md) (Pi: manual, analogous to Mistral Vibe, without auto hook).
 
 ## Tooling Parity
 
-The image uses the same scripts and versions as the other kits:
+The image shares the kit tooling documented in [tooling.md](tooling.md) (same scripts/versions SSOT). Pi-specific additions/deltas:
 
-- Node, shfmt, Liberica JDK, Maven, uv incl. `uvx` (`install-tooling.sh uv`, issue #284), Docker CLI
-  (base image), Compose (base image), kubectl, Helm, Kafka — versions see `*_VER` in
-  `install-tooling.sh` / Dockerfile `ARG` (SSOT)
-- apt: `jq`, `python3`, `python3-pip`, `python3-yaml`, `libatomic1`
-- `fd` + `ripgrep` (Pi otherwise fetches them on first start into `~/.pi/agent/bin`)
-- Node (via `install-tooling.sh node`; the shell-docker-image base ships an older Node version)
-- npm: `ctx7`, `skills`, `prettier`, `renovate`, `@usebruno/cli`, `@modelcontextprotocol/inspector`,
-  `@earendil-works/pi-coding-agent`
-- Agent user: git `commit-msg` hook, Matt-Pocock + dboeckli skills (`~/.agents/skills`, Pi recognizes
-  them natively)
+- apt adds `libatomic1`; `fd` + `ripgrep` (Pi otherwise fetches them on first start into `~/.pi/agent/bin`)
+- npm adds `@earendil-works/pi-coding-agent`
+- Agent user: git `commit-msg` hook, skills bundle (`~/.agents/skills`, Pi recognizes them natively)
 - Fail-closed verify in the build (all tools + `pi --version` == pin)
 
 The script copies are checked for drift by `python local-test/local-test-kits.py --validate-only`
