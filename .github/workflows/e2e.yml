@@ -79,7 +79,6 @@ jobs:
           base: master
           filters: |
             shared:
-              - 'permissions.yaml'
               - 'tools/**'
               - '.github/workflows/**'
               - '.github/renovate.json'

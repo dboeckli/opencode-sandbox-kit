@@ -2,8 +2,8 @@
 // sbx MCP curation proxy — Issue #378.
 //
 // A small, dependency-free MCP server (Streamable HTTP + sessions) that sits
-// between an agent and the sbx MCP gateway. It reads tools/mcp-policy.json
-// (generated from permissions.yaml by tools/gen-mcp-permissions.py), queries the
+// between an agent and the sbx MCP gateway. It reads tools/mcp-curator/mcp-policy.json
+// (generated from tools/mcp-curator/permissions.yaml by tools/mcp-curator/gen-mcp-permissions.py), queries the
 // live gateway tools/list and advertises only the curated surface:
 //
 //   - default groups : always advertised
@@ -23,7 +23,7 @@
 // Env:
 //   CURATOR_UPSTREAM    upstream MCP URL (default: http://mcp-gateway.docker.internal/mcp)
 //   CURATOR_AUTH        Authorization header value (default: "Bearer proxy-managed")
-//   CURATOR_POLICY      path to mcp-policy.json (default: ../mcp-policy.json next to this file)
+//   CURATOR_POLICY      path to mcp-policy.json (default: mcp-policy.json next to this file)
 //   CURATOR_AGENT       agent key for ask_mode (opencode|opencode2|claude|mammouth|vibe|pi)
 //   CURATOR_PORT        listen port (default: 7337)
 //   CURATOR_HOST        listen host (default: 127.0.0.1)
@@ -52,7 +52,7 @@ function env(name, fallback) {
 
 const UPSTREAM_URL = env("CURATOR_UPSTREAM", "http://mcp-gateway.docker.internal/mcp");
 const UPSTREAM_AUTH = env("CURATOR_AUTH", "Bearer proxy-managed");
-const POLICY_PATH = resolve(env("CURATOR_POLICY", resolve(HERE, "..", "mcp-policy.json")));
+const POLICY_PATH = resolve(env("CURATOR_POLICY", resolve(HERE, "mcp-policy.json")));
 const AGENT = env("CURATOR_AGENT", "default");
 const PORT = Number(env("CURATOR_PORT", "7337"));
 const HOST = env("CURATOR_HOST", "127.0.0.1");

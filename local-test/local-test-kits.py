@@ -272,12 +272,12 @@ PI_DOCKERFILE_VERSION_RE = re.compile(r"ARG PI_VERSION=(?P<v>[0-9]+(?:\.[0-9]+)+
 PI_NPM_URL = "https://registry.npmjs.org/@earendil-works%2Fpi-coding-agent/latest"
 
 # Lokaler Docker-MCP-Server (Issue #165/#250/#286): Pin im Doku-Command als **PyPI-Wheel**
-# (`--from mcp-server-docker-dboeckli==<v>`, docs/mcp/docker-mcp-server.md)
-# und im README; Update-Check gegen die latest PyPI-Version
+# (`--from mcp-server-docker-dboeckli==<v>`, docs/operations/mcp/docker-mcp-server.md)
+# im kanonischen Doku-Ort; Update-Check gegen die latest PyPI-Version
 # (mcp-server-docker-dboeckli), warnt (gelb), Drift zwischen den Dateien = fail.
 # Reiner Host-Server (nicht Teil des Sandbox-Images).
-DOCKER_MCP_DOC = "docs/mcp/docker-mcp-server.md"
-DOCKER_MCP_FILES = (DOCKER_MCP_DOC, "README.md")
+DOCKER_MCP_DOC = "docs/operations/mcp/docker-mcp-server.md"
+DOCKER_MCP_FILES = (DOCKER_MCP_DOC,)
 DOCKER_MCP_PIN_RE = re.compile(r"mcp-server-docker-dboeckli==(?P<v>[0-9]+(?:\.[0-9]+)+)")
 DOCKER_MCP_LATEST_URL = "https://pypi.org/pypi/mcp-server-docker-dboeckli/json"
 
@@ -312,9 +312,9 @@ INSPECTOR_PIN_RE = re.compile(r"@modelcontextprotocol/inspector@(?P<v>[0-9]+(?:\
 INSPECTOR_NPM_URL = "https://registry.npmjs.org/@modelcontextprotocol/inspector/latest"
 
 # Playwright MCP (Issue #217): host-seitig via npx registrierter Browser-MCP-Server
-# (@playwright/mcp@<v>, Firefox). Pin in docs/mcp/browser-mcp-server.md + README;
+# (@playwright/mcp@<v>, Firefox). Pin in docs/operations/mcp/browser-mcp-server.md;
 # Drift = fail, neueres npm-Release = warn (Renovate-Custom-Manager).
-PLAYWRIGHT_PIN_FILES = ["docs/mcp/browser-mcp-server.md", "README.md"]
+PLAYWRIGHT_PIN_FILES = ["docs/operations/mcp/browser-mcp-server.md"]
 PLAYWRIGHT_PIN_RE = re.compile(r"@playwright/mcp@(?P<v>[0-9]+(?:\.[0-9]+)+)")
 PLAYWRIGHT_NPM_URL = "https://registry.npmjs.org/@playwright/mcp/latest"
 
@@ -852,7 +852,7 @@ def check_install_scripts_sync():
 #                                    (Mammouth/Vibe/Pi haengen "# 9. <Agent>" an; opencode-v3 wrappt Cache)
 #   - run-checks-hook.sh           = nur Claude (Issue #244)
 # Nicht geprueft (bewusst agent-spezifisch/generiert): startup-checks.md, mcp-policy.json
-# (von gen-mcp-permissions.py --check abgedeckt), vibe-mcp-guard.py, plugins.
+# (von tools/mcp-curator/gen-mcp-permissions.py --check abgedeckt), vibe-mcp-guard.py, plugins.
 SANDBOX_KIT_DIR = os.path.join("files", "home", ".config", "sandbox-kit")
 CHECK_INFRA_CURATED = ("opencode-v3-agent", "opencode2-v3-agent")
 CHECK_INFRA_PASSTHROUGH = (
@@ -956,14 +956,14 @@ def check_sandbox_kit_drift():
 
 def check_mcp_permissions_sync():
     """Drift-Check: die 6 Agent-Configs + der Deny-Report muessen exakt das
-    ergeben, was `permissions.yaml` + `tools/mcp-tools.json` beschreiben."""
-    script = os.path.join(ROOT, "tools", "gen-mcp-permissions.py")
+    ergeben, was `tools/mcp-curator/permissions.yaml` + `tools/mcp-curator/mcp-tools.json` beschreiben."""
+    script = os.path.join(ROOT, "tools", "mcp-curator", "gen-mcp-permissions.py")
     if not os.path.isfile(script):
-        fail("MCP permissions sync (tools/gen-mcp-permissions.py fehlt)")
+        fail("MCP permissions sync (tools/mcp-curator/gen-mcp-permissions.py fehlt)")
         return
-    if not os.path.isfile(os.path.join(ROOT, "tools", "mcp-tools.json")):
-        fail("MCP permissions sync (tools/mcp-tools.json fehlt)",
-             "python tools/gen-mcp-permissions.py --snapshot")
+    if not os.path.isfile(os.path.join(ROOT, "tools", "mcp-curator", "mcp-tools.json")):
+        fail("MCP permissions sync (tools/mcp-curator/mcp-tools.json fehlt)",
+             "python tools/mcp-curator/gen-mcp-permissions.py --snapshot")
         return
     run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
                          capture_output=True, text=True)
@@ -972,7 +972,7 @@ def check_mcp_permissions_sync():
         pass_("MCP permissions in sync (permissions.yaml -> 6 Agent-Configs + Report)")
     else:
         fail("MCP permissions drift",
-             out if out else "python tools/gen-mcp-permissions.py --check")
+             out if out else "python tools/mcp-curator/gen-mcp-permissions.py --check")
 
 
 def check_curator_meta_tools():
@@ -1013,7 +1013,7 @@ def check_curator_meta_tools():
                 problems.append(f"{label} ohne {needle}")
     if problems:
         fail("curator meta-tools (curator_*) nicht erlaubt",
-             "; ".join(problems) + " — python tools/gen-mcp-permissions.py --generate")
+             "; ".join(problems) + " — python tools/mcp-curator/gen-mcp-permissions.py --generate")
     else:
         pass_("curator meta-tools (curator_*) erlaubt (Claude/Vibe/Pi)")
 
@@ -1032,6 +1032,22 @@ def check_network_policy_md():
         pass_("network-policy.md in sync (generated from kit descriptors)")
     else:
         fail("network-policy.md drift", out or "python tools/gen-network-policy-md.py")
+
+
+def check_kit_context_sync():
+    """Die sechs context.md sind aus dem Shared-Fragment-Pool + Kit-Deltas
+    generiert (tools/gen-kit-context.py). Drift = fail (Issue #350)."""
+    script = os.path.join(ROOT, "tools", "gen-kit-context.py")
+    if not os.path.isfile(script):
+        fail("kit context sync (tools/gen-kit-context.py fehlt)")
+        return
+    run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
+    out = (run.stdout + run.stderr).strip()
+    if run.returncode == 0:
+        pass_("kit context in sync (tools/context-src -> 6 context.md)")
+    else:
+        fail("kit context drift", out or "python tools/gen-kit-context.py --check")
 
 
 def _http_get(url):
@@ -1171,7 +1187,7 @@ def check_workflow_job_references():
 
 def check_docs_relative_links(root=ROOT):
     """Prueft alle relativen Markdown-Links im Repo auf existierende Zieldateien.
-    Fingt Drift wie Issue #202 (docs/troubleshooting.md -> docs/mcp/intellij-mcp-port.md)
+    Fingt Drift wie Issue #202 (docs/operations/troubleshooting.md -> docs/operations/mcp/intellij-mcp-port.md)
     im Validate-Lauf. Externe Links, Anker und optionale Titel werden ignoriert."""
     broken = []
     checked = 0
@@ -1691,7 +1707,7 @@ def check_pi_mcp_guard():
 
 
 def _docker_mcp_pins():
-    """Liest den PyPI-Pin `mcp-server-docker-dboeckli==<v>` aus allen Doku-/README-Dateien."""
+    """Liest den PyPI-Pin `mcp-server-docker-dboeckli==<v>` aus der kanonischen Doku-Datei."""
     pins = {}
     for rel in DOCKER_MCP_FILES:
         path = os.path.join(ROOT, rel)
@@ -1708,7 +1724,7 @@ def _docker_mcp_pins():
 def check_docker_mcp_update():
     """Prueft den PyPI-Pin des lokalen Docker-MCP-Servers
     (`--from mcp-server-docker-dboeckli==<v>`,
-    docs/mcp/docker-mcp-server.md + README.md) auf Gleichheit und vergleicht ihn mit der
+    docs/operations/mcp/docker-mcp-server.md) auf Gleichheit und vergleicht ihn mit der
     latest PyPI-Version. Drift zwischen den Dateien = fail; neuere Version =
     warn (gelb). Der Server laeuft host-seitig (nicht Teil des Sandbox-Images)."""
     pins, err = _docker_mcp_pins()
@@ -1720,7 +1736,7 @@ def check_docker_mcp_update():
         detail = ", ".join(f"{rel}={v}" for rel, v in pins.items())
         fail(
             f"mcp-server-docker pin drift ({detail})",
-            "alle Vorkommen (docs/mcp/docker-mcp-server.md + README.md) auf denselben PyPI-Pin setzen",
+            "Pin in docs/operations/mcp/docker-mcp-server.md auf den neuesten PyPI-Pin setzen",
         )
         return
     pin = unique[0]
@@ -1736,7 +1752,7 @@ def check_docker_mcp_update():
     if _version_newer(latest, pin):
         warn(
             f"mcp-server-docker update available (Pin {pin}, PyPI latest {latest})",
-            f"Pin in {DOCKER_MCP_DOC} + README.md auf {latest} heben; auf dem Host neu registrieren "
+            f"Pin in {DOCKER_MCP_DOC} auf {latest} heben; auf dem Host neu registrieren "
             f"(`sbx mcp rm docker` + `sbx mcp add docker --command (Get-Command uvx).Source "
             f"--args \"--from,mcp-server-docker-dboeckli=={latest},mcp-server-docker\"`)",
         )
@@ -1827,8 +1843,8 @@ def check_inspector_cli_update():
 
 
 def check_playwright_mcp_update():
-    """Prueft den Playwright-MCP-Pin (`@playwright/mcp@<v>` in docs/mcp/browser-mcp-server.md
-    + README) auf Gleichheit und vergleicht ihn mit der latest npm-Version.
+    """Prueft den Playwright-MCP-Pin (`@playwright/mcp@<v>` in docs/operations/mcp/browser-mcp-server.md
+    auf Gleichheit und vergleicht ihn mit der latest npm-Version.
     Drift = fail; neueres npm-Release = warn (Renovate-Bump)."""
     pins = {}
     for rel in PLAYWRIGHT_PIN_FILES:
@@ -1847,7 +1863,7 @@ def check_playwright_mcp_update():
         detail = ", ".join(f"{rel}={v}" for rel, v in pins.items())
         fail(
             f"playwright MCP pin drift ({detail})",
-            "docs/mcp/browser-mcp-server.md + README auf dieselbe @playwright/mcp-Version setzen",
+            "docs/operations/mcp/browser-mcp-server.md auf die @playwright/mcp-Version setzen",
         )
         return
     pin = unique[0]
@@ -1860,7 +1876,7 @@ def check_playwright_mcp_update():
     if _version_newer(latest, pin):
         warn(
             f"playwright MCP update available (Pin v{pin}, npm latest v{latest})",
-            "Optional: @playwright/mcp-Pin in docs/mcp/browser-mcp-server.md + README auf "
+            "Optional: @playwright/mcp-Pin in docs/operations/mcp/browser-mcp-server.md auf "
             f"v{latest} heben (Renovate-Custom-Manager uebernimmt den Bump)",
         )
     else:
@@ -1994,6 +2010,12 @@ def _run_offline_checks():
     print()
     info("==> network-policy.md sync (generated from kit descriptors)")
     check_network_policy_md()
+    print()
+    info("==> kit context.md sync (tools/context-src -> 6 context.md)")
+    check_kit_context_sync()
+    print()
+    info("==> Relative Markdown-Links (Datei-Existenz)")
+    check_docs_relative_links()
     print()
     info("==> OpenCode-v3/Mammouth Plugin-Dependencies (Pins, Lockfile, Preinstall)")
     check_opencode_v3_plugin_deps()
@@ -2134,6 +2156,9 @@ def main():
         print()
         info("==> network-policy.md sync (generated from kit descriptors)")
         check_network_policy_md()
+        print()
+        info("==> kit context.md sync (tools/context-src -> 6 context.md)")
+        check_kit_context_sync()
         print()
         info("==> e2e.yml Workflow-Referenzen (needs/uses)")
         check_workflow_job_references()

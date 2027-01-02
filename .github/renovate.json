@@ -315,8 +315,8 @@
     },
     {
       "customType": "regex",
-      "description": "Docker-MCP-Server (PyPI mcp-server-docker-dboeckli) Pin in Doku + README + INSTALL + Kit-Kontexten als Wheel-Pin (`--from mcp-server-docker-dboeckli==<v>`); Issue #250/#258/#286, host-seitig via uvx registriert",
-      "managerFilePatterns": ["docs/mcp/docker-mcp-server.md", "README.md", "INSTALL.md", "*/context.md"],
+      "description": "Docker-MCP-Server (PyPI mcp-server-docker-dboeckli) Pin in der kanonischen Doku (`--from mcp-server-docker-dboeckli==<v>`); Issue #250/#258/#286, host-seitig via uvx registriert",
+      "managerFilePatterns": ["docs/operations/mcp/docker-mcp-server.md"],
       "matchStringsStrategy": "any",
       "matchStrings": [
         "mcp-server-docker-dboeckli==(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
@@ -342,8 +342,8 @@
     },
     {
       "customType": "regex",
-      "description": "Playwright MCP (@playwright/mcp) Pin — host-seitige Registrierung via npx in Doku + README (`@playwright/mcp@<v>`, Firefox); Issue #217",
-      "managerFilePatterns": ["docs/mcp/browser-mcp-server.md", "README.md"],
+      "description": "Playwright MCP (@playwright/mcp) Pin — host-seitige Registrierung via npx in der kanonischen Doku (`@playwright/mcp@<v>`, Firefox); Issue #217",
+      "managerFilePatterns": ["docs/operations/mcp/browser-mcp-server.md"],
       "matchStrings": ["@playwright/mcp@(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"],
       "depNameTemplate": "@playwright/mcp",
       "datasourceTemplate": "npm"
@@ -375,8 +375,8 @@
     },
     {
       "customType": "regex",
-      "description": "Mirror des Base-Image-Pins außerhalb der Dockerfiles: nur noch Doku (AGENTS.md, docs/prerequisites.md). Der fruehere local-test-kits.py-Eintrag entfaellt — SHELL_BASE_IMAGE_EXPECTED wird jetzt direkt aus dem OpenCode-v3-Dockerfile gelesen (Single Source of Truth), ein Sync-Drift ist damit ausgeschlossen. Gleiche depName/datasource/versioning wie der Dockerfile-Manager → Update landet per packageRule im selben gruppierten PR (Issue #254).",
-      "managerFilePatterns": ["AGENTS.md", "docs/prerequisites.md"],
+      "description": "Mirror des Base-Image-Pins außerhalb der Dockerfiles: nur noch Doku (docs/operations/images.md). Der fruehere local-test-kits.py-Eintrag entfaellt — SHELL_BASE_IMAGE_EXPECTED wird jetzt direkt aus dem OpenCode-v3-Dockerfile gelesen (Single Source of Truth), ein Sync-Drift ist damit ausgeschlossen. Gleiche depName/datasource/versioning wie der Dockerfile-Manager → Update landet per packageRule im selben gruppierten PR (Issue #254).",
+      "managerFilePatterns": ["docs/operations/images.md"],
       "matchStrings": ["docker\\.io/sbx/shell-docker-image:(?<currentValue>[0-9]{8}-[0-9a-f]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
       "depNameTemplate": "sbx/shell-docker-image",
       "datasourceTemplate": "docker",
