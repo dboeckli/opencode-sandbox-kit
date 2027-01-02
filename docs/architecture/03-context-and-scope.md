@@ -34,12 +34,11 @@ Related: [prerequisites.md](../operations/prerequisites.md), [mcp-gateway-securi
 
 ## Development environment (maintaining this repo)
 
-Der Agent läuft in einer **Docker-Sandbox** (MicroVM). Das Kit ist aber ein **Windows-Setup** — der Host
-(IntelliJ MCP auf `localhost:64615`, Port 64615 seit IDEA 2026.2.2, Legacy 64342; in die Sandbox **nur** über den
-sbx MCP Gateway, die direkten Host-Ports sind bewusst nicht allow-listed, Issue #163) läuft immer auf Windows:
+The agent runs inside a **Docker sandbox** (MicroVM). The kit itself is a **Windows setup** — the host
+(IntelliJ MCP on `localhost:64615`, port 64615 since IDEA 2026.2.2, legacy 64342; reachable in the sandbox **only** via the
+sbx MCP Gateway — direct host ports are deliberately not allow-listed, Issue #163) always runs on Windows:
 
-- **Agent-Sandbox** (hier): Agent-Laufzeit — ich teste Linux-Tools (`ctx7`, `curl`, ...), Versions-Checks und Doku-Recherche. `sbx` ist hier **nicht** verfügbar (nicht im Sandbox-Image installiert).
-- **Windows/PowerShell** (User, **Standard**): Alle Sandbox-Befehle (`sbx run`, `sbx exec`, `sbx template rm`, `sbx secret set`) führt der User in PowerShell aus — Docker Desktop läuft nativ auf Windows.
-- **Ubuntu-WSL** (User, Alternative): Die Sandbox-Befehle laufen auch aus einem Ubuntu-WSL-Setup heraus (Laufzeitumgebung dort: **Ubuntu 26.04**) — inkl. Host-MCP-Zugriff über den sbx MCP Gateway (`host.docker.internal` für Docker) und der Secret-Injection. Der Host bleibt derselbe: IntelliJ auf Windows.
-- Dokus (AGENTS.md/README) müssen **PowerShell-Syntax** verwenden.
-
+- **Agent sandbox** (here): agent runtime — Linux tools (`ctx7`, `curl`, ...), version checks and doc research. `sbx` is **not** available here (not installed in the sandbox image).
+- **Windows/PowerShell** (user, **default**): all sandbox commands (`sbx run`, `sbx exec`, `sbx template rm`, `sbx secret set`) are run by the user in PowerShell — Docker Desktop runs natively on Windows.
+- **Ubuntu-WSL** (user, alternative): sandbox commands also work from an Ubuntu-WSL setup (runtime there: **Ubuntu 26.04**) — including host MCP access via the sbx MCP Gateway (`host.docker.internal` for Docker) and secret injection. The host remains the same: IntelliJ on Windows.
+- Docs (AGENTS.md/README) must use **PowerShell syntax**.

@@ -42,24 +42,24 @@ flowchart TB
         SBX["sbx CLI"]
         IDE["IntelliJ IDEA\nMCP Server :64615"]
         WS["📁 Workspace\nC:\\development\\projects\\..."]
-        K8SMCP["☸️ Kubernetes MCP Server (voller Umfang)\nHost-seitig, keine Sandbox-Credentials\nWhitelist: read-only allow, write ask"]
-        DOCKERMCP["🐳 Docker MCP Server\nHost-Docker (read-only allow, write ask)"]
-        BROWSERMCP["🌐 Browser MCP Server\nPlaywright · Firefox (host-seitig, ask/allow)"]
-        M2["📦 maven-repo (read-only)\nHost-Maven-Cache"]
+        K8SMCP["☸️ Kubernetes MCP Server (full scope)\nhost-side, no sandbox credentials\nWhitelist: read-only allow, write ask"]
+        DOCKERMCP["🐳 Docker MCP Server\nhost Docker (read-only allow, write ask)"]
+        BROWSERMCP["🌐 Browser MCP Server\nPlaywright · Firefox (host-side, ask/allow)"]
+        M2["📦 maven-repo (read-only)\nhost Maven cache"]
         Secrets["🔑 Secrets Store\n(OS Keychain)"]
         Hub["🐳 Docker Hub\ndocker.io/domboeckli/sbx-mistral-vibe"]
 
         subgraph DD["Docker Desktop (Windows Host)"]
-            Proxy["🌐 Host-seitiger Proxy\n• Network Policies (allow / deny)\n• Credential Injection\n• Credential Proxy (never enters VM)"]
+            Proxy["🌐 host-side proxy\n• Network Policies (allow / deny)\n• Credential Injection\n• Credential Proxy (never enters VM)"]
 
-            subgraph VM["Sandbox MicroVM (nerdbox) — Hypervisor-Isolation"]
+            subgraph VM["Sandbox MicroVM (nerdbox) — hypervisor isolation"]
                 Agent["🤖 AI Coding Agent\n(opencode / opencode2 / claude / mammouth / mistral-vibe / pi)"]
-                Dockerd["🐳 Isolierter Docker Daemon"]
-                FS["📂 Filesystem Passthrough\n(selber Pfad wie Host)"]
-                Kit["🔌 Kit (v3-Workload)\n(Tools, Skills, Config)"]
+                Dockerd["🐳 isolated Docker daemon"]
+                FS["📂 filesystem passthrough\n(same path as host)"]
+                Kit["🔌 Kit (v3 workload)\n(tools, skills, config)"]
 
                 Agent -->|"docker CLI"| Dockerd
-                Agent -->|"liest / schreibt"| FS
+                Agent -->|"reads / writes"| FS
                 Agent -->|"MCP Client via sbx MCP Gateway\n(mcp-gateway.docker.internal)"| Proxy
             end
 
@@ -71,21 +71,21 @@ flowchart TB
     end
 
     Dev -->|"sbx run / create"| SBX
-    SBX -->|"startet"| VM
-    SBX -->|"übergibt Workspace"| WS
-    SBX -->|"zieht Kit + Image"| Hub
+    SBX -->|"starts"| VM
+    SBX -->|"passes workspace"| WS
+    SBX -->|"pulls kit + image"| Hub
     WS -.->|"Filesystem Passthrough"| FS
     M2 -.->|"read-only Mount"| FS
-    Secrets -.->|"injiziert via Proxy"| Proxy
+    Secrets -.->|"injected via proxy"| Proxy
 ```
 
-**Externe Ziele (über den Sandbox-Proxy):**
+**External targets (via the sandbox proxy):**
 
 ```mermaid
 flowchart TB
-    Proxy["🌐 Sandbox-Proxy\nNetwork Policy + Credential Injection"]
+    Proxy["🌐 sandbox proxy\nNetwork Policy + Credential Injection"]
     Proxy -->|"GitHub API / gh CLI"| GH["github.com"]
-    Proxy -->|"npm / ctx7 / Maven"| PKG["Package Registries\n(npm, Maven Central, ctx7)"]
+    Proxy -->|"npm / ctx7 / Maven"| PKG["package registries\n(npm, Maven Central, ctx7)"]
     Proxy -->|"LLM API"| LLM["☁️ LLM Provider API\n(DeepSeek / Anthropic / Mammouth / Mistral / Z.AI / OpenRouter / Google)"]
 ```
 

@@ -23,25 +23,15 @@ Entry points: [README](../../README.md) · [INSTALL](../../INSTALL.md) · [AGENT
 
 ## Overview
 
-Der Agent spricht **nicht** direkt mit dem sbx MCP Gateway, sondern mit dem
-**Curation-Proxy** in der Sandbox. Der Proxy bewirbt nur die kuratierten
-Tool-Schemas, lädt Gruppen on demand (`curator_enable_group`) bzw. gibt sie wieder
-frei (`curator_disable_group`) und erzwingt `permissions.yaml` (allow/ask/deny).
-Introspektion (`curator_status`, `curator_list_groups`), Nachvollziehbarkeit
-(`curator_explain_tool`), Katalog-Refresh (`curator_refresh`) und Suche
-(`curator_search_tools`) sind Meta-Tools.
+The agent does **not** talk to the sbx MCP Gateway directly; it talks to the **curation proxy** inside the sandbox. The proxy advertises only curated tool schemas, loads groups on demand (`curator_enable_group`) or releases them again (`curator_disable_group`), and enforces `permissions.yaml` (allow/ask/deny). Introspection (`curator_status`, `curator_list_groups`), traceability (`curator_explain_tool`), catalog refresh (`curator_refresh`) and search (`curator_search_tools`) are meta-tools.
 
-| Profile | Tools | Verhalten |
-|--------|------:|-----------|
+| Profile | Tools | Behavior |
+|---------|------:|----------|
 | **default** (always on) | core/nav ≈ 22, curator | directly in the agent's tool menu |
-| **lazy** | debugger, db, inspections, k8s, docker (Kern/read-only), docker-compose, docker-buildx, docker-write, browser | only after `curator_enable_group(name)` (via `notifications/tools/list_changed`), released again with `curator_disable_group(name)` |
+| **lazy** | debugger, db, inspections, k8s, docker (core/read-only), docker-compose, docker-buildx, docker-write, browser | only after `curator_enable_group(name)` (via `notifications/tools/list_changed`), released again with `curator_disable_group(name)` |
 | **never** | notebook, coverage, chrome, profiler, observability, gateway-meta | never offered |
 
-`permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt
-daraus die Agent-Configs **und** `tools/mcp-policy.json` (Proxy-Katalog/Policy) —
-ein Choke-Point, drift-geprüft mit `--check`. Der Proxy ist eine
-**Agent-Guardrail, keine Netz-/Sandbox-Grenze** (Issue #229): das Gateway bleibt
-direkt erreichbar.
+`permissions.yaml` is the single source: `tools/gen-mcp-permissions.py` generates the agent configs **and** `tools/mcp-policy.json` (proxy catalog/policy) — one choke point, drift-checked with `--check`. The proxy is an **agent guardrail, not a network/sandbox boundary** (Issue #229): the gateway remains directly reachable.
 
 Diagram: [README — Architecture overview](../../README.md#architecture-overview).
 
