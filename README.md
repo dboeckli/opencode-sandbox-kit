@@ -19,30 +19,32 @@ Six agent kits: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral 
 
 ```mermaid
 flowchart LR
-    subgraph SB["Sandbox (MicroVM)"]
-        Agent["🤖 Agent\nOpenCode · OpenCode 2 · Claude\nMammouth · Vibe · Pi"]
-        Curator["🧭 MCP Curation Proxy\n127.0.0.1:7337\n• default / lazy / never\n• allow / ask / deny"]
-        Policy["📜 mcp-policy.json"]
-        Agent -->|"MCP (Streamable HTTP)"| Curator
-        Policy -.->|"catalog + policy"| Curator
-    end
+    subgraph HOST["Host (Windows — Docker Desktop)"]
+        Src["📜 permissions.yaml\n(Single Source of Truth)"]
 
-    subgraph HW["Host (Windows, via sbx MCP Gateway)"]
+        subgraph SB["Sandbox (MicroVM)"]
+            Agent["🤖 Agent\nOpenCode · OpenCode 2 · Claude\nMammouth · Vibe · Pi"]
+            Curator["🧭 MCP Curation Proxy\n127.0.0.1:7337\n• default / lazy / never\n• allow / ask / deny"]
+            Policy["📜 mcp-policy.json"]
+            Agent -->|"MCP (Streamable HTTP)"| Curator
+            Policy -.->|"catalog + policy"| Curator
+        end
+
         GW["🚪 sbx MCP Gateway\nmcp-gateway.docker.internal/mcp"]
         IDEA["🧠 IntelliJ MCP"]
         K8S["☸️ Kubernetes MCP"]
         DOCK["🐳 Docker MCP"]
         BROWSER["🌐 Browser MCP\n(Playwright · Firefox)"]
+
         GW --> IDEA
         GW --> K8S
         GW --> DOCK
         GW --> BROWSER
+        Curator -->|"tools/list · tools/call"| GW
+
+        Src -->|"gen-mcp-permissions.py"| Policy
+        Src -->|"generates"| Agent
     end
-
-    Curator -->|"tools/list · tools/call"| GW
-
-    Src["📜 permissions.yaml\n(Single Source of Truth)"] -->|"gen-mcp-permissions.py"| Policy
-    Src -->|"generates"| Agent
 ```
 
 Details (curation proxy profiles, policy flow, building blocks): [docs/architecture/README.md](docs/architecture/README.md).
