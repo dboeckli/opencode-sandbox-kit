@@ -10,7 +10,7 @@
 
 ## Credential injection (`proxy-managed`)
 
-Kit-declared `credentials[]` in descriptors set placeholder env vars (`proxy-managed`) and `inject` rules (domain + scheme). The sandbox proxy substitutes the real secret for requests to those domains. Examples: API keys (`ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, `MAMMOUTH_API_KEY`, `ZAI_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CONTEXT7_API_KEY`, `STACKOVERFLOW_API_KEY`, `SONAR_TOKEN`, `SONATYPE_TOKEN`), GitHub Packages Maven (`GITHUB_MAVEN_TOKEN`, bearer injection), `gh`/Git via HTTPS. Details: [Authentication and Secrets](../operations/auth-secrets.md).
+Kit-declared `credentials[]` in descriptors set placeholder env vars (`proxy-managed`) and `inject` rules (domain + scheme). The sandbox proxy substitutes the real secret for requests to those domains. Examples: API keys (`ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY`, `MAMMOUTH_API_KEY`, `ZAI_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `GEMINI_API_KEY`, `CONTEXT7_API_KEY`, `STACKOVERFLOW_API_KEY`, `SONAR_TOKEN`, `SONATYPE_TOKEN`), GitHub Packages Maven (`GITHUB_MAVEN_TOKEN`, bearer injection), `gh`/Git via HTTPS. Details: [Authentication and Secrets](../operations/auth-secrets.md).
 
 ## Network policy (deny-by-default)
 
@@ -20,7 +20,7 @@ Kit-declared `credentials[]` in descriptors set placeholder env vars (`proxy-man
 
 ## MCP gateway and curation
 
-- Host MCP servers exposed at `mcp-gateway.docker.internal/mcp`; sbx injects the gateway config for OpenCode/Claude; Mammouth/Vibe/Pi ship own config.
+- Host MCP servers exposed at `mcp-gateway.docker.internal/mcp`; every kit declares the gateway connection itself (OpenCode v3/OpenCode 2, Claude via `claude-config.py`, Mammouth, Vibe, Pi).
 - In-sandbox curation proxy `127.0.0.1:7337`: default/lazy/never visibility, lazy groups enabled on demand, meta-tools, policy from `mcp-policy.json`. Trust boundary discussion: [mcp-gateway-security.md](../operations/mcp/mcp-gateway-security.md).
 
 ## Skills bundles

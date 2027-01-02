@@ -29,7 +29,7 @@ ARG CLAUDE_VERSION=2.1.358
 USER root
 
 # Kit content: ~/.claude (settings, permission whitelist, docs), ~/.claude.json
-# (MCP gateway), sandbox-kit scripts, git hook, offline docs.
+# (MCP gateway), sandbox-kit scripts, git hook, CLI reference.
 COPY --chown=agent:agent files/home/ /home/agent/
 
 # Root-level installer scripts (executed below from /tmp).
@@ -117,7 +117,7 @@ RUN set -eux; \
     runuser -u agent -- env HOME=/home/agent claude --version; \
     runuser -u agent -- env HOME=/home/agent claude --version | grep -F "${CLAUDE_VERSION}"
 
-# Agent-user tooling (skills, Claude statusline, repsy docs) as uid 1000 / `agent`.
+# Agent-user tooling (skills, Claude statusline) as uid 1000 / `agent`.
 RUN runuser -u agent -- env HOME=/home/agent bash /tmp/kit/install-tooling-user.sh
 
 # Highest-precedence managed settings (statusLine + PreToolUse/SessionStart hooks);

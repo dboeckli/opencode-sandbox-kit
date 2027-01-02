@@ -1,30 +1,23 @@
 # Tooling
 
-## Offline documentation (Repsy)
+## Repsy documentation
 
 The Repsy docs (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) are
-**not available in Context7**. During `setup.install`, the kit checks out the Hugo Markdown source
-(as user 1000) offline to `~/docs/repsy-docs/` — shallow clone (without theme submodules,
-only `content/`), idempotent (`git pull --ff-only` on reinstall):
+**not available in Context7**. They are published at https://docs.repsy.io/; the host is in the
+network allowlist of every kit descriptor (`docs.repsy.io`). Read them with `webfetch` or `curl`:
 
 ```bash
-git clone --depth 1 --single-branch https://github.com/repsyio/repsy-docs.git ~/docs/repsy-docs
+curl -fsSL https://docs.repsy.io/maven/
 ```
-
-When needed, the agent reads the **Markdown source directly** (more token-efficient than HTML parsing
-of the rendered site) and can update it via `git -C ~/docs/repsy-docs pull --ff-only`. The
-clone runs via `opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh` (all kit copies, drift check
-applies automatically) — `github.com` is already in the network allowlist, no spec.yaml change
-needed.
 
 
 ## Tools installed by the kit
 
 > The tooling installation is deduplicated across all kit specs: for the
-> **heavy tools**, `setup.install` uses `bash /home/agent/.local/bin/install-tooling.sh <tool>` — **one command per tool**
-> (`node|shfmt|uv|jdk|maven|docker|compose|kubectl|helm|kafka`, default `all`), so that the `sbx run` console
-> shows each tool as its own line (spinner → ✓). npm/apt packages are inline commands directly in
-> the specs (`npm_config_bin_links=true npm install -g ctx7` etc., `apt-get update && …`). The scripts
+> **heavy tools**, the image build runs `install-tooling.sh <tool>` during the Dockerfile `RUN`
+> (`node|shfmt|uv|jdk|maven|kubectl|helm|kafka`), logging each tool (`phase=<tool> start/done`).
+> npm packages are inline in the Dockerfiles (`npm_config_bin_links=true npm install -g ctx7` etc.);
+> apt packages come from `install-apt-packages.sh`. The scripts
 > exist as identical copies in the kits' `files/home/.local/bin/` bundles (no separate
 > canonical directory). Make **version changes**
 > (Node.js, JDK, Maven, Docker, Compose, Helm, Kafka, shfmt, uv) in one kit copy, then keep the others identical
@@ -38,7 +31,7 @@ needed.
 | Apache Maven | dlcdn.apache.org (fallback archive.apache.org) |
 | uv (incl. `uvx`) | GitHub Releases (astral-sh/uv) — kit install, replaces the base uv (Issue #284) |
 | Docker CLI | from the base image (`docker.io/sbx/shell-docker-image`, all kits; Issue #254) |
-| Docker Compose (plugin, Renovate) | `install-tooling.sh` (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
+| Docker Compose (plugin, Renovate) | from the base image (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
 | kubectl | dl.k8s.io |
 | Helm | get.helm.sh |
 | Apache Kafka CLI (Scala 2.13) | dlcdn.apache.org (fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh` wrappers in `/usr/local/bin`) |

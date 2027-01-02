@@ -14,21 +14,23 @@ The Matt-Pocock skills (`grilling`, `triage`, `to-spec`, `to-tickets`, `implemen
 - **Missing:** do not guess and **do not create, modify, or commit any files in the project workspace** — point out the missing setup; run `setup-matt-pocock-skills` only on explicit user request (the generated files are project docs and must deliberately be placed under source control there).
 - On conflict, the kit hard rules take precedence; the project setup only supplements them.
 
-<!-- context7 -->
+## Context7
+
 Use the Context7 CLI (`npx ctx7`) to fetch current documentation whenever the user asks about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones like React, Next.js, Prisma, Express, Tailwind, Django, or Spring Boot. This includes API syntax, configuration, version migration, library-specific debugging, setup instructions, and CLI tool usage. Use even when you think you know the answer — your training data may not reflect recent changes. Prefer this over web search for library docs.
 
 Run `npx ctx7 --help` to see all available commands (login, setup, library, docs, upgrade, ...).
 
 Do not use for: refactoring, writing scripts from scratch, debugging business logic, code review, or general programming concepts.
 
-## Steps
+Docs-as-a-service CLI for libraries/frameworks; authenticated via `CONTEXT7_API_KEY` (placeholder `proxy-managed`, replaced by the proxy on requests to `context7.com`). That gives a higher rate limit — no extra setup needed. `echo $CONTEXT7_API_KEY` shows `proxy-managed`, never the real key.
+
+### Steps
 
 1. Run `npx ctx7 docs <libraryId> <query>` where `<libraryId>` is the library ID in `/org/project` format (e.g. `/facebook/react`) and `<query>` is what to look up in the library's documentation
 2. If you don't know the exact library ID, first run `npx ctx7 library "<library name>" "<what to look up>"` to find the best match
 3. Pick the best match (ID format: `/org/project`) by: exact name match, description relevance, code snippet count, source reputation (High/Medium preferred), and benchmark score (higher is better). Use version-specific IDs when the user mentions a version
 4. Scope each query to a single concept. If the question spans multiple distinct concepts (e.g. routing and auth and caching), make a separate `ctx7 docs` call per concept, unless the question is about how the concepts interact
 5. Answer using the fetched docs
-<!-- context7 -->
 
 ## Diff-Review in IntelliJ (mandatory)
 
@@ -42,7 +44,7 @@ on a `.patch` file provides the diff view):
 
 ## Context7 tools reference
 
-The full inventory of tools documented via Context7 — with their ctx7 library IDs and GitHub/docs URLs — lives in `context7-tools.md` (in this directory). Tool-specific library IDs are no longer repeated inline below.
+The full inventory of tools documented via Context7 — with their ctx7 library IDs and GitHub/docs URLs — lives in `~/.config/opencode/context7-tools.md`.
 
 ## Documentation lookup priority
 
@@ -111,25 +113,14 @@ curl -s -H "Authorization: Bearer $SONATYPE_TOKEN" \
   "https://central.sonatype.com/api/v1/publisher/status?id=<deployment-id>"
 ```
 
-## Offline documentation (Repsy)
+## Repsy documentation
 
 Repsy documentation (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) is **not
-available in Context7**. The Hugo Markdown source is available offline in the checkout
-`~/docs/repsy-docs/` (shallow clone of https://github.com/repsyio/repsy-docs, installed via
-`setup.install`).
-
-When Repsy documentation is needed: **read directly from the Markdown source** (more token-efficient than
-HTML-parsing the website), e.g.:
+available in Context7**. The docs are available at https://docs.repsy.io/ and the host is
+allow-listed in the network policy; read them with `webfetch` (or `curl`), e.g.:
 
 ```bash
-ls ~/docs/repsy-docs/content/            # maven, helm, nuget, npm, pypi, cargo, go, ruby, docker, ...
-grep -r "repo.repsy.io" ~/docs/repsy-docs/content/maven/
-```
-
-Update (if newer docs are expected):
-
-```bash
-git -C ~/docs/repsy-docs pull --ff-only --quiet
+curl -fsSL https://docs.repsy.io/maven/
 ```
 
 ## Verification
@@ -138,7 +129,7 @@ Before declaring a task done, verify it: run the project's build/test/lint comma
 
 ## Response style
 
-Token-efficient responses: telegram style, no filler/pleasantries, no full-file dumps — show only changed lines/methods. Detect the project's stack from the repo; never assume a framework (e.g. Spring Boot). Full rules: `response-style.md` (in this directory).
+Token-efficient responses: telegram style, no filler/pleasantries, no full-file dumps — show only changed lines/methods. Detect the project's stack from the repo; never assume a framework (e.g. Spring Boot). Full rules: `~/.config/opencode/response-style.md`.
 
 ## Git commits (confirmation required)
 
@@ -148,8 +139,7 @@ Token-efficient responses: telegram style, no filler/pleasantries, no full-file 
 
 For **every change** in a Git repository, always **create a feature branch first** (if one does not
 already exist) whose name starts with `feature/` (e.g. `feature/my-feature`). Committing directly to `master`/`main`
-is not allowed. After changes, commit/push the feature branch and ask the user whether a PR should be
-created.
+is not allowed. After changes, ask the user whether to commit, push, and create a PR (see below).
 
 This only applies to branches that **the agent itself creates**. Branches created by **Renovate** (`renovate/…`) or
 **Dependabot** (`dependabot/…`) are the **exception**: do not rename, do not delete, do not push directly
@@ -188,7 +178,7 @@ Approve) and wait for the approval. **No workarounds** to bypass approval: no
 closing/reopening the PR, no rerun via the API, no force-push/empty commit.
 
 <!-- sandbox-tools -->
-This sandbox is provisioned by the opencode-sandbox-kit. The following tools are installed and available:
+This sandbox is provisioned by the opencode2-v3-agent kit. The following tools are installed and available:
 
 ## IntelliJ IDEA MCP
 
@@ -250,55 +240,60 @@ Buildx builder lifecycle (`create`/`use`/`rm`), prune filters (`label`/`until`),
 `{output, truncated, bytes}`, `docker_container_health` caps its health log at 500 characters, and
 `docker_build_image`/`docker_container_exec` are destructive (absent under `--disable-destructive`/`--read-only`).
 
-## Context7
-
-Docs-as-a-service CLI; see the `<!-- context7 -->` section above. Authenticated via `CONTEXT7_API_KEY` (placeholder `proxy-managed`, replaced by the proxy on requests to `context7.com`) — never shows the real key.
-
 ## Skills CLI
 
-`skills` (vercel-labs) manages reusable agent skills in `~/.agents/skills/` (auto-loaded):
+`skills` (vercel-labs) manages reusable agent skills. Installed skills live in `~/.agents/skills/` and are auto-loaded. Manage with:
 - `skills ls` / `skills ls -g` — list installed skills
 - `skills add <package>` — add a skill package (e.g. `skills add -g https://github.com/dboeckli/ai-agent-skills.git`)
 - `skills remove [skills]` / `skills update` — remove / update skills
 
 Installed skills (from [dboeckli/ai-agent-skills](https://github.com/dboeckli/ai-agent-skills)):
-- **camel-matrix** — Camel/Spring Boot/CXF compatibility matrix via `camel-springboot-matrix.sh`
-- **cc-best-practices** — effective Claude Code usage
-- **cron-schedule-planner** — GitHub Actions cron schedule overview, collisions and redistribution across repos
-- **project-references** — conventions from `~/projects/referenzen/`
-- **skill-best-practices** — structuring SKILL.md files
+- **camel-matrix** — generates an AsciiDoc compatibility matrix for Apache Camel Spring Boot, Spring Boot, and Apache CXF versions by running `camel-springboot-matrix.sh`. Use when asked to generate/update the Camel compatibility matrix or check Camel Spring Boot version compatibility.
+- **cc-best-practices** — guidance on using Claude Code effectively (context management, verification, explore-plan-implement workflow, prompting, parallel sessions).
+- **cron-schedule-planner** — builds an overview of GitHub Actions `schedule` cron expressions across repos and helps spread CPU-intensive jobs into less contended slots (collisions, intensity, Markdown report).
+- **project-references** — look up conventions/patterns from GitHub repos checked out under `~/projects/referenzen/` (Helm charts, K8s manifests, Docker Compose, CI/CD). Cite the source project when adopting a pattern.
+- **skill-best-practices** — guide for creating/structuring/improving SKILL.md files.
+
+These skills are loaded automatically by the agent when a task matches their description.
+Docs: `npx ctx7 docs /vercel-labs/skills <query>` (Skills CLI).
 
 ## Java / Maven
 
 - JDK (Liberica) 25 at `/usr/local/java` (`JAVA_HOME` set), `java`, `javac`
 - Maven at `/opt/maven`, `mvn`
-- Spring Boot, Apache Camel, CXF, Commons Lang, HttpClient, Tomcat, POI — see `context7-tools.md`
+- Spring Boot (`/spring-projects/spring-boot`), Apache Camel (`/apache/camel`), CXF (`/websites/cxf_apache`), Commons Lang (`/websites/commons_apache_proper_commons-lang_apidocs`), HttpClient (`/apache/httpcomponents-client`), Tomcat (`/apache/tomcat`), POI (`/apache/poi`)
+- Docs: `npx ctx7 docs <libraryId> <query>` — e.g. `/apache/maven`, `/spring-projects/spring-boot`
 
 ## Docker CLI
 
 `docker` CLI is installed and connects to the isolated Docker daemon inside the sandbox microVM. Use it to build/pull/run containers. The Docker socket is not the host socket.
 
 > **Host Docker access:** via a **local Docker MCP server** (`mcp-server-docker-dboeckli` PyPI wheel via `uvx`, registered host-side
-> with the sbx MCP Gateway) — no open `2375` port. The tools run through the gateway and are
+> with the sbx MCP Gateway) — no open `2375` port. Since 0.8.0 all Docker tools carry the prefix
+> `docker_` (flat gateway namespace, collision-free with the K8s `events_list`). The tools run through the gateway and are
 > gated by the permission whitelist (read-only `allow`, write `ask`). See `docs/operations/mcp/docker-mcp-server.md`
 > (Issue #165). Note: the whitelist is an agent guardrail, not a network boundary — the gateway itself is reachable
 > from the sandbox via `curl` (residual risk, Issue #229).
 
 Also includes the **docker compose** plugin (`/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` works for projects with `compose.yaml`.
+Docs: `npx ctx7 docs /docker/docs <query>` (Docker docs; also `/docker/compose`, `/dockerfile`).
 
 **sbx CLI** (on the host via PowerShell): `--help` outputs of the pinned version offline at `~/sbx-cli.md` (kit bundle `files/home/sbx-cli.md`, version see header); commands/manuals also via `npx ctx7 docs /docker/docs <query>` (docs `main`, not the pin).
 
 ## kubectl
 
 `kubectl` (latest stable) at `/usr/local/bin/kubectl`. No cluster is pre-configured; check `kubectl config current-context` or configure a kubeconfig as needed.
+Docs: `npx ctx7 docs <libraryId> <query>` — e.g. `/kubernetes/kubectl`.
 
 ## Helm
 
-Helm at `/usr/local/bin/helm`; `helm4` is a symlink to the same binary. Downloads charts from OCI registries (`helm pull`, `helm push`, `helm upgrade --install`). `get.helm.sh` is in the network allowlist.
+`helm` at `/usr/local/bin/helm` (`helm4` is a symlink to the same binary). Downloads charts from OCI registries (`helm pull`, `helm push`, `helm upgrade --install`). `get.helm.sh` is in the network allowlist.
+Docs: `npx ctx7 docs /helm/helm-www <query>` (Kubernetes package manager, charts).
 
 ## Kafka CLI
 
 Apache Kafka CLI (Scala 2.13) at `/opt/kafka` — the `kafka-*.sh` scripts are wrapped into `/usr/local/bin` (`kafka-topics.sh`, `kafka-console-producer.sh`, `kafka-console-consumer.sh`, `kafka-consumer-groups.sh`, `kafka-configs.sh`, …). `dlcdn.apache.org` + `archive.apache.org` (fallback for older releases removed from dlcdn) are in the network allowlist. No broker is pre-configured; pass a bootstrap server via `--bootstrap-server host:9092` (e.g. Kafka from `docker compose` or the Docker-Desktop cluster).
+Docs: `npx ctx7 docs /apache/kafka <query>`.
 
 ## Bruno CLI
 
@@ -342,7 +337,16 @@ Caveat: both bypass the agent-side `mcp-gateway_*` permission whitelist (direct 
 
 ## Runtime tools / CLIs
 
-Installed runtime CLIs — Node.js, npm, Git, jq, Go, pip, curl, GNU Make — see `context7-tools.md`.
+Docs for installed runtime tools:
+- **Node.js** — `/nodejs/node` (runtime, `node`, `npm exec`/`npx`)
+- **npm** — `/npm/cli` (package manager)
+- **Git** — `/git/htmldocs` (version control)
+- **jq** — `/jqlang/jq` (JSON processor)
+- **Go** — `/golang/go`
+- **pip** — `/websites/pip_pypa_io_en_stable`
+- **curl** — `/curl/curl`
+- **GNU Make** — `/websites/gnu_software_make_manual`
+- `npx ctx7 docs <libraryId> <query>` — e.g. `/nodejs/node`
 
 > **`npm_config_bin_links` is already set globally** (`spec.yaml` → `environment.variables`, value `false`).
 > No `export npm_config_bin_links=...` needed before npm or build commands — the variable is already in the
@@ -350,29 +354,32 @@ Installed runtime CLIs — Node.js, npm, Git, jq, Go, pip, curl, GNU Make — se
 
 ## Renovate
 
-Renovate (incl. `renovate-config-validator`) installed via global npm install. Validate config: `renovate-config-validator .github/renovate.json`.
-
-## Related tooling (not installed)
-
-Not installed in the sandbox, but documented via Context7: Dependabot — see `context7-tools.md`.
-
-## Renovate (Context7 required)
+Renovate (incl. `renovate-config-validator`) installed via global npm install; docs: `npx ctx7 docs /renovatebot/renovate <query>`. Validate config: `renovate-config-validator .github/renovate.json`.
 
 This repository manages `.github/renovate.json` — self-hosted Renovate, executed
 via `.github/workflows/renovate.yml` on GitHub runners but targeting the
 canonical GitHub repo. Dependabot is no longer used.
 Whenever you create, edit, or validate this configuration — or change which
 tools/ecosystems it covers — ALWAYS fetch the current documentation via
-Context7 first (see `context7-tools.md`) and follow it. Do not rely on training
-memory; the schema changes.
+Context7 first and follow it. Do not rely on training memory; the schema changes.
+
+## Related tooling (not installed)
+
+Not installed in the sandbox (this repo uses Renovate only), but documented via Context7:
+- **Dependabot** — `/dependabot/dependabot-core` (GitHub dependency updates / security)
 
 ## Languages / formats
 
-Languages and file formats used in this sandbox (Python, Bash, YAML, JSON, JSONC) — see `context7-tools.md`.
+Docs for the languages and file formats used in this sandbox:
+- **Python** — `/python/cpython` (language reference, stdlib)
+- **Bash** — `/websites/devdocs_io_bash` (GNU Bash Reference Manual)
+- **YAML / `.yml` / `.yaml`** — `/yaml/yaml-spec` (YAML 1.2 specification)
+- **JSON / `.json`** — `/websites/json` (JSON data format); `.jsonc` (JSON with comments): `/eslint/json`
 
 ## gh (GitHub CLI)
 
 `gh` is available and authenticated via a proxy-injected token. `gh auth status` should work. Run `gh --help` to see all commands (repo, pr, issue, release, api, auth, ...). Use it for GitHub operations (repos, PRs, issues) and as the primary source for GitHub-hosted docs and version/release information.
+Docs: `npx ctx7 docs /cli/cli <query>`.
 
 ## GitHub Packages Maven
 
@@ -389,15 +396,15 @@ settings `<proxies>` (a 401 there is a false alarm).
 
 This kit runs **OpenCode 2** (`@opencode/cli` 2.x); the `opencode-v3-agent` kit stays on OpenCode 1.x (`opencode-ai`). OpenCode 2 is a rewrite: native config keys (`providers`, `permissions`, `plugins`, `mcp.servers`, `policies`), plugin API `@opencode/plugin` (`Plugin.define`), and TUI settings in one global `~/.config/opencode/cli.json` (V1 `tui.json` is gone). The server config still lives in `~/.config/opencode/opencode.json(c)` and supported V1 config is normalized in memory.
 
-For configuration of `opencode.json`, agents, skills, and MCP servers, see `context7-tools.md` and the lookup priority rules above.
+For configuration of `opencode.json`, agents, skills, and MCP servers, see `~/.config/opencode/context7-tools.md` and the lookup priority rules above.
 
 Versions: do not assume the installed or latest version. Check the installed version with `opencode --version`, and always fetch the latest release from GitHub Releases via `gh api repos/anomalyco/opencode/releases/latest --jq '.tag_name'` (ctx7 does not track the CLI version). When version-specific behavior matters, also fetch the release notes via `gh api repos/anomalyco/opencode/releases/latest --jq '.body'` — note that online docs/ctx7 may describe a newer version than what is installed.
 
 ## Network policy
 
-Deny-by-default: the sandbox only reaches hosts on this kit's network allowlist. Check `network-policy.md` (in this directory; generated from the kit descriptor `network-policy@1`) before outbound requests (`curl`, `npm`, `git clone`, web search/fetch, ...) to avoid blocked calls. Anything not on the list is blocked (HTTP 403) by the sandbox proxy (`mcp-gateway`, the "mcp-gateway Connected" entry in the MCP list).
+Deny-by-default: the sandbox only reaches hosts on this kit's network allowlist. Check `~/.config/opencode/network-policy.md` (generated from the kit descriptor `network-policy@1`) before outbound requests (`curl`, `npm`, `git clone`, web search/fetch, ...) to avoid blocked calls. Anything not on the list is blocked (HTTP 403) by the sandbox proxy (`mcp-gateway`, the "mcp-gateway Connected" entry in the MCP list).
 
 ## Startup checks
 
-The V2 server plugin `~/.config/opencode/plugins/startup-checks/index.js` runs the checks at plugin load and injects the `[startup-checks] ...` report (Context7, gh, Java/Maven, Docker, kubectl, helm, kafka, skills, sonar) into the session context (`ctx.session.hook("context")`); the TUI part shows a short toast with the failures and renders three session-sidebar panels (Startup checks (tooling report; MCP/curator live only in the MCP & Host Systems panel, issue #234), Skills, MCP & Host Systems) via `context.ui.slot({ append: "sidebar.content", … })`. When you see it, briefly confirm the tooling status in your first reply and continue. If any check reports FAIL, mention it and suggest a fix. Do not re-run the checks yourself.
+The V2 server plugin `~/.config/opencode/plugins/startup-checks/index.js` runs the checks at plugin load and injects the `[startup-checks] ...` report (Context7, gh, Java/Maven, Docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar) into the session context (`ctx.session.hook("context")`); the TUI part shows a short toast with the failures and renders three session-sidebar panels (Startup checks (tooling report; MCP/curator live only in the MCP & Host Systems panel, issue #234), Skills, MCP & Host Systems) via `context.ui.slot({ append: "sidebar.content", … })`. When you see it, briefly confirm the tooling status in your first reply and continue. If any check reports FAIL, mention it and suggest a fix. Do not re-run the checks yourself.
 <!-- sandbox-tools -->

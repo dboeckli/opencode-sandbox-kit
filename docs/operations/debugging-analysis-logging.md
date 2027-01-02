@@ -133,7 +133,7 @@ python local-test\local-test-kits.py --validate-only
 
 ### Startup checks
 
-The `[startup-checks]` report (Context7, gh, Java/Maven, Docker, kubectl, Helm, Kafka, skills, SonarCloud)
+The `[startup-checks]` report (Context7, gh, Java/Maven, Docker, kubectl, Helm, Kafka, Bruno, MCP Inspector, skills, SonarCloud)
 is injected at session start (the MCP/curator status shows the **MCP & Host Systems** box live, not the report; issue #234) and written to `~/.config/sandbox-kit/startup-checks.report`.
 Run manually again:
 
@@ -240,7 +240,7 @@ Diagnosis: `sbx kit validate ./opencode-v3-agent` + `sbx kit inspect ./opencode-
 | Follow install log live | `sbx exec <sandbox> -- tail -f /var/log/sbx-kit-install.log` |
 | Check startup hooks | `sbx exec <sandbox> cat /var/log/sbx-kit-startup.log` |
 | Validate kit | `sbx kit validate ./opencode-v3-agent` + `sbx kit inspect ./opencode-v3-agent --json \| jq '.warnings'` |
-| Drift + SO API check | `python local-test\local-test-kits.py --validate-only` |
+| Drift + pin/generator check | `python local-test\local-test-kits.py --validate-only` |
 | Blocked requests | `sbx policy log <sandbox>` |
 | Startup checks (in sandbox) | `bash ~/.config/sandbox-kit/run-checks.sh` |
 | Test IntelliJ MCP (gateway) | `sbx exec <sandbox> bash -c 'MCP_CHECK_DEEP=1 bash ~/.local/bin/mcp-check.sh'` (expected `mcp-idea:OK`) |

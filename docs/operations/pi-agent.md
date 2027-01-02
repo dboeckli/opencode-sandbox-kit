@@ -61,7 +61,7 @@ The image uses the same scripts and versions as the other kits:
 - npm: `ctx7`, `skills`, `prettier`, `renovate`, `@usebruno/cli`, `@modelcontextprotocol/inspector`,
   `@earendil-works/pi-coding-agent`
 - Agent user: git `commit-msg` hook, Matt-Pocock + dboeckli skills (`~/.agents/skills`, Pi recognizes
-  them natively), Repsy docs clone (`~/docs/repsy-docs`)
+  them natively)
 - Fail-closed verify in the build (all tools + `pi --version` == pin)
 
 The script copies are checked for drift by `python local-test/local-test-kits.py --validate-only`
@@ -93,8 +93,8 @@ The script copies are checked for drift by `python local-test/local-test-kits.py
 ```
 
 `~/.pi/agent/extensions/mcp-guard.ts` blocks in the `tool_call` hook all `mcp__mcp_gateway__*` tools except
-the read-only allowlist; `mcp__mcp_gateway__execute_run_configuration` is only
-allowed for `local-test-kits-validate-only`.
+the read-only allowlist (same generated allow set as the other kits); canonical `ask` tools — including
+`mcp__mcp_gateway__execute_run_configuration` — are denied on Pi (no prompt).
 
 ## Credentials
 

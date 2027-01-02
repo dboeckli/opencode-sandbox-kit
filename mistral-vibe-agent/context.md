@@ -14,21 +14,23 @@ The Matt-Pocock skills (`grilling`, `triage`, `to-spec`, `to-tickets`, `implemen
 - **Missing:** do not guess and **do not create, modify, or commit any files in the project workspace** — point out the missing setup; run `setup-matt-pocock-skills` only on explicit user request (the generated files are project docs and must deliberately be placed under source control there).
 - On conflict, the kit hard rules take precedence; the project setup only supplements them.
 
-<!-- context7 -->
+## Context7
+
 Use the Context7 CLI (`npx ctx7`) to fetch current documentation whenever the user asks about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones like React, Next.js, Prisma, Express, Tailwind, Django, or Spring Boot. This includes API syntax, configuration, version migration, library-specific debugging, setup instructions, and CLI tool usage. Use even when you think you know the answer — your training data may not reflect recent changes. Prefer this over web search for library docs.
 
 Run `npx ctx7 --help` to see all available commands (login, setup, library, docs, upgrade, ...).
 
 Do not use for: refactoring, writing scripts from scratch, debugging business logic, code review, or general programming concepts.
 
-## Steps
+Docs-as-a-service CLI for libraries/frameworks; authenticated via `CONTEXT7_API_KEY` (placeholder `proxy-managed`, replaced by the proxy on requests to `context7.com`). That gives a higher rate limit — no extra setup needed. `echo $CONTEXT7_API_KEY` shows `proxy-managed`, never the real key.
+
+### Steps
 
 1. Run `npx ctx7 docs <libraryId> <query>` where `<libraryId>` is the library ID in `/org/project` format (e.g. `/facebook/react`) and `<query>` is what to look up in the library's documentation
 2. If you don't know the exact library ID, first run `npx ctx7 library "<library name>" "<what to look up>"` to find the best match
 3. Pick the best match (ID format: `/org/project`) by: exact name match, description relevance, code snippet count, source reputation (High/Medium preferred), and benchmark score (higher is better). Use version-specific IDs when the user mentions a version
 4. Scope each query to a single concept. If the question spans multiple distinct concepts (e.g. routing and auth and caching), make a separate `ctx7 docs` call per concept, unless the question is about how the concepts interact
 5. Answer using the fetched docs
-<!-- context7 -->
 
 ## Diff-Review in IntelliJ (mandatory)
 
@@ -40,260 +42,17 @@ on a `.patch` file provides the diff view):
 - `mkdir -p target/review && git diff <base> > target/review/changes.patch` (`<base>` e.g. `master...HEAD`, otherwise `git diff`/`git diff HEAD`).
 - Afterwards open **only** `target/review/changes.patch` with `mcp-gateway_open_file_in_editor`.
 
-## Git commits (confirmation required)
+## Documentation lookup priority
 
-**Never make commits unprompted**: run `git commit`, `git push`, PR creation, and similar Git operations only with explicit user consent. Otherwise leave changes as they are and ask the user at the end whether a commit should be created.
+When you need current information about a library, framework, SDK, API, CLI tool, or cloud service, use this order:
 
-## Feature Branches (mandatory)
+1. **IntelliJ MCP** — `mcp-gateway_*` tools (`mcp-gateway_get_symbol_info`, `mcp-gateway_search_symbol`, `mcp-gateway_analyze_calls`, `mcp-gateway_read_file`) are the **primary source for the project itself**: navigate code, get quick documentation, browse external & decompiled dependencies loaded in the IDE. Use it first for project-internal questions. Requires IntelliJ IDEA running on the host and the `idea` MCP server registered/loaded (see the IntelliJ IDEA MCP section below).
+2. **Context7** — `npx ctx7 docs <libraryId> <query>` (find unknown IDs via `npx ctx7 library "<name>" "<topic>"`) is the **primary source for external library, framework, SDK, API, and CLI documentation**.
+3. **GitHub / `gh`** — `gh api` / `gh release` for anything hosted on GitHub and for version/release info (e.g. `gh api repos/anomalyco/opencode/releases/latest`)
+4. **Web search** — `websearch` / `webfetch` only as last resort, and only against the allow-listed hosts in the network policy below.
+5. **Stack Overflow API** — **last resort** for concrete error messages (exception stack traces, build errors, plugin conflicts) with an empty Context7 result; only as a direct API call against `api.stackexchange.com`, **never** via `websearch`/`webfetch`. Explicitly asks the user for permission before every call.
 
-For **every change** in a Git repository, always **create a feature branch first** (if one does not
-already exist) whose name starts with `feature/` (e.g. `feature/my-feature`). Committing directly to `master`/`main`
-is not allowed. After changes, commit/push the feature branch and ask the user whether a PR should be
-created.
-
-This only applies to branches that **the agent itself creates**. Branches created by **Renovate** (`renovate/…`) or
-**Dependabot** (`dependabot/…`) are the **exception**: do not rename, do not delete, do not push directly
-to them. If changes are to be made on such a PR, create your own `feature/…` branch and
-create a separate PR.
-
-### No push to `master`/`main` (mandatory)
-
-The agent **never** pushes directly to `master`/`main` — not even if commits/pushes were previously approved in general. The only exception: the user requests the push to `master`/`main` **explicitly** in the same instruction (e.g. "push to master"). The default is always the feature branch + asking for a PR.
-
-### No push without prior confirmation (mandatory)
-
-Every `git push` — even to a feature branch — happens **only after prior, explicit user consent** (per push, not blanket for the session). After the commit, ask the user whether to push; without an answer, no push. Force-push and `git push --no-verify` also require consent.
-
-**Before every push the diff is presented**: create a patch (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) and open it in IntelliJ with `mcp-gateway_open_file_in_editor` (or output `git diff`). Only after approval of the diff is it pushed.
-
-### Feature branch with GitHub issue (additional rule)
-
-If a GitHub issue belongs to a feature branch, the following also applies:
-
-- **Naming convention:** `feature/<issue-number>-<short-text>` — issue number directly after `feature/`, then a
-  dash, then a short text with **at most 4 words** (e.g. `feature/66-github-packages-maven`).
-- **Linking:** The branch is linked in the issue (field "Development"/Linked Branches). The cleanest way is to create
-  the branch **directly via the GitHub GraphQL mutation `createLinkedBranch`** (`issueId` + `oid` = base SHA +
-  `name`) — it creates and links the branch in one step. Alternatively `gh issue develop <number> --name <branch>`.
-  Do **not** create it beforehand via REST/Git: `createLinkedBranch` only links freshly created branches, otherwise
-  the link fails (`linkedBranch: null`).
-
-## GitHub Actions: `action_required` — release build manually (mandatory)
-
-If a CI run after push/PR ends with **`action_required`** (typically: no job started, PR status
-"Expected — Waiting" or `BLOCKED`), this is usually due to the **manual approval requirement for
-changed pipelines** (`.github/workflows/*.yml` was changed in the branch/PR). **Point out to the
-developer to release the build manually in the GitHub UI** (Actions tab → Run → "Review" /
-Approve) and wait for approval. **No workarounds** to bypass the approval: no
-closing/reopening the PR, no rerun via the API, no force-push/empty commit.
-
-<!-- sandbox-tools -->
-This sandbox is provisioned by the mistral-vibe-agent kit. The following tools are installed and available:
-
-## Mistral Vibe docs
-
-Mistral Vibe is available in Context7 (`npx ctx7 docs /mistralai/mistral-vibe <query>`) and on GitHub
-(https://github.com/mistralai/mistral-vibe). Configuration lives in `~/.vibe/config.toml` (or `./.vibe/config.toml`);
-user-level instructions in `~/.vibe/AGENTS.md`, project instructions in the project's `AGENTS.md`.
-`VIBE_HOME` overrides the config directory.
-
-The model selected at every start is pinned to **GLM-5.3-Flash**: `active_model = "glm-flash"` in `config.toml`
-plus `VIBE_ACTIVE_MODEL=glm-flash` (kit `environment.variables`, env layer wins → a persisted `/model` choice does
-not leak into the next launch). It is served directly by **Z.AI** through the
-OpenAI-compatible `zai` provider (`[[providers]]` → `https://api.z.ai/api/paas/v4`, `ZAI_API_KEY`; `[[models]]`
-`glm-flash` → `glm-5.3-flash`). The flagship **GLM-5.3** is also available directly via Z.AI (alias `glm-5.3` →
-`glm-5.3`, same provider/credential; ~10x the price, stronger on agent/coding benchmarks), and **GLM-4.7-Flash**
-is a free, lightweight text model (alias `glm-4.7-flash`, 200K context). None of them is available via Mistral.
-The key is proxy-managed (`ZAI_API_KEY=proxy-managed`); the sandbox proxy injects the real key for `api.z.ai`.
-Switch models with `/model`.
-Alternative: Mistral hosts GLM 5.3 itself as `zai-glm-5-3` (alias `glm`, provider `mistral`, same
-`MISTRAL_API_KEY`). Other Mistral-hosted IDs: `zai-glm-5-2`, `mistral-large-latest`, `codestral-latest`.
-
-## IntelliJ IDEA MCP
-
-The IntelliJ MCP server runs on the Windows host and is exposed through the sbx MCP gateway. Register it once on
-the host (`sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`) and create the sandbox with
-`--static-mcp idea` (or `sbx mcp load idea --sandbox`). Tools arrive through the gateway as `mcp-gateway_<tool>`
-(e.g. `mcp-gateway_get_symbol_info`, `mcp-gateway_search_symbol`, `mcp-gateway_analyze_calls`).
-
-The gateway is wired into Vibe via `~/.vibe/config.toml` (a `[[mcp_servers]]` entry, `transport = "streamable-http"`,
-`url = "http://mcp-gateway.docker.internal/mcp"`, static auth `Authorization: Bearer proxy-managed`). Because the
-image launches Vibe with `--agent auto-approve` (all tool calls approved without prompting), the read-only policy
-is enforced by a `pre_tool` hook in `~/.vibe/hooks.toml` (`~/.config/sandbox-kit/vibe-mcp-guard.py`), not by the
-permission prompt: read-only tools (`get_*`, `list_*`, `search_*`, `read*`, `analyze_calls`, `git_status`,
-`lint_files`, …) plus the Kubernetes read-only tools (`api_resources_list`, `events_list`, `namespaces_list`, `nodes_log`,
-`nodes_stats_summary`, `nodes_top`, `pods_get`, `pods_list`, `pods_list_in_namespace`, `pods_log`, `pods_top`,
-`projects_list`, `resources_get`, `resources_list`, `helm_list` — `configuration_view` is blocked) are allowed;
-write/execute tools and the gateway builtins (`mcp-gateway_code-mode`, `mcp-gateway_mcp-exec`,
-`mcp-gateway_mcp-find`, …) are denied. `mcp-gateway_execute_run_configuration` is canonical `ask` but
-denied here (no prompt). The `pre_tool` hook only supports `allow`/`deny` (no `ask`): **every** canonical
-`ask` tool is denied here, so effectively only the `allow` (read-only) tools are usable — K8s write/exec
-tools cannot be released on the fly in Vibe.
-
-Use them to interact with the IntelliJ IDE on the Windows host: navigate code, run inspections, query the database.
-Requires IntelliJ IDEA running on the host with the MCP server plugin enabled.
-Docs: `npx ctx7 docs /websites/jetbrains_help <query>` (JetBrains product docs, general); `/jetbrains/intellij-sdk-docs` (plugin SDK), `/jetbrains/intellij-community` (platform/MCP).
-
-**Testing the connection (when the user wants to verify the IntelliJ MCP connection) — procedure:**
-
-1. **Query available tools**: list all tool names available in this session (the provided MCP tools).
-2. **Verify and show IntelliJ operations**: filter the available tools for the IntelliJ MCP prefix `mcp-gateway_` and visibly list the available operations (e.g. `mcp-gateway_get_*`, `mcp-gateway_list_*`, `mcp-gateway_search_*`, `mcp-gateway_read*`, `mcp-gateway_git_status`, `mcp-gateway_search_symbol`, `mcp-gateway_get_symbol_info`, …). If none of these are IntelliJ tools → not connected: report to the user (IntelliJ must be running and the project open; host registration `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, load via `--static-mcp idea` or `sbx mcp load idea --sandbox`).
-3. **Execute a read operation via IntelliJ**: call a read-only operation and show the result, e.g. `mcp-gateway_git_status` on the project (branch + changes) or `mcp-gateway_search_symbol` with a known class (e.g. `CamelApplication`). Use only read-only tools — write/execute tools are deny.
-
-> **Path quirk**: ALWAYS pass `projectPath`/project parameters in Windows format (`C:/development/projects/<projekt>`). Linux paths (e.g. `/c/development/...`) are rejected by the IntelliJ MCP. Always include `projectPath` as soon as it is known.
-
-## Context7
-
-Docs-as-a-service CLI for libraries/frameworks. See the `<!-- context7 -->` section above.
-The Context7 CLI is authenticated via `CONTEXT7_API_KEY` (set to the `proxy-managed` placeholder in the
-sandbox; the proxy replaces it with the real key on requests to `context7.com`). That gives a higher
-rate limit — no extra setup needed. `echo $CONTEXT7_API_KEY` shows `proxy-managed`, never the real key.
-
-## Skills CLI
-
-`skills` (vercel-labs) manages reusable agent skills. Installed skills live in `~/.agents/skills/` and are auto-loaded. Manage with:
-- `skills ls` / `skills ls -g` — list installed skills
-- `skills add <package>` — add a skill package (e.g. `skills add -g https://github.com/dboeckli/ai-agent-skills.git`)
-- `skills remove [skills]` / `skills update` — remove / update skills
-
-Installed skills (from [dboeckli/ai-agent-skills](https://github.com/dboeckli/ai-agent-skills)):
-- **camel-matrix** — generates an AsciiDoc compatibility matrix for Apache Camel Spring Boot, Spring Boot, and Apache CXF versions by running `camel-springboot-matrix.sh`. Use when asked to generate/update the Camel compatibility matrix or check Camel Spring Boot version compatibility.
-- **cc-best-practices** — guidance on using Claude Code effectively (context management, verification, explore-plan-implement workflow, prompting, parallel sessions).
-- **cron-schedule-planner** — builds an overview of GitHub Actions `schedule` cron expressions across repos and helps spread CPU-intensive jobs into less contended slots (collisions, intensity, Markdown report).
-- **project-references** — look up conventions/patterns from GitHub repos checked out under `~/projects/referenzen/` (Helm charts, K8s manifests, Docker Compose, CI/CD). Cite the source project when adopting a pattern.
-- **skill-best-practices** — guide for creating/structuring/improving SKILL.md files.
-
-These skills are loaded automatically by the agent when a task matches their description.
-Docs: `npx ctx7 docs /vercel-labs/skills <query>` (Skills CLI).
-
-## Java / Maven
-
-- JDK (Liberica) 25 at `/usr/local/java` (`JAVA_HOME` set), `java`, `javac`
-- Maven at `/opt/maven`, `mvn`
-- **Spring Boot** — `/spring-projects/spring-boot` (framework docs)
-- Docs: `npx ctx7 docs <libraryId> <query>` — e.g. `/apache/maven`, `/spring-projects/spring-boot`
-
-## Docker CLI
-
-`docker` CLI is installed and connects to the isolated Docker daemon inside the sandbox microVM. Use it to build/pull/run containers. The Docker socket is not the host socket.
-
-> **Host Docker access:** via a **local Docker MCP server** (`mcp-server-docker-dboeckli` PyPI wheel via `uvx`, host-side
-> registered with the sbx MCP Gateway) — no open `2375` port. Since 0.8.0 all Docker tools carry the prefix
-> `docker_` (flat gateway namespace, collision-free with the K8s `events_list`). The tools run through the gateway and are
-> gated by the permission whitelist (read-only `allow`, write `ask`). See `docs/operations/mcp/docker-mcp-server.md`
-> (Issue #165). Note: the whitelist is an agent guardrail, not a network boundary — the gateway itself is reachable from
-> the sandbox via `curl` (residual risk, Issue #229).
-
-Also includes the **docker compose** plugin (`/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` works for projects with `compose.yaml`.
-Docs: `npx ctx7 docs /docker/docs <query>` (e.g. `/docker/docs` for the Docker docs, `/docker/compose`, `/dockerfile`).
-
-**sbx CLI** (on the host via PowerShell): `--help` outputs of the pinned version offline under `~/sbx-cli.md` (kit bundle `files/home/sbx-cli.md`, version see header); commands/manuals also via `npx ctx7 docs /docker/docs <query>` (docs `main`, not the pin).
-
-## kubectl
-
-`kubectl` (latest stable) at `/usr/local/bin/kubectl`. No cluster is pre-configured; check `kubectl config current-context` or configure a kubeconfig as needed.
-Docs: `npx ctx7 docs <libraryId> <query>` — e.g. `/kubernetes/kubectl`.
-
-## Helm
-
-`helm` at `/usr/local/bin/helm` (`helm4` is a symlink to the same binary). Downloads charts from OCI registries (`helm pull`, `helm push`, `helm upgrade --install`). `get.helm.sh` is in the network allowlist.
-Docs: `npx ctx7 docs /helm/helm-www <query>` (Kubernetes package manager, charts).
-
-## Kafka CLI
-
-Apache Kafka CLI (Scala 2.13) at `/opt/kafka` — the `kafka-*.sh` scripts are wrapped into `/usr/local/bin` (`kafka-topics.sh`, `kafka-console-producer.sh`, `kafka-console-consumer.sh`, `kafka-consumer-groups.sh`, `kafka-configs.sh`, …). `dlcdn.apache.org` + `archive.apache.org` (fallback for older releases removed from dlcdn) are in the network allowlist. No broker is pre-configured; pass a bootstrap server via `--bootstrap-server host:9092` (e.g. Kafka from `docker compose` or the Docker-Desktop cluster).
-Docs: `npx ctx7 docs /apache/kafka <query>`.
-
-## Bruno CLI
-
-Bruno CLI (`bru`, `@usebruno/cli`, npm global) runs Bruno API collections headlessly: from the collection root (the dir with `bruno.json`) `bru run` runs everything, `bru run <folder>` a subfolder (e.g. `bru run reactive/beer-flow-patch --env local`). `bru import openapi --source <file-or-url> --output <dir>` converts OpenAPI specs (default output format `opencollection`; `--collection-format bru` for `.bru`). Collections are plain-text (git-friendly); keep secrets in environment variables/environment files, not in the collection. `registry.npmjs.org` is allow-listed (install/update) — the API endpoints you call must be allow-listed as well.
-
-## MCP Inspector CLI
-
-`@modelcontextprotocol/inspector` (npm global) ships **two** separate binaries:
-
-- `mcp-inspector` — the Inspector CLI. Only `--cli` is usable in the sandbox (web UI/TUI need a browser resp. ports 6274/6275, unreachable here); one-shot JSON-RPC via `--method`/`--tool-name`.
-- `mcpdo` — a **different**, connection-based CLI (`connect`, `tools/list`, `tools/call`, `resources/list`, `prompts/list`, …). `mcpdo --cli` does **not** exist.
-
-```bash
-# mcp-inspector: tool inventory + one tool call through the sbx MCP gateway (sentinel auth)
-mcp-inspector --cli http://mcp-gateway.docker.internal/mcp --transport http \
-  --header "Authorization: Bearer proxy-managed" --method tools/list --format json \
-  | jq -r '.result.tools[].name'
-
-mcp-inspector --cli http://mcp-gateway.docker.internal/mcp --transport http \
-  --header "Authorization: Bearer proxy-managed" --method tools/call \
-  --tool-name pods_list --tool-args-json '{}' --format json
-
-# mcpdo: named persistent connection (non-TTY needs --connection; URL before the variadic --header)
-mcpdo --connection gw connect http://mcp-gateway.docker.internal/mcp --transport http \
-  --header "Authorization: Bearer proxy-managed"
-mcpdo --connection gw tools/call pods_get '{"name":"my-pod","namespace":"default"}' --format json
-mcpdo --connection gw disconnect
-```
-
-Exit codes (`mcp-inspector --cli`): `0` success, `3` auth required, `4` unreachable, `5` tool error
-(`tool_not_found`, or a tool result with `isError: true`), `6` `--strict` schema gate. The gate fires only on
-schema **errors** — warnings (e.g. `type: ["string","null"]` in output schemas) keep exit `0`. The gateway
-does **not** enforce the bearer (missing/wrong `Authorization` also returns `200`, see Issue #229), so `3`
-is not observable against it.
-
-`mcpdo` finds no OS keychain here — set `MCP_INSPECTOR_SECRET_STORE=memory` to silence the fallback warning
-(`file` persists tokens across its daemon processes, `memory` does not). `npx @modelcontextprotocol/inspector`
-does **not** work here (`npm_config_bin_links=false` breaks the npx bin link) — use the installed binaries.
-
-Caveat: both bypass the agent-side `mcp-gateway_*` permission whitelist (direct JSON-RPC, same residual risk as `curl`, Issue #229). They are debugging tools, not a permission layer — do not use them to do what the whitelist denies.
-
-## Runtime tools / CLIs (docs via ctx7)
-
-Docs for other installed runtime tools:
-- **Node.js** — `/nodejs/node` (runtime, `node`, `npm exec`/`npx`)
-- **npm** — `/npm/cli` (package manager)
-- **Git** — `/git/htmldocs` (version control)
-- **jq** — `/jqlang/jq` (JSON processor)
-- **Renovate** — `/renovatebot/renovate` (dependency updates; incl. `renovate-config-validator` — validate config: `renovate-config-validator .github/renovate.json`)
-
-> **`npm_config_bin_links` is already set globally** (`spec.yaml` → `environment.variables`, value `false`).
-> No `export npm_config_bin_links=...` needed before npm or build commands — the variable is already in the
-> environment; exporting it again is redundant.
-
-## Related tooling docs (not installed, docs via ctx7)
-
-These tools are not installed in the sandbox, but their documentation is available via Context7:
-- **Dependabot** — `/dependabot/dependabot-core` (GitHub dependency updates / security)
-
-## Languages / formats (docs via ctx7)
-
-Docs for the languages and file formats used in this sandbox:
-- **Python** — `/python/cpython` (language reference, stdlib)
-- **Bash** — `/websites/devdocs_io_bash` (GNU Bash Reference Manual)
-- **YAML / `.yml` / `.yaml`** — `/yaml/yaml-spec` (YAML 1.2 specification)
-- **JSON / `.json`** — `/websites/json` (JSON data format); `.jsonc` (JSON with comments): `/eslint/json`
-
-## gh (GitHub CLI)
-
-`gh` is available and authenticated via a proxy-injected token. `gh auth status` should work. Run `gh --help` to see all commands (repo, pr, issue, release, api, auth, ...). Use it for GitHub operations (repos, PRs, issues).
-
-## GitHub Packages Maven
-
-Maven builds with artifacts from GitHub Packages (`maven.pkg.github.com`) work without manual auth:
-At startup the kit writes `~/.m2/settings.xml` with a `<proxies>` block (`gateway.docker.internal:3128` —
-Maven must **route through the sandbox proxy**) and the server `github`
-(`<password>${env.GITHUB_MAVEN_TOKEN}</password>`), and imports the proxy CA into the JDK `cacerts`. The proxy
-injects the classic `github-maven` PAT as `Authorization: Bearer` on requests to `maven.pkg.github.com`
-(`scheme: basic` injection is not supported by the proxy). `gh` itself continues to use the separate
-`github` OAuth token. Only real Maven builds are representative — `mvn dependency:get` ignores
-settings `<proxies>` (a 401 there is a false alarm).
-Docs: `npx ctx7 docs /cli/cli <query>` (GitHub CLI).
-
-## OpenCode
-
-OpenCode is an agent CLI (and the base for Mammouth Code). For configuration of `opencode.json`, agents, skills, and MCP servers:
-Docs: `npx ctx7 docs /anomalyco/opencode <query>`.
-
-## Network policy
-
-Deny-by-default: the sandbox only reaches hosts on this kit's network allowlist. Check `network-policy.md` (in this directory; generated from the kit descriptor `network-policy@1`) before outbound requests (`curl`, `npm`, `git clone`, web search/fetch, ...) to avoid blocked calls. Anything not on the list is blocked (HTTP 403) by the sandbox proxy (`mcp-gateway`, the "mcp-gateway Connected" entry in the MCP list).
+**Failure handling:** if IntelliJ MCP, Context7 (`npx ctx7`), or the GitHub API (`gh api`) is unavailable or fails (not running, error, not found, timeout, rate limit, 403), tell the user immediately which source failed and how the result is affected, then fall back per the steps above. Do not silently degrade.
 
 ## Stack Overflow API (optional fallback source)
 
@@ -350,31 +109,277 @@ curl -s -H "Authorization: Bearer $SONATYPE_TOKEN" \
   "https://central.sonatype.com/api/v1/publisher/status?id=<deployment-id>"
 ```
 
-## Offline documentation (Repsy)
+## Repsy documentation
 
 Repsy documentation (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) is **not
-available in Context7**. The Hugo Markdown source is available offline in the checkout
-`~/docs/repsy-docs/` (shallow clone of https://github.com/repsyio/repsy-docs, installed via
-`setup.install`).
-
-When Repsy documentation is needed: **read directly from the Markdown source** (more token-efficient than
-HTML-parsing the website), e.g.:
+available in Context7**. The docs are available at https://docs.repsy.io/ and the host is
+allow-listed in the network policy; read them with `webfetch` (or `curl`), e.g.:
 
 ```bash
-ls ~/docs/repsy-docs/content/            # maven, helm, nuget, npm, pypi, cargo, go, ruby, docker, ...
-grep -r "repo.repsy.io" ~/docs/repsy-docs/content/maven/
+curl -fsSL https://docs.repsy.io/maven/
 ```
 
-Update (if newer docs are expected):
+## Git commits (confirmation required)
+
+**Never make commits unprompted**: run `git commit`, `git push`, PR creation, and similar Git operations only with explicit user consent. Otherwise leave changes as they are and ask the user at the end whether a commit should be created.
+
+## Feature Branches (mandatory)
+
+For **every change** in a Git repository, always **create a feature branch first** (if one does not
+already exist) whose name starts with `feature/` (e.g. `feature/my-feature`). Committing directly to `master`/`main`
+is not allowed. After changes, ask the user whether to commit, push, and create a PR (see below).
+
+This only applies to branches that **the agent itself creates**. Branches created by **Renovate** (`renovate/…`) or
+**Dependabot** (`dependabot/…`) are the **exception**: do not rename, do not delete, do not push directly
+to them. If changes are to be made on such a PR, create your own `feature/…` branch and
+create a separate PR.
+
+### No push to `master`/`main` (mandatory)
+
+The agent **never** pushes directly to `master`/`main` — not even if commits/pushes were previously approved in general. The only exception: the user requests the push to `master`/`main` **explicitly** in the same instruction (e.g. "push to master"). The default is always the feature branch + asking for a PR.
+
+### No push without prior confirmation (mandatory)
+
+Every `git push` — even to a feature branch — happens **only after prior, explicit user consent** (per push, not blanket for the session). After the commit, ask the user whether to push; without an answer, no push. Force-push and `git push --no-verify` also require consent.
+
+**Before every push the diff is presented**: create a patch (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) and open it in IntelliJ with `mcp-gateway_open_file_in_editor` (or output `git diff`). Only after approval of the diff is it pushed.
+
+### Feature branch with GitHub issue (additional rule)
+
+If a GitHub issue belongs to a feature branch, the following also applies:
+
+- **Naming convention:** `feature/<issue-number>-<short-text>` — issue number directly after `feature/`, then a
+  dash, then a short text with **at most 4 words** (e.g. `feature/66-github-packages-maven`).
+- **Linking:** The branch is linked in the issue (field "Development"/Linked Branches). The cleanest way is to create
+  the branch **directly via the GitHub GraphQL mutation `createLinkedBranch`** (`issueId` + `oid` = base SHA +
+  `name`) — it creates and links the branch in one step. Alternatively `gh issue develop <number> --name <branch>`.
+  Do **not** create it beforehand via REST/Git: `createLinkedBranch` only links freshly created branches, otherwise
+  the link fails (`linkedBranch: null`).
+
+## GitHub Actions: `action_required` — approve build manually (mandatory)
+
+If a CI run after a push/PR ends with **`action_required`** (typically: no job started, PR status
+"Expected — Waiting" or `BLOCKED`), this is usually due to the **manual approval requirement for
+changed pipelines** (`.github/workflows/*.yml` was changed in the branch/PR). **Point the developer
+to manually approve the build in the GitHub UI** (Actions tab → run → "Review" /
+Approve) and wait for the approval. **No workarounds** to bypass approval: no
+closing/reopening the PR, no rerun via the API, no force-push/empty commit.
+
+<!-- sandbox-tools -->
+This sandbox is provisioned by the mistral-vibe-agent kit. The following tools are installed and available:
+
+## IntelliJ IDEA MCP
+
+The IntelliJ MCP server runs on the Windows host and is exposed through the sbx MCP gateway. Register it once on
+the host (`sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`) and create the sandbox with
+`--static-mcp idea` (or `sbx mcp load idea --sandbox`). Tools arrive through the gateway as `mcp-gateway_<tool>`
+(e.g. `mcp-gateway_get_symbol_info`, `mcp-gateway_search_symbol`, `mcp-gateway_analyze_calls`).
+
+The gateway is wired into Vibe via `~/.vibe/config.toml` (a `[[mcp_servers]]` entry, `transport = "streamable-http"`,
+`url = "http://mcp-gateway.docker.internal/mcp"`, static auth `Authorization: Bearer proxy-managed`). Because the
+image launches Vibe with `--agent auto-approve` (all tool calls approved without prompting), the read-only policy
+is enforced by a `pre_tool` hook in `~/.vibe/hooks.toml` (`~/.config/sandbox-kit/vibe-mcp-guard.py`), not by the
+permission prompt: read-only tools (`get_*`, `list_*`, `search_*`, `read*`, `analyze_calls`, `git_status`,
+`lint_files`, …) plus the Kubernetes read-only tools (`api_resources_list`, `events_list`, `namespaces_list`, `nodes_log`,
+`nodes_stats_summary`, `nodes_top`, `pods_get`, `pods_list`, `pods_list_in_namespace`, `pods_log`, `pods_top`,
+`projects_list`, `resources_get`, `resources_list`, `helm_list` — `configuration_view` is blocked) are allowed;
+write/execute tools and the gateway builtins (`mcp-gateway_code-mode`, `mcp-gateway_mcp-exec`,
+`mcp-gateway_mcp-find`, …) are denied. `mcp-gateway_execute_run_configuration` is canonical `ask` but
+denied here (no prompt). The `pre_tool` hook only supports `allow`/`deny` (no `ask`): **every** canonical
+`ask` tool is denied here, so effectively only the `allow` (read-only) tools are usable — K8s write/exec
+tools cannot be released on the fly in Vibe.
+
+Use them to interact with the IntelliJ IDE on the Windows host: navigate code, run inspections, query the database.
+Requires IntelliJ IDEA running on the host with the MCP server plugin enabled.
+Docs: `npx ctx7 docs /websites/jetbrains_help <query>` (JetBrains product docs, general); `/jetbrains/intellij-sdk-docs` (plugin SDK), `/jetbrains/intellij-community` (platform/MCP).
+
+**Testing the connection (when the user wants to verify the IntelliJ MCP connection) — procedure:**
+
+1. **Query available tools**: list all tool names available in this session (the provided MCP tools).
+2. **Verify and show IntelliJ operations**: filter the available tools for the IntelliJ MCP prefix `mcp-gateway_` and visibly list the available operations (e.g. `mcp-gateway_get_*`, `mcp-gateway_list_*`, `mcp-gateway_search_*`, `mcp-gateway_read*`, `mcp-gateway_git_status`, `mcp-gateway_search_symbol`, `mcp-gateway_get_symbol_info`, …). If none of these are IntelliJ tools → not connected: report to the user (IntelliJ must be running and the project open; host registration `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, load via `--static-mcp idea` or `sbx mcp load idea --sandbox`).
+3. **Execute a read operation via IntelliJ**: call a read-only operation and show the result, e.g. `mcp-gateway_git_status` on the project (branch + changes) or `mcp-gateway_search_symbol` with a known class (e.g. `CamelApplication`). Use only read-only tools — write/execute tools are deny.
+
+> **Path quirk**: ALWAYS pass `projectPath`/project parameters in Windows format (`C:/development/projects/<projekt>`). Linux paths (e.g. `/c/development/...`) are rejected by the IntelliJ MCP. Always include `projectPath` as soon as it is known.
+
+## Skills CLI
+
+`skills` (vercel-labs) manages reusable agent skills. Installed skills live in `~/.agents/skills/` and are auto-loaded. Manage with:
+- `skills ls` / `skills ls -g` — list installed skills
+- `skills add <package>` — add a skill package (e.g. `skills add -g https://github.com/dboeckli/ai-agent-skills.git`)
+- `skills remove [skills]` / `skills update` — remove / update skills
+
+Installed skills (from [dboeckli/ai-agent-skills](https://github.com/dboeckli/ai-agent-skills)):
+- **camel-matrix** — generates an AsciiDoc compatibility matrix for Apache Camel Spring Boot, Spring Boot, and Apache CXF versions by running `camel-springboot-matrix.sh`. Use when asked to generate/update the Camel compatibility matrix or check Camel Spring Boot version compatibility.
+- **cc-best-practices** — guidance on using Claude Code effectively (context management, verification, explore-plan-implement workflow, prompting, parallel sessions).
+- **cron-schedule-planner** — builds an overview of GitHub Actions `schedule` cron expressions across repos and helps spread CPU-intensive jobs into less contended slots (collisions, intensity, Markdown report).
+- **project-references** — look up conventions/patterns from GitHub repos checked out under `~/projects/referenzen/` (Helm charts, K8s manifests, Docker Compose, CI/CD). Cite the source project when adopting a pattern.
+- **skill-best-practices** — guide for creating/structuring/improving SKILL.md files.
+
+These skills are loaded automatically by the agent when a task matches their description.
+Docs: `npx ctx7 docs /vercel-labs/skills <query>` (Skills CLI).
+
+## Java / Maven
+
+- JDK (Liberica) 25 at `/usr/local/java` (`JAVA_HOME` set), `java`, `javac`
+- Maven at `/opt/maven`, `mvn`
+- Spring Boot (`/spring-projects/spring-boot`), Apache Camel (`/apache/camel`), CXF (`/websites/cxf_apache`), Commons Lang (`/websites/commons_apache_proper_commons-lang_apidocs`), HttpClient (`/apache/httpcomponents-client`), Tomcat (`/apache/tomcat`), POI (`/apache/poi`)
+- Docs: `npx ctx7 docs <libraryId> <query>` — e.g. `/apache/maven`, `/spring-projects/spring-boot`
+
+## Docker CLI
+
+`docker` CLI is installed and connects to the isolated Docker daemon inside the sandbox microVM. Use it to build/pull/run containers. The Docker socket is not the host socket.
+
+> **Host Docker access:** via a **local Docker MCP server** (`mcp-server-docker-dboeckli` PyPI wheel via `uvx`, registered host-side
+> with the sbx MCP Gateway) — no open `2375` port. Since 0.8.0 all Docker tools carry the prefix
+> `docker_` (flat gateway namespace, collision-free with the K8s `events_list`). The tools run through the gateway and are
+> gated by the permission whitelist (read-only `allow`, write `ask`). See `docs/operations/mcp/docker-mcp-server.md`
+> (Issue #165). Note: the whitelist is an agent guardrail, not a network boundary — the gateway itself is reachable
+> from the sandbox via `curl` (residual risk, Issue #229).
+
+Also includes the **docker compose** plugin (`/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` works for projects with `compose.yaml`.
+Docs: `npx ctx7 docs /docker/docs <query>` (Docker docs; also `/docker/compose`, `/dockerfile`).
+
+**sbx CLI** (on the host via PowerShell): `--help` outputs of the pinned version offline at `~/sbx-cli.md` (kit bundle `files/home/sbx-cli.md`, version see header); commands/manuals also via `npx ctx7 docs /docker/docs <query>` (docs `main`, not the pin).
+
+## kubectl
+
+`kubectl` (latest stable) at `/usr/local/bin/kubectl`. No cluster is pre-configured; check `kubectl config current-context` or configure a kubeconfig as needed.
+Docs: `npx ctx7 docs <libraryId> <query>` — e.g. `/kubernetes/kubectl`.
+
+## Helm
+
+`helm` at `/usr/local/bin/helm` (`helm4` is a symlink to the same binary). Downloads charts from OCI registries (`helm pull`, `helm push`, `helm upgrade --install`). `get.helm.sh` is in the network allowlist.
+Docs: `npx ctx7 docs /helm/helm-www <query>` (Kubernetes package manager, charts).
+
+## Kafka CLI
+
+Apache Kafka CLI (Scala 2.13) at `/opt/kafka` — the `kafka-*.sh` scripts are wrapped into `/usr/local/bin` (`kafka-topics.sh`, `kafka-console-producer.sh`, `kafka-console-consumer.sh`, `kafka-consumer-groups.sh`, `kafka-configs.sh`, …). `dlcdn.apache.org` + `archive.apache.org` (fallback for older releases removed from dlcdn) are in the network allowlist. No broker is pre-configured; pass a bootstrap server via `--bootstrap-server host:9092` (e.g. Kafka from `docker compose` or the Docker-Desktop cluster).
+Docs: `npx ctx7 docs /apache/kafka <query>`.
+
+## Bruno CLI
+
+Bruno CLI (`bru`, `@usebruno/cli`, npm global) runs Bruno API collections headlessly: from the collection root (the dir with `bruno.json`) `bru run` runs everything, `bru run <folder>` a subfolder (e.g. `bru run reactive/beer-flow-patch --env local`). `bru import openapi --source <file-or-url> --output <dir>` converts OpenAPI specs (default output format `opencollection`; `--collection-format bru` for `.bru`). Collections are plain-text (git-friendly); keep secrets in environment variables/environment files, not in the collection. `registry.npmjs.org` is allow-listed (install/update) — the API endpoints you call must be allow-listed as well.
+
+## MCP Inspector CLI
+
+`@modelcontextprotocol/inspector` (npm global) ships **two** separate binaries:
+
+- `mcp-inspector` — the Inspector CLI. Only `--cli` is usable in the sandbox (web UI/TUI need a browser resp. ports 6274/6275, unreachable here); one-shot JSON-RPC via `--method`/`--tool-name`.
+- `mcpdo` — a **different**, connection-based CLI (`connect`, `tools/list`, `tools/call`, `resources/list`, `prompts/list`, …). `mcpdo --cli` does **not** exist.
 
 ```bash
-git -C ~/docs/repsy-docs pull --ff-only --quiet
+# mcp-inspector: tool inventory + one tool call through the sbx MCP gateway (sentinel auth)
+mcp-inspector --cli http://mcp-gateway.docker.internal/mcp --transport http \
+  --header "Authorization: Bearer proxy-managed" --method tools/list --format json \
+  | jq -r '.result.tools[].name'
+
+mcp-inspector --cli http://mcp-gateway.docker.internal/mcp --transport http \
+  --header "Authorization: Bearer proxy-managed" --method tools/call \
+  --tool-name pods_list --tool-args-json '{}' --format json
+
+# mcpdo: named persistent connection (non-TTY needs --connection; URL before the variadic --header)
+mcpdo --connection gw connect http://mcp-gateway.docker.internal/mcp --transport http \
+  --header "Authorization: Bearer proxy-managed"
+mcpdo --connection gw tools/call pods_get '{"name":"my-pod","namespace":"default"}' --format json
+mcpdo --connection gw disconnect
 ```
+
+Exit codes (`mcp-inspector --cli`): `0` success, `3` auth required, `4` unreachable, `5` tool error
+(`tool_not_found`, or a tool result with `isError: true`), `6` `--strict` schema gate. The gate fires only on
+schema **errors** — warnings (e.g. `type: ["string","null"]` in output schemas) keep exit `0`. The gateway
+does **not** enforce the bearer (missing/wrong `Authorization` also returns `200`, see Issue #229), so `3`
+is not observable against it.
+
+`mcpdo` finds no OS keychain here — set `MCP_INSPECTOR_SECRET_STORE=memory` to silence the fallback warning
+(`file` persists tokens across its daemon processes, `memory` does not). `npx @modelcontextprotocol/inspector`
+does **not** work here (`npm_config_bin_links=false` breaks the npx bin link) — use the installed binaries.
+
+Caveat: both bypass the agent-side `mcp-gateway_*` permission whitelist (direct JSON-RPC, same residual risk as `curl`, Issue #229). They are debugging tools, not a permission layer — do not use them to do what the whitelist denies.
+
+## Runtime tools / CLIs
+
+Docs for installed runtime tools:
+- **Node.js** — `/nodejs/node` (runtime, `node`, `npm exec`/`npx`)
+- **npm** — `/npm/cli` (package manager)
+- **Git** — `/git/htmldocs` (version control)
+- **jq** — `/jqlang/jq` (JSON processor)
+- **Go** — `/golang/go`
+- **pip** — `/websites/pip_pypa_io_en_stable`
+- **curl** — `/curl/curl`
+- **GNU Make** — `/websites/gnu_software_make_manual`
+- `npx ctx7 docs <libraryId> <query>` — e.g. `/nodejs/node`
+
+> **`npm_config_bin_links` is already set globally** (`spec.yaml` → `environment.variables`, value `false`).
+> No `export npm_config_bin_links=...` needed before npm or build commands — the variable is already in the
+> environment; exporting it again is redundant.
+
+## Renovate
+
+Renovate (incl. `renovate-config-validator`) installed via global npm install; docs: `npx ctx7 docs /renovatebot/renovate <query>`. Validate config: `renovate-config-validator .github/renovate.json`.
+
+This repository manages `.github/renovate.json` — self-hosted Renovate, executed
+via `.github/workflows/renovate.yml` on GitHub runners but targeting the
+canonical GitHub repo. Dependabot is no longer used.
+Whenever you create, edit, or validate this configuration — or change which
+tools/ecosystems it covers — ALWAYS fetch the current documentation via
+Context7 first and follow it. Do not rely on training memory; the schema changes.
+
+## Related tooling (not installed)
+
+Not installed in the sandbox (this repo uses Renovate only), but documented via Context7:
+- **Dependabot** — `/dependabot/dependabot-core` (GitHub dependency updates / security)
+
+## Languages / formats
+
+Docs for the languages and file formats used in this sandbox:
+- **Python** — `/python/cpython` (language reference, stdlib)
+- **Bash** — `/websites/devdocs_io_bash` (GNU Bash Reference Manual)
+- **YAML / `.yml` / `.yaml`** — `/yaml/yaml-spec` (YAML 1.2 specification)
+- **JSON / `.json`** — `/websites/json` (JSON data format); `.jsonc` (JSON with comments): `/eslint/json`
+
+## gh (GitHub CLI)
+
+`gh` is available and authenticated via a proxy-injected token. `gh auth status` should work. Run `gh --help` to see all commands (repo, pr, issue, release, api, auth, ...). Use it for GitHub operations (repos, PRs, issues) and as the primary source for GitHub-hosted docs and version/release information.
+Docs: `npx ctx7 docs /cli/cli <query>`.
+
+## GitHub Packages Maven
+
+Maven builds with artifacts from GitHub Packages (`maven.pkg.github.com`) work without manual auth:
+At startup the kit writes `~/.m2/settings.xml` with a `<proxies>` block (`gateway.docker.internal:3128` —
+Maven must **route through the sandbox proxy**) and the server `github`
+(`<password>${env.GITHUB_MAVEN_TOKEN}</password>`), and imports the proxy CA into the JDK `cacerts`. The proxy
+injects the classic `github-maven` PAT as `Authorization: Bearer` on requests to `maven.pkg.github.com`
+(`scheme: basic` injection is not supported by the proxy). `gh` itself continues to use the separate
+`github` OAuth token. Only real Maven builds are representative — `mvn dependency:get` ignores
+settings `<proxies>` (a 401 there is a false alarm).
+
+## Mistral Vibe docs
+
+Mistral Vibe is available in Context7 (`npx ctx7 docs /mistralai/mistral-vibe <query>`) and on GitHub
+(https://github.com/mistralai/mistral-vibe). Configuration lives in `~/.vibe/config.toml` (or `./.vibe/config.toml`);
+user-level instructions in `~/.vibe/AGENTS.md`, project instructions in the project's `AGENTS.md`.
+`VIBE_HOME` overrides the config directory.
+
+The model selected at every start is pinned to **GLM-5.3-Flash**: `active_model = "glm-flash"` in `config.toml`
+plus `VIBE_ACTIVE_MODEL=glm-flash` (kit `environment.variables`, env layer wins → a persisted `/model` choice does
+not leak into the next launch). It is served directly by **Z.AI** through the
+OpenAI-compatible `zai` provider (`[[providers]]` → `https://api.z.ai/api/paas/v4`, `ZAI_API_KEY`; `[[models]]`
+`glm-flash` → `glm-5.3-flash`). The flagship **GLM-5.3** is also available directly via Z.AI (alias `glm-5.3` →
+`glm-5.3`, same provider/credential; ~10x the price, stronger on agent/coding benchmarks), and **GLM-4.7-Flash**
+is a free, lightweight text model (alias `glm-4.7-flash`, 200K context). None of them is available via Mistral.
+The key is proxy-managed (`ZAI_API_KEY=proxy-managed`); the sandbox proxy injects the real key for `api.z.ai`.
+Switch models with `/model`.
+Alternative: Mistral hosts GLM 5.3 itself as `zai-glm-5-3` (alias `glm`, provider `mistral`, same
+`MISTRAL_API_KEY`). Other Mistral-hosted IDs: `zai-glm-5-2`, `mistral-large-latest`, `codestral-latest`.
+
+## Network policy
+
+Deny-by-default: the sandbox only reaches hosts on this kit's network allowlist. Check `~/.vibe/network-policy.md` (generated from the kit descriptor `network-policy@1`) before outbound requests (`curl`, `npm`, `git clone`, web search/fetch, ...) to avoid blocked calls. Anything not on the list is blocked (HTTP 403) by the sandbox proxy (`mcp-gateway`, the "mcp-gateway Connected" entry in the MCP list).
 
 ## Startup checks
 
 The checks live in `~/.config/sandbox-kit/run-checks.sh` (Context7, gh, Java/Maven, Docker, kubectl,
-helm, kafka, skills, vibe). MCP server + curator reachability is only shown by `bash ~/.local/bin/mcp-check.sh` / `check-infra.sh` (Vibe has no live sidebar box); the report carries no `mcp-*` tokens (issue #234). Vibe has no automatic hook that injects a report, so run it manually for the tooling
+helm, kafka, bruno, mcp-inspector, skills, sonar, vibe). MCP server + curator reachability is only shown by `bash ~/.local/bin/mcp-check.sh` / `check-infra.sh` (Vibe has no live sidebar box); the report carries no `mcp-*` tokens (issue #234). Vibe has no automatic hook that injects a report, so run it manually for the tooling
 status:
 
 ```bash

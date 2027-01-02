@@ -137,6 +137,7 @@ capabilities:
           - cr.jaegertracing.io:443
           - ghcr.io:443
           - repo.repsy.io:443
+          - docs.repsy.io:443
           - jitpack.io:443
           - artifacts.cibseven.org:443
           - artifacts.camunda.com:443

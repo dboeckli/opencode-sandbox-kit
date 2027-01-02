@@ -1,7 +1,7 @@
 # Skills
 
 
-During `setup.install` (user 1000), two skill bundles are installed to `~/.agents/skills/`
+During the image build (Dockerfile, user 1000), two skill bundles are installed to `~/.agents/skills/`
 (`skills add -g -y …`; the CLI also creates symlinks in the agent directories, among others
 `~/.claude/skills/` and `~/.vibe/skills/`).
 
@@ -38,7 +38,7 @@ MCP permission policy from `permissions.yaml`); **in case of conflict, the kit r
 is not moved via `skills update`, but via the tag in the install script (the validate check reports a
 newer release).
 
-The installation runs via `opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh` (all
-kit copies, drift check) with its own guard (`~/.agents/skills/grilling`), so that pre-baked images without
-the pin reinstall on sandbox start; `github.com` is in the network allowlist. The e2e check
+The installation runs during the image build via `opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh` (all
+kit copies, drift check) with its own guard (`~/.agents/skills/grilling`), so that rebuilt images pick up the pinned tag;
+`github.com` is in the network allowlist. The e2e check
 (`local-test-kits.py`) checks `grilling`/`grill-me`/`grill-with-docs` as well as `domain-modeling`.

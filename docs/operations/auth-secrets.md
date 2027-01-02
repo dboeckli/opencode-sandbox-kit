@@ -2,7 +2,7 @@
 
 > **`sbx secret` (v0.38+):** The `-g` flag on `sbx secret set` has been removed — service secrets are **global** by default,
 > the service is a positional argument (`sbx secret set github`). Use `--sandbox <name>` to scope them.
-> Kit-declared services (context7/deepseek/openrouter/mammouth/mistral/zai/github-maven) work identically. Third-party v2 kits additionally need
+> Kit-declared services (context7/deepseek/openrouter/mammouth/mistral/zai/github-maven) work identically. Third-party services additionally need
 > a **credential binding** per service (`%APPDATA%\sbx\credentials.yaml`; interactive on first run).
 
 | Service | Secret | Command | Needed for |
@@ -183,7 +183,7 @@ sbx secret ls
 sbx exec mistral-vibe-sandbox bash -c 'curl -s https://api.mistral.ai/v1/models -H "Authorization: Bearer $MISTRAL_API_KEY" | head'
 ```
 
-> **Credential binding (important):** The agent kit declares the service `mistral` (third-party v2 kit) — on
+> **Credential binding (important):** The agent kit declares the service `mistral` (third-party service) — on
 > first sandbox start the binding must be confirmed (interactively, or in advance in
 > `~/.config/sbx/credentials.yaml` with `mistral: apiKey.domains: [api.mistral.ai]`). Without the binding, the
 > real key is **not** injected (only the sentinel `MISTRAL_API_KEY=proxy-managed` is set); `sbx create` then warns
@@ -207,7 +207,7 @@ sbx secret set zai
 > **Credential binding:** in advance confirm/store `zai: apiKey.domains: [api.z.ai]` in `~/.config/sbx/credentials.yaml`
 > (or `%APPDATA%\sbx\credentials.yaml`).
 >
-> **Also applies to OpenCode v3, Claude v3, and Mammouth:** the same `zai` secret activates the `zai` provider
+> **Also applies to OpenCode v3 and Mammouth:** the same `zai` secret activates the `zai` provider
 > (GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash) in the configs `opencode-v3-agent/files/home/.config/opencode/opencode.jsonc`
 > and `mammouth-agent/files/home/.config/mammouth/opencode.jsonc` (`provider.zai`, `ZAI_API_KEY`) — models selectable there
 > and seeded as favorites.

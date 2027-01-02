@@ -1,47 +1,20 @@
 <!-- gateway-prefix: mcp-gateway_ -->
+<!-- config-dir: ~/.vibe -->
 
-<!-- @fragment harte-regeln-immer-befolgen.md -->
+<!-- @fragment core.md -->
 
-<!-- @fragment matt-pocock-skills-projekt-konfiguration.md -->
+<!-- @fragment context7.md -->
 
-<!-- @fragment steps.md -->
+<!-- @fragment diff-review.md -->
 
-<!-- @fragment diff-review-in-intellij-pflicht.md -->
+<!-- @fragment documentation-priority.md -->
 
-<!-- @fragment git-commits-nachfragen-pflicht.md -->
+<!-- @fragment external-services.md -->
 
-<!-- @fragment feature-branches-pflicht.md -->
-
-## GitHub Actions: `action_required` — release build manually (mandatory)
-
-If a CI run after push/PR ends with **`action_required`** (typically: no job started, PR status
-"Expected — Waiting" or `BLOCKED`), this is usually due to the **manual approval requirement for
-changed pipelines** (`.github/workflows/*.yml` was changed in the branch/PR). **Point out to the
-developer to release the build manually in the GitHub UI** (Actions tab → Run → "Review" /
-Approve) and wait for approval. **No workarounds** to bypass the approval: no
-closing/reopening the PR, no rerun via the API, no force-push/empty commit.
+<!-- @fragment git-rules.md -->
 
 <!-- sandbox-tools -->
 This sandbox is provisioned by the mistral-vibe-agent kit. The following tools are installed and available:
-
-## Mistral Vibe docs
-
-Mistral Vibe is available in Context7 (`npx ctx7 docs /mistralai/mistral-vibe <query>`) and on GitHub
-(https://github.com/mistralai/mistral-vibe). Configuration lives in `~/.vibe/config.toml` (or `./.vibe/config.toml`);
-user-level instructions in `~/.vibe/AGENTS.md`, project instructions in the project's `AGENTS.md`.
-`VIBE_HOME` overrides the config directory.
-
-The model selected at every start is pinned to **GLM-5.3-Flash**: `active_model = "glm-flash"` in `config.toml`
-plus `VIBE_ACTIVE_MODEL=glm-flash` (kit `environment.variables`, env layer wins → a persisted `/model` choice does
-not leak into the next launch). It is served directly by **Z.AI** through the
-OpenAI-compatible `zai` provider (`[[providers]]` → `https://api.z.ai/api/paas/v4`, `ZAI_API_KEY`; `[[models]]`
-`glm-flash` → `glm-5.3-flash`). The flagship **GLM-5.3** is also available directly via Z.AI (alias `glm-5.3` →
-`glm-5.3`, same provider/credential; ~10x the price, stronger on agent/coding benchmarks), and **GLM-4.7-Flash**
-is a free, lightweight text model (alias `glm-4.7-flash`, 200K context). None of them is available via Mistral.
-The key is proxy-managed (`ZAI_API_KEY=proxy-managed`); the sandbox proxy injects the real key for `api.z.ai`.
-Switch models with `/model`.
-Alternative: Mistral hosts GLM 5.3 itself as `zai-glm-5-3` (alias `glm`, provider `mistral`, same
-`MISTRAL_API_KEY`). Other Mistral-hosted IDs: `zai-glm-5-2`, `mistral-large-latest`, `codestral-latest`.
 
 ## IntelliJ IDEA MCP
 
@@ -76,64 +49,33 @@ Docs: `npx ctx7 docs /websites/jetbrains_help <query>` (JetBrains product docs, 
 
 > **Path quirk**: ALWAYS pass `projectPath`/project parameters in Windows format (`C:/development/projects/<projekt>`). Linux paths (e.g. `/c/development/...`) are rejected by the IntelliJ MCP. Always include `projectPath` as soon as it is known.
 
-<!-- @fragment context7-2.md -->
+<!-- @fragment tooling.md -->
 
-<!-- @fragment skills-cli-2.md -->
+## Mistral Vibe docs
 
-<!-- @fragment java-maven-2.md -->
+Mistral Vibe is available in Context7 (`npx ctx7 docs /mistralai/mistral-vibe <query>`) and on GitHub
+(https://github.com/mistralai/mistral-vibe). Configuration lives in `~/.vibe/config.toml` (or `./.vibe/config.toml`);
+user-level instructions in `~/.vibe/AGENTS.md`, project instructions in the project's `AGENTS.md`.
+`VIBE_HOME` overrides the config directory.
 
-## Docker CLI
-
-`docker` CLI is installed and connects to the isolated Docker daemon inside the sandbox microVM. Use it to build/pull/run containers. The Docker socket is not the host socket.
-
-> **Host Docker access:** via a **local Docker MCP server** (`mcp-server-docker-dboeckli` PyPI wheel via `uvx`, host-side
-> registered with the sbx MCP Gateway) — no open `2375` port. Since 0.8.0 all Docker tools carry the prefix
-> `docker_` (flat gateway namespace, collision-free with the K8s `events_list`). The tools run through the gateway and are
-> gated by the permission whitelist (read-only `allow`, write `ask`). See `docs/operations/mcp/docker-mcp-server.md`
-> (Issue #165). Note: the whitelist is an agent guardrail, not a network boundary — the gateway itself is reachable from
-> the sandbox via `curl` (residual risk, Issue #229).
-
-Also includes the **docker compose** plugin (`/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` works for projects with `compose.yaml`.
-Docs: `npx ctx7 docs /docker/docs <query>` (e.g. `/docker/docs` for the Docker docs, `/docker/compose`, `/dockerfile`).
-
-**sbx CLI** (on the host via PowerShell): `--help` outputs of the pinned version offline under `~/sbx-cli.md` (kit bundle `files/home/sbx-cli.md`, version see header); commands/manuals also via `npx ctx7 docs /docker/docs <query>` (docs `main`, not the pin).
-
-<!-- @fragment kubectl-2.md -->
-
-<!-- @fragment helm-2.md -->
-
-<!-- @fragment kafka-cli-2.md -->
-
-<!-- @fragment bruno-cli.md -->
-
-<!-- @fragment mcp-inspector-cli.md -->
-
-<!-- @fragment runtime-tools-clis-docs-via-ctx7.md -->
-
-<!-- @fragment related-tooling-docs-not-installed-docs-via-ctx7.md -->
-
-<!-- @fragment languages-formats-docs-via-ctx7.md -->
-
-<!-- @fragment gh-github-cli-2.md -->
-
-<!-- @fragment github-packages-maven-2.md -->
-
-<!-- @fragment opencode.md -->
+The model selected at every start is pinned to **GLM-5.3-Flash**: `active_model = "glm-flash"` in `config.toml`
+plus `VIBE_ACTIVE_MODEL=glm-flash` (kit `environment.variables`, env layer wins → a persisted `/model` choice does
+not leak into the next launch). It is served directly by **Z.AI** through the
+OpenAI-compatible `zai` provider (`[[providers]]` → `https://api.z.ai/api/paas/v4`, `ZAI_API_KEY`; `[[models]]`
+`glm-flash` → `glm-5.3-flash`). The flagship **GLM-5.3** is also available directly via Z.AI (alias `glm-5.3` →
+`glm-5.3`, same provider/credential; ~10x the price, stronger on agent/coding benchmarks), and **GLM-4.7-Flash**
+is a free, lightweight text model (alias `glm-4.7-flash`, 200K context). None of them is available via Mistral.
+The key is proxy-managed (`ZAI_API_KEY=proxy-managed`); the sandbox proxy injects the real key for `api.z.ai`.
+Switch models with `/model`.
+Alternative: Mistral hosts GLM 5.3 itself as `zai-glm-5-3` (alias `glm`, provider `mistral`, same
+`MISTRAL_API_KEY`). Other Mistral-hosted IDs: `zai-glm-5-2`, `mistral-large-latest`, `codestral-latest`.
 
 <!-- @fragment network-policy.md -->
-
-<!-- @fragment stack-overflow-api-optionale-fallback-quelle.md -->
-
-<!-- @fragment sonarcloud-ci-ergebnis-abfragen.md -->
-
-<!-- @fragment sonatype-central-portal-deployment-status.md -->
-
-<!-- @fragment offline-documentation-repsy.md -->
 
 ## Startup checks
 
 The checks live in `~/.config/sandbox-kit/run-checks.sh` (Context7, gh, Java/Maven, Docker, kubectl,
-helm, kafka, skills, vibe). MCP server + curator reachability is only shown by `bash ~/.local/bin/mcp-check.sh` / `check-infra.sh` (Vibe has no live sidebar box); the report carries no `mcp-*` tokens (issue #234). Vibe has no automatic hook that injects a report, so run it manually for the tooling
+helm, kafka, bruno, mcp-inspector, skills, sonar, vibe). MCP server + curator reachability is only shown by `bash ~/.local/bin/mcp-check.sh` / `check-infra.sh` (Vibe has no live sidebar box); the report carries no `mcp-*` tokens (issue #234). Vibe has no automatic hook that injects a report, so run it manually for the tooling
 status:
 
 ```bash

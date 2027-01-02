@@ -54,7 +54,7 @@ Source of truth: `opencode-v3-agent/files/home/.local/bin/install-tooling.sh` + 
 (identical copies in all kits; drift check via `local-test-kits.py --validate-only`).
 Tool table: [tooling.md](tooling.md).
 
-### Root tooling (`install-tooling.sh`, setup install)
+### Root tooling (`install-tooling.sh`, image build)
 
 | Tool | Path |
 |------|------|
@@ -89,7 +89,6 @@ Tool table: [tooling.md](tooling.md).
 |------|--------|
 | skills bundle | `~/.agents/skills/` (dboeckli: camel-matrix, cc-best-practices, cron-schedule-planner, project-references, skill-best-practices; Matt-Pocock: entire repo, pinned to `v1.3.2` — 38 skills, incl. grilling/grill-me/grill-with-docs, tdd, diagnosing-bugs, code-review) |
 | Claude statusline | `~/.claude/statusline.sh` |
-| Repsy docs (offline) | `~/docs/repsy-docs/` (shallow clone of `github.com/repsyio/repsy-docs`) |
 
 ### Agent-specific
 
@@ -112,5 +111,4 @@ sandbox proxy (`mcp-gateway`), which also handles `proxy-managed` credential inj
 
 - Host validation: `python local-test/local-test-kits.py --validate-only` (or IntelliJ config `local-test-kits-validate-only`)
 - Full test: `python local-test/local-test-kits.py` (all 6 scenarios)
-- Runtime checks: `bash ~/.config/sandbox-kit/run-checks.sh` → `[startup-checks] ...`
-  (Pi has no `run-checks.sh`; the kit check verifies `~/.pi/agent/*` + `pi --version`.)
+- Runtime checks: `bash ~/.config/sandbox-kit/run-checks.sh` → `[startup-checks] ...` (all kits incl. Pi; Pi has no automatic hook — see [startup-checks.md](startup-checks.md))

@@ -56,7 +56,7 @@ in the sandbox `printf test | wl-copy` → exit 0. Details: [`docs/operations/tr
 
 ## 2. Configure Docker Desktop
 
-> **Docker CLI in the sandbox:** The kit installs the Docker CLI (static binary). Every sandbox has an
+> **Docker CLI in the sandbox:** Docker CLI, Compose and Buildx come from the base image (`docker.io/sbx/shell-docker-image`); the kit does not install them separately. Every sandbox has an
 > **isolated Docker daemon** in its own microVM (nerdbox) — no host socket mount needed, Docker commands
 > work directly. The Docker socket can only be mounted when **creating** the sandbox, not afterwards.
 
@@ -97,7 +97,7 @@ MCP server on the Windows host:
     then sees **no** `mcp-gateway_*` tools (only the gateway meta tools `code-mode`/`execute_tool`/`mcp-exec`).
     Fix: set the selection to **"ACP agents only"** (router-only then applies only to ACP-native agents; the
     sbx gateway client receives the tools directly). After changing this, **recreate** the sandbox so the
-    gateway establishes a fresh connection (see step 3 below). Verification: `tools/list` in the sandbox
+    gateway establishes a fresh connection (see step 3). Verification: `tools/list` in the sandbox
     then directly contains `git_status`, `search_symbol`, `get_symbol_info`, ….
 
 **Gateway registration (Issue #57, documented approach):** The kit no longer configures IntelliJ MCP **directly**

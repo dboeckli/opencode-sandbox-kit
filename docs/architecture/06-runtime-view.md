@@ -12,14 +12,14 @@ sequenceDiagram
     Dev->>sbx: sbx run ./<kit>/ --skills=off --static-mcp ...
     sbx->>Img: build or pull image
     sbx->>VM: start MicroVM, mount workspace, inject env sentinels
-    sbx->>VM: run lifecycle setup.install / startup hooks
+    sbx->>VM: run lifecycle startup hooks
     VM->>Proxy: lifecycle traffic (e.g. package installs, CA, Maven settings)
     sbx->>VM: start agent entrypoint
     VM->>VM: startup checks + MCP client handshake
 ```
 
-1. **Image / kit build**: Dockerfile installs tooling via `install-tooling.sh`, agent CLI and pinned plugin dependencies (`npm ci` where applicable), bakes config and `context.md` (staged via `agent-context@1`).
-2. **Lifecycle hooks** (descriptor): `setup.install` / `startup` — e.g. proxy CA into JDK cacerts, `~/.m2/settings.xml` with proxy settings and `github` server, host-cache detection, skills bundle install, Reasy docs clone.
+1. **Image / kit build**: Dockerfile installs tooling via `install-tooling.sh`, agent CLI, pinned plugin dependencies (`npm ci` where applicable) and agent-user tooling via `install-tooling-user.sh` (skills bundle, git hook, Claude statusline), bakes config and `context.md` (staged via `agent-context@1`).
+2. **Lifecycle hooks** (descriptor): `lifecycle@1 startup` — e.g. proxy CA into JDK cacerts, `~/.m2/settings.xml` with proxy settings and `github` server, host-cache detection.
 3. **Entrypoint** (where kit defines one): seeds model-picker favorites before the TUI starts (OpenCode/Mammouth), merges settings + MCP gateway (Claude).
 4. **Staging**: `context.md` is staged to `/usr/share/sandbox/kit/<kit>/context.md`; the always-loaded profile (`AGENTS.md`/`CLAUDE.md`) points to it.
 
@@ -41,7 +41,7 @@ flowchart LR
     G --> H["Host MCP servers"]
 ```
 
-- Gateway client wiring: sbx auto-injects `mcp-gateway` for supported agents (OpenCode, Claude); Mammouth/Vibe/Pi ship their own kit config.
+- Gateway client wiring: every kit declares `mcp-gateway` itself (`~/.config/opencode/opencode.jsonc` for OpenCode v3/OpenCode 2, `~/.claude.json` via `claude-config.py`, `~/.config/mammouth/opencode.jsonc`, `~/.vibe/config.toml`, `~/.pi/agent/mcp.json`).
 - Curation proxy: default/lazy/never visibility, `curator_enable_group`/`curator_disable_group` lazy groups, meta-tools (`curator_status`, `curator_list_groups`, `curator_explain_tool`, `curator_refresh`, `curator_search_tools`). Policy from `tools/mcp-curator/mcp-policy.json` generated from [permissions.yaml](../../tools/mcp-curator/permissions.yaml).
 - Permission enforcement differs per agent: OpenCode-family `permission` rules (deny → ask → allow, last match wins), OpenCode 2 `permissions` array (native, `codemode: false`), Claude `permissions` allow/ask/deny lists with `defaultMode: default`, Vibe pre-tool hook, Pi extension guard.
 

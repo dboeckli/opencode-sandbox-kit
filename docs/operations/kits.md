@@ -11,8 +11,9 @@ the agent is determined by the respective kit image on `sbx run`:
 | Claude Code v3 | `docker.io/domboeckli/sbx-claude` (builds on `docker.io/sbx/shell-docker-image`, Claude CLI pinned via npm) | `claude-v3-agent/` |
 | Mammouth Code | `docker.io/domboeckli/sbx-mammouth` (builds on `docker.io/sbx/shell-docker-image`, Mammouth CLI pinned) | `mammouth-agent/` (v3 workload, pin in descriptor/Dockerfile) |
 | Mistral Vibe | `docker.io/domboeckli/sbx-mistral-vibe` (builds on `docker.io/sbx/shell-docker-image`, Vibe pinned via PyPI) | `mistral-vibe-agent/` (v3 workload, own image) |
+| Pi Coding Agent | `docker.io/domboeckli/sbx-pi-agent` (builds on `docker.io/sbx/shell-docker-image`, Pi CLI pinned via npm) | `pi-agent/` (v3 workload, own image) |
 
-The multi-line start commands are in the [Quickstart](../../README.md#quickstart) above.
+The multi-line start commands are in the [Quickstart](../../README.md#quickstart).
 
 > **Host MCP servers via sbx MCP Gateway:** register IntelliJ MCP once with `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
 > (host loopback, bypasses the SSRF guard); Kubernetes, host Docker, and Browser via `sbx mcp add k8s …`/`sbx mcp add docker …`/`sbx mcp add browser …`
@@ -87,7 +88,7 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
   (`ubuntu-latest` / `ubuntu-24.04-arm`), per-arch image with the architecture in the **repo name**
   (`docker.io/domboeckli/sbx-mistral-vibe-amd64` / `-arm64`), then manifest merge into the multi-arch index under
   `docker.io/domboeckli/sbx-mistral-vibe` (`docker buildx imagetools create`; `uv tool install` does not run under QEMU arm64).
-- **Launch**: `sandbox.entrypoint: [vibe, "--agent", "auto-approve"]` in the spec (for `kind: sandbox`, sbx starts the default shell without `entrypoint`); the Dockerfile `CMD` remains for `docker run`.
+- **Launch**: Dockerfile `ENTRYPOINT [vibe-entrypoint]` — the wrapper starts the curation proxy, then executes `vibe --agent auto-approve`.
 - **Auth**: kit-declared service `mistral` → `MISTRAL_API_KEY` (built-in service `mistral`, sentinel
   `proxy-managed`, proxy injects `Authorization: Bearer` for `api.mistral.ai`).
 - **Startup model GLM-5.3-Flash (Z.AI)**: `spec.yaml` pins `VIBE_ACTIVE_MODEL=glm-flash` (the env layer wins,
@@ -123,8 +124,8 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
 >
 > **Tags:** `master`/`main` → `<pin>` (= `ARG VIBE_VERSION`) **and** `latest`. Branch tags (only on manual `workflow_dispatch`
 > with `push: true`) are `<pin>-<branch-slug>.<YYYYMMDDHHMMSS>` + moving tag `<branch-slug>`; the `e2e` build on
-> branches/PRs pushes nothing. The `e2e` scenario uses the release tag `<pin>` on `master` push (image ref
-> `<IMAGE_PREFIX>/sbx-mistral-vibe:<pin>`), otherwise (`schedule`, branches, PRs) the local kit directory. The pin is in
+> branches pushes nothing. The `e2e` scenario uses the release tag `<pin>` on `master` push (image ref
+> `<IMAGE_PREFIX>/sbx-mistral-vibe:<pin>`), otherwise (`schedule`, branches) the local kit directory. The pin is in
 > `mistral-vibe-agent/mistral-vibe-agent.yaml` (`args.version.default`) and in the Dockerfile (`ARG VIBE_VERSION`).
 >
 > **Local (Windows host):** IntelliJ run config **`build-and-publish-mistral-vibe-image`** (builds + pushes) — tag like the

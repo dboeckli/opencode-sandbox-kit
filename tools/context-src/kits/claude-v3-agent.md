@@ -1,56 +1,24 @@
 <!-- gateway-prefix: mcp__mcp-gateway__ -->
+<!-- config-dir: ~/.claude -->
 
-## Hard rules (always follow)
+<!-- @fragment core.md -->
 
-1. **Diff review:** After changes, **only** create `target/review/changes.patch` (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) and open this file in IntelliJ (`mcp__mcp-gateway__open_file_in_editor`) — do not open individual files.
-2. **Feature branch:** Before every change, create a branch `feature/<short-text>` (with issue: `feature/<number>-<max-4-words>`); never commit or push directly to `master`/`main`.
-3. **No auto-commit/-push:** `git commit`, `git push`, and PR creation only after explicit user approval; get the diff approved before a push.
+<!-- @fragment context7.md -->
 
-<!-- @fragment matt-pocock-skills-projekt-konfiguration.md -->
-
-<!-- @fragment steps.md -->
-
-## Diff review in IntelliJ (mandatory)
-
-After changes, **only** open the diff as a **patch file** in IntelliJ — the individual changed files
-are no longer opened in addition (the MCP server has no diff tool; `mcp__mcp-gateway__open_file_in_editor`
-on a `.patch` file provides the diff view):
-
-- Directory `target/review/` in the project (located under the gitignored `target/`).
-- `mkdir -p target/review && git diff <base> > target/review/changes.patch` (`<base>` e.g. `master...HEAD`, otherwise `git diff`/`git diff HEAD`).
-- Then open **only** `target/review/changes.patch` with `mcp__mcp-gateway__open_file_in_editor`.
+<!-- @fragment diff-review.md -->
 
 <!-- @fragment context7-tools-reference.md -->
 
-## Documentation lookup priority
+<!-- @fragment documentation-priority.md -->
 
-When you need current information about a library, framework, SDK, API, CLI tool, or cloud service, use this order:
+<!-- @fragment external-services.md -->
 
-1. **IntelliJ MCP** — `mcp__mcp-gateway__*` tools (`mcp__mcp-gateway__get_symbol_info`, `mcp__mcp-gateway__search_symbol`, `mcp__mcp-gateway__analyze_calls`, `mcp__mcp-gateway__read_file`) are the **primary source for the project itself**: navigate code, get quick documentation, browse external & decompiled dependencies loaded in the IDE. Use it first for project-internal questions. Requires IntelliJ IDEA running on the host and the `idea` MCP server registered/loaded (see the IntelliJ IDEA MCP section below).
-2. **Context7** — `npx ctx7 docs <libraryId> <query>` (find unknown IDs via `npx ctx7 library "<name>" "<topic>"`) is the **primary source for external library, framework, SDK, API, and CLI documentation**.
-3. **GitHub / `gh`** — `gh api` / `gh release` for anything hosted on GitHub and for version/release info (e.g. `gh api repos/anthropics/claude-code/releases/latest`)
-4. **Web search** — `websearch` / `webfetch` only as last resort, and only against the allow-listed hosts in the network policy below.
-5. **Stack Overflow API** — **last resort** for concrete error messages (exception stack traces, build errors, plugin conflicts) with an empty Context7 result; only as a direct API call against `api.stackexchange.com`, **never** via `websearch`/`webfetch`. Explicitly asks the user for permission before every call.
+<!-- @fragment verification-style.md -->
 
-**Failure handling:** if IntelliJ MCP, Context7 (`npx ctx7`), or the GitHub API (`gh api`) is unavailable or fails (not running, error, not found, timeout, rate limit, 403), tell the user immediately which source failed and how the result is affected, then fall back per the steps above. Do not silently degrade.
+<!-- @fragment git-rules.md -->
 
-<!-- @fragment stack-overflow-api-optionale-fallback-quelle.md -->
-
-<!-- @fragment sonarcloud-ci-ergebnis-abfragen.md -->
-
-<!-- @fragment sonatype-central-portal-deployment-status.md -->
-
-<!-- @fragment offline-documentation-repsy.md -->
-
-<!-- @fragment verification.md -->
-
-<!-- @fragment response-style.md -->
-
-<!-- @fragment git-commits-nachfragen-pflicht.md -->
-
-<!-- @fragment feature-branches-pflicht.md -->
-
-<!-- @fragment github-actions-action-required-build-manuell-fre.md -->
+<!-- sandbox-tools -->
+This sandbox is provisioned by the claude-v3-agent kit. The following tools are installed and available:
 
 ## IntelliJ IDEA MCP
 
@@ -111,41 +79,11 @@ Buildx builder lifecycle (`create`/`use`/`rm`), prune filters (`label`/`until`),
 `{output, truncated, bytes}`, `docker_container_health` caps its health log at 500 characters, and
 `docker_build_image`/`docker_container_exec` are destructive (absent under `--disable-destructive`/`--read-only`).
 
-<!-- @fragment context7.md -->
-
-<!-- @fragment skills-cli.md -->
-
-<!-- @fragment java-maven.md -->
-
-<!-- @fragment docker-cli.md -->
-
-<!-- @fragment kubectl.md -->
-
-<!-- @fragment helm.md -->
-
-<!-- @fragment kafka-cli.md -->
-
-<!-- @fragment bruno-cli.md -->
-
-<!-- @fragment mcp-inspector-cli.md -->
-
-<!-- @fragment runtime-tools-clis.md -->
-
-<!-- @fragment renovate.md -->
-
-<!-- @fragment related-tooling-not-installed.md -->
-
-<!-- @fragment renovate-context7-required.md -->
-
-<!-- @fragment languages-formats.md -->
-
-<!-- @fragment gh-github-cli.md -->
-
-<!-- @fragment github-packages-maven.md -->
+<!-- @fragment tooling.md -->
 
 ## Claude Code
 
-Claude Code is the agent CLI in this sandbox. Its settings live in `~/.claude/settings.json` (kit defaults are re-applied at startup), the highest-precedence hooks/statusline in `/etc/claude-code/managed-settings.json`, and the MCP gateway wiring in `~/.claude.json`. For configuration details, see `context7-tools.md` and the lookup priority rules above.
+Claude Code is the agent CLI in this sandbox. Its settings live in `~/.claude/settings.json` (kit defaults are re-applied at startup), the highest-precedence hooks/statusline in `/etc/claude-code/managed-settings.json`, and the MCP gateway wiring in `~/.claude.json`. For configuration details, see `~/.claude/context7-tools.md` and the lookup priority rules above.
 
 Versions: do not assume the installed or latest version. Check the installed version with `claude --version`; Anthropic release notes are documented via Context7 (`npx ctx7 docs /anthropics/claude-code <query>`).
 
@@ -153,5 +91,5 @@ Versions: do not assume the installed or latest version. Check the installed ver
 
 ## Startup checks
 
-A SessionStart hook runs the sandbox checks and passes a `[startup-checks] ...` report (Context7, gh, Java/Maven, Docker, kubectl, helm, kafka, skills, sonar) as a system message at the start of the session. MCP server + curator reachability is shown live in the **MCP & Host Systems** sidebar box (`check-infra.sh`) for OpenCode-family kits; Claude has no such box, so use `bash ~/.local/bin/mcp-check.sh` (issue #234). When you receive it, briefly confirm the tooling status in your first reply and continue. If any check reports FAIL, mention it and suggest a fix. Do not re-run the checks yourself.
+A SessionStart hook runs the sandbox checks and passes a `[startup-checks] ...` report (Context7, gh, Java/Maven, Docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar) as a system message at the start of the session. MCP server + curator reachability is shown live in the **MCP & Host Systems** sidebar box (`check-infra.sh`) for OpenCode-family kits; Claude has no such box, so use `bash ~/.local/bin/mcp-check.sh` (issue #234). When you receive it, briefly confirm the tooling status in your first reply and continue. If any check reports FAIL, mention it and suggest a fix. Do not re-run the checks yourself.
 <!-- sandbox-tools -->

@@ -31,7 +31,7 @@ ARG VIBE_VERSION=3.2.10
 
 USER root
 
-# Kit content: ~/.vibe config/hooks/guard, sandbox-kit scripts, offline docs.
+# Kit content: ~/.vibe config/hooks/guard, sandbox-kit scripts, CLI reference.
 COPY --chown=agent:agent files/home/ /home/agent/
 
 # Root-level installer scripts (executed below from /tmp).
@@ -127,7 +127,7 @@ USER agent
 RUN uv tool install "mistral-vibe==${VIBE_VERSION}" --with "httpx[socks]" \
  && vibe --version | grep -F "${VIBE_VERSION}"
 
-# Agent-user tooling (skills, Claude statusline, repsy docs) as uid 1000 / `agent`.
+# Agent-user tooling (skills, Claude statusline) as uid 1000 / `agent`.
 RUN bash /tmp/kit/install-tooling-user.sh
 
 # Cleanup needs root (the /tmp/kit scripts are root-owned).

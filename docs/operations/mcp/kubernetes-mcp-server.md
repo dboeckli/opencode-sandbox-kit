@@ -7,8 +7,8 @@ from the sandbox **without credentials in the sandbox**.
 ([`containers/kubernetes-mcp-server`](https://github.com/containers/kubernetes-mcp-server),
 Go, actively maintained) in **stdio mode**, which the **sbx MCP Gateway** starts on the host
 (`sbx mcp add --command`). The sandbox communicates exclusively via MCP with the gateway; the
-host `kubeconfig` (client certificate/key) never leaves the host process. Read-only is enforced centrally
-in the MCP server.
+host `kubeconfig` (client certificate/key) never leaves the host process. The server runs in full scope
+(`read_only = false`, see config below); the kit permission whitelist limits the agent's tool calls (sections 4/5).
 
 ```
 Sandbox ── MCP ──▶ sbx MCP Gateway (Host) ── stdio ──▶ kubernetes-mcp-server (Host, sbx-gestartet)
@@ -234,8 +234,8 @@ the default namespace", "Show the logs of pod X", "Which Helm releases are runni
 > **Full scope (server):** `read_only = false` + default toolsets (`core`, `config`, `helm`)
 > — the server also offers write/exec tools (`pods_delete`, `helm_install`, `pods_run`, …). The
 > **sandbox whitelist** (section 5) governs what the agent may call of these: the documented
-> read-only tools are `allow`, the remaining K8s tools are **`ask`** in OpenCode/Mammouth/Claude (on-the-fly approval
-> per call), and hard `deny` in Vibe (no `ask` prompt). Full write rights without confirmation would
+> read-only tools are `allow`, the remaining K8s tools are **`ask`** in OpenCode v3/OpenCode 2/Mammouth/Claude Code (on-the-fly approval
+> per call), and hard `deny` in Vibe/Pi (no `ask` prompt). Full write rights without confirmation would
 > only be available to a client that uses the server directly (without the sandbox whitelist).
 >
 > [!WARNING]
@@ -351,7 +351,7 @@ the full server scope (`read_only = false`) — otherwise the tools do not exist
 - `read_only = false` + default toolsets (`core`, `config`, `helm`) → the server also offers
   write/exec tools (`pods_delete`, `helm_install`, `resources_delete`, …). The **sandbox whitelist**
   (section 5) only restricts **tool calls by the agent** (read-only = `allow`, remaining K8s tools in
-  OpenCode/Mammouth/Claude `ask`, in Vibe `deny`) — it is **not** a network/sandbox boundary: The
+  OpenCode v3/OpenCode 2/Mammouth/Claude Code `ask`, in Vibe/Pi `deny`) — it is **not** a network/sandbox boundary: The
   `mcp-gateway` is directly reachable from the sandbox via `curl` and executes arbitrary tools (issue #229).
   For dev clusters, use `read_only = true` or reduce toolsets to `core,config` as needed.
 - kubeconfig/credentials remain **exclusively** in the host process; the sandbox only sees MCP.

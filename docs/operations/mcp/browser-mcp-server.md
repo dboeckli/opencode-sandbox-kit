@@ -3,7 +3,7 @@
 Issue: #217 — Control the browser (**Firefox**) via MCP from the sandbox without baking Firefox into the image.
 
 **Decision:** host-side **Playwright MCP** ([`microsoft/playwright-mcp`](https://github.com/microsoft/playwright-mcp),
-npm `@playwright/mcp@0.0.88`), started via `npx` and registered with the **sbx MCP Gateway**
+npm `@playwright/mcp@0.0.88`), started host-side via `node` (package `cli.js`) and registered with the **sbx MCP Gateway**
 (`sbx mcp add browser …` + `--static-mcp idea,k8s,docker,browser`). The sandbox communicates exclusively
 via MCP; the browser runs with the **host network** (no sandbox egress, no allowlist change).
 Pattern as with Kubernetes (#40) and Docker MCP (#165).
@@ -220,8 +220,8 @@ With a non-vision model, `--caps vision` causes errors/image tokens — in that 
 
 ## Verification
 
-- **Host:** `sbx mcp ls` shows `browser`; `sbx mcp inspect browser` shows command/args (absolute `npx` path
-  + `@playwright/mcp@0.0.88`).
+- **Host:** `sbx mcp ls` shows `browser`; `sbx mcp inspect browser` shows command/args (`node.exe` path
+  + `@playwright\mcp\cli.js`, package `@playwright/mcp@0.0.88`; not the `npx` shim).
 - **Sandbox:** MCP handshake `tools/list` contains `browser_snapshot`; a read tool
   (`browser_snapshot`) runs without prompt, an action (`browser_navigate`) triggers the `ask` prompt;
   `browser_evaluate`/`browser_file_upload` are `deny`. The startup check (`mcp-check.sh`) reports

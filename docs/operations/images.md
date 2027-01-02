@@ -17,12 +17,12 @@ All kits are v3 workloads with their own image `<IMAGE_PREFIX>/sbx-<name>:<tag>`
 | OpenCode 2 | `docker.io/domboeckli/sbx-opencode2:<basever>` | `OPENCODE2_VERSION` (npm `@opencode/cli`, 2.x) | v3 workload (Issue #266), V2 plugin API + `cli.json` |
 | Claude Code v3 | `docker.io/domboeckli/sbx-claude:<basever>` | `CLAUDE_VERSION` (npm `@anthropic-ai/claude-code`) | v3 workload (Issue #242) |
 | Mammouth Code | `docker.io/domboeckli/sbx-mammouth:<basever>` | `MAMMOUTH_VERSION` | v3 workload, CLI baked in, entrypoint `mammouth-entrypoint` |
-| Mistral Vibe | `docker.io/domboeckli/sbx-mistral-vibe:<basever>` | `VIBE_VERSION` (PyPI `mistral-vibe`) | v3 workload, `uv tool install mistral-vibe==<pin>`, entrypoint `vibe --agent auto-approve` |
+| Mistral Vibe | `docker.io/domboeckli/sbx-mistral-vibe:<basever>` | `VIBE_VERSION` (PyPI `mistral-vibe`) | v3 workload, `uv tool install mistral-vibe==<pin>`, entrypoint `vibe-entrypoint` (starts curator, then `vibe --agent auto-approve`) |
 | Pi Coding Agent | `docker.io/domboeckli/sbx-pi-agent:<basever>` | `PI_VERSION` (npm `@earendil-works/pi-coding-agent`) | v3 workload (descriptor + Dockerfile), entrypoint `pi`, no OpenCode in image |
 
 `<slug>` = branch name (lowercase, non-alphanumeric → `-`); `<ts>` = UTC `YYYYMMDDHHMMSS` (semver prerelease, no `+`). The same logic lives in `.github/workflows/build-and-publish-<name>-image.yml` and `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`opencode2`/`claude-v3`/`mammouth`/`mistral-vibe`/`pi`).
 
-**Registry (central switch):** all images live under `<IMAGE_PREFIX>/sbx-<name>:<tag>`. Default is the Docker Hub namespace `docker.io/domboeckli`; overridden by repo variable `vars.IMAGE_PREFIX` (CI), env `IMAGE_PREFIX` (`local-test-kits.py` + `build-and-publish-*.py`) or `args.imagePrefix` (Mammouth/Vibe descriptor, via `--kit-arg imagePrefix=…`).
+**Registry (central switch):** all images live under `<IMAGE_PREFIX>/sbx-<name>:<tag>`. Default is the Docker Hub namespace `docker.io/domboeckli`; overridden by repo variable `vars.IMAGE_PREFIX` (CI) or env `IMAGE_PREFIX` (`local-test-kits.py` + `build-and-publish-*.py`).
 
 ## Tags and publish triggers
 
@@ -40,7 +40,7 @@ All kits are v3 workloads with their own image `<IMAGE_PREFIX>/sbx-<name>:<tag>`
 
 Properties:
 - **Not content-addressed:** the tag only depends on `<basever>`; tool/CLI bumps do not change it — a master publish **overwrites** `<basever>` and `:latest`.
-- Manually pushed feature-branch tags are unique via `<slug>.<ts>`; the moving `<slug>` tag points to the latest manual branch publish. `e2e` on branches and PRs pushes nothing; `:latest` exists only on master.
+- Manually pushed feature-branch tags are unique via `<slug>.<ts>`; the moving `<slug>` tag points to the latest manual branch publish. `e2e` on branches (and `schedule`/`workflow_dispatch`) pushes nothing; `:latest` exists only on master.
 
 Images must be published before the first start: CI via `.github/workflows/build-and-publish-<name>-image.yml` (`workflow_dispatch`/push to `master`), locally via run configuration `build-and-publish-<name>-image`. Use `:local` for **local development** (see [development.md](development.md)), `:latest` for remote usage.
 

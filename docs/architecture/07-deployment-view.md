@@ -3,7 +3,7 @@
 ## Images and tags
 
 - **Format**: `<IMAGE_PREFIX>/sbx-<name>:<tag>` (`<name>` = `opencode`, `opencode2`, `claude`, `mammouth`, `mistral-vibe`, `pi-agent`).
-- **`IMAGE_PREFIX`**: central switch — GitHub Actions repo variable `vars.IMAGE_PREFIX` (default Docker Hub), env `IMAGE_PREFIX` in `local-test-kits.py` and `build-and-publish-*.py`, `args.imagePrefix` in mammouth/vibe descriptors.
+- **`IMAGE_PREFIX`**: central switch — GitHub Actions repo variable `vars.IMAGE_PREFIX` (default Docker Hub) or env `IMAGE_PREFIX` in `local-test-kits.py` and `build-and-publish-*.py`.
 - **`<basever>`**: the kit's CLI pin (e.g. `OPENCODE_VERSION` from the Dockerfile `ARG`).
 - **`<slug>` / `<ts>`**: branch slug + UTC `YYYYMMDDHHMMSS` (semver prerelease, no `+`).
 
@@ -21,7 +21,7 @@ Canonical pin locations: CLI versions in kit Dockerfile `ARG`s; base image dated
 
 ## Secrets and credential binding
 
-- Services are registered host-side with `sbx secret set <service>` (`github`, `github-maven`, `anthropic`, `context7`, `openrouter`, `google`, `mammouth`, `mistral`, `zai`, `stackoverflow`, `sonarcloud`, `sonatype`).
+- Services are registered host-side with `sbx secret set <service>` (`github`, `github-maven`, `anthropic`, `deepseek`, `context7`, `openrouter`, `google`, `mammouth`, `mistral`, `zai`, `stackoverflow`, `sonarcloud`, `sonatype`).
 - Kit-declared services require a credential binding (domain allowlist) in `~/.config/sbx/credentials.yaml` (Windows: `%APPDATA%\sbx\credentials.yaml`) or interactive confirmation on first start.
 - The descriptor declares `credentials[]` (`name`, `proxyManaged: true`, `inject`); the sandbox only gets the `proxy-managed` sentinel; the proxy injects the real value.
 - Details: [Authentication and Secrets](../operations/auth-secrets.md).

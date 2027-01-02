@@ -30,7 +30,7 @@ ARG MAMMOUTH_VERSION=1.18.31.2
 # The base image runs as the unprivileged `agent` user; installs need root.
 USER root
 
-# Kit content: config (mammouth/, sandbox-kit/, git hooks), scripts, offline docs.
+# Kit content: config (mammouth/, sandbox-kit/, git hooks), scripts, CLI reference.
 COPY --chown=agent:agent files/home/ /home/agent/
 
 # Root-level installer scripts (executed below from /tmp).
@@ -152,7 +152,7 @@ RUN runuser -u agent -- env HOME=/home/agent sh -c '\
 # on the very first start (the entrypoint re-runs the seed anyway).
 RUN runuser -u agent -- env HOME=/home/agent python3 /usr/local/bin/seed-mammouth-model-favorites.py
 
-# Agent-user tooling (skills, Claude statusline, repsy docs) as uid 1000 / `agent`.
+# Agent-user tooling (skills, Claude statusline) as uid 1000 / `agent`.
 RUN runuser -u agent -- env HOME=/home/agent bash /tmp/kit/install-tooling-user.sh
 
 RUN rm -rf /tmp/kit

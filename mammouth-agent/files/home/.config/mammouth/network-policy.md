@@ -66,6 +66,7 @@ ports on that host; `host:443` is HTTPS-only.
 - `docs.cloud.google.com:443`
 - `docs.mistral.ai:443`
 - `docs.operaton.org:443`
+- `docs.repsy.io:443`
 - `download.docker.com:443`
 - `files.pythonhosted.org:443`
 - `get.helm.sh:443`

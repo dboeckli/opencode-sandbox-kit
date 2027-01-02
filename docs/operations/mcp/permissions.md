@@ -5,11 +5,10 @@ The IntelliJ MCP server runs on the Windows host and is delivered into the sandb
 (documented path, Issue #57): register once with `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
 (SSRF guard blocks loopback; `/stream` = Streamable HTTP, not `/sse`), then set
 `--static-mcp idea` when creating (or `sbx mcp load idea --sandbox` into a running sandbox). The agent configs contain
-**no** direct `mcp.idea` configuration — the gateway connection (`mcp-gateway`) is created automatically by `sbx` only for
-its **supported agents** (OpenCode: `~/.config/opencode/opencode.json`, Claude Code: `~/.claude.json`).
-**Mammouth** is not an sbx integration and brings the `mcp` block along itself
-(`mammouth-agent/files/home/.config/mammouth/opencode.jsonc`, Issue #139), **Mistral Vibe** similarly in
-`~/.vibe/config.toml`. Tool prefixes:
+**no** direct `mcp.idea` configuration — the gateway connection (`mcp-gateway`) is declared by every kit itself
+(OpenCode v3/OpenCode 2: `~/.config/opencode/opencode.jsonc`, Claude Code: `~/.claude.json` via `claude-config.py`,
+Mammouth: `~/.config/mammouth/opencode.jsonc`, Mistral Vibe: `~/.vibe/config.toml`, Pi: `~/.pi/agent/mcp.json`).
+Tool prefixes:
 `mcp-gateway_<tool>` (OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe) or `mcp__mcp-gateway__<tool>` (Claude Code)
 and `mcp__mcp_gateway__<tool>` (Pi) — the former direct
 `idea_`/`mcp__idea__` prefix no longer exists.
@@ -75,7 +74,7 @@ The config exists per agent location:
   K8s/Docker MCP server runs in full scope (`read_only = false`) — the policy limits the agent.
   > **Production no-go:** `denied_resources` for `Secret` is deliberately disabled in the host config
   > (otherwise the `helm` toolset breaks). As a result, `resources_get`/`resources_list` can read cluster secrets
-  > incl. `.data` — development clusters only: `docs/operations/mcp/kubernetes-mcp-server.md#sicherheit-kurz`.
+  > incl. `.data` — development clusters only: `docs/operations/mcp/kubernetes-mcp-server.md#security-in-brief`.
 **MCP permission policy (one source)**: The permissions of all six kits are generated from the canonical
 `tools/mcp-curator/permissions.yaml` — agent-neutral tool globs, `default: deny`, last matching rule
 wins. `tools/mcp-curator/gen-mcp-permissions.py --generate` writes the six agent configs from it; `--check`
@@ -90,7 +89,7 @@ are in the generated report `docs/operations/mcp/permissions-report.md` — new 
 > `mcp.idea` configuration. Details/verification: Issue #57.
 
 > **Model picker favorites:** OpenCode has no config for groups/order — the sections are fixed (Favorites → Recent → Provider). The kit seeds `~/.local/state/opencode/model.json` (entrypoint + image build) so that the directly connected models appear at the top as **Favorites** (`ctrl+f` toggles; existing favorites/order are not overwritten, seed models removed via `ctrl+f` are re-added on the next start). Applies to the `opencode-v3-agent` kit (`~/.local/state/opencode/model.json`) and the `mammouth-agent` kit (`~/.local/state/mammouth/model.json`; Mammouth is an OpenCode fork with the same `{recent,favorite,variant}` schema).
-> **Ordering (Mammouth):** `setup.startup` runs **after** the sandbox entrypoint — Mammouth reads `model.json` at TUI start and writes the in-memory state (without the too-late seeded favorites) back on the first model/variant switch. Therefore, in the agent kit, the seed runs **in the entrypoint** (`mammouth-entrypoint` → `seed-mammouth-model-favorites.py`, idempotent, fallback to `mammouth` for old images) and additionally at image build; the `setup.startup` hook remains for existing sandboxes. Seeding afterwards while the TUI is running shows no favorites — restart Mammouth.
+> **Ordering (Mammouth):** lifecycle `startup` runs **after** the sandbox entrypoint — Mammouth reads `model.json` at TUI start and writes the in-memory state (without the too-late seeded favorites) back on the first model/variant switch. Therefore, in the agent kit, the seed runs **in the entrypoint** (`mammouth-entrypoint` → `seed-mammouth-model-favorites.py`, idempotent, fallback to `mammouth` for old images) and additionally at image build. Seeding afterwards while the TUI is running shows no favorites — restart Mammouth.
 >
 > **Changes to `opencode.jsonc`/plugins are loaded at startup (no hot reload)** — restart
 > opencode/mammouth after changes.
