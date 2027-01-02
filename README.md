@@ -21,13 +21,30 @@ Six agent kits: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral 
 flowchart LR
     subgraph HOST["Host (Windows — Docker Desktop)"]
         direction LR
-        Src["📜 permissions.yaml\n(Single Source of Truth)"]
+        subgraph GEN["Sources & generators (repo / CI)"]
+            direction LR
+            Perm["📜 tools/mcp-curator/permissions.yaml"]
+            CtxSrc["📝 tools/context-src/"]
+            Desc["📜 Kit descriptors"]
+            SbxPin["📌 sbx CLI pin"]
+            G1["gen-mcp-permissions.py"]
+            G2["gen-kit-context.py"]
+            G3["gen-network-policy-md.py"]
+            G4["regenerate-sbx-doc.py"]
+            Perm --> G1
+            CtxSrc --> G2
+            Desc --> G3
+            SbxPin --> G4
+        end
 
         subgraph SB["Sandbox (MicroVM)"]
             direction LR
             Agent["🤖 Agent\nOpenCode · OpenCode 2 · Claude\nMammouth · Vibe · Pi"]
             Curator["🧭 MCP Curation Proxy\n127.0.0.1:7337\n• default / lazy / never\n• allow / ask / deny"]
             Policy["📜 mcp-policy.json"]
+            NetPol["📜 network-policy.md"]
+            CTX["📝 context.md\n(agent-context)"]
+            CLIDoc["📝 sbx-cli.md"]
             Agent -->|"MCP (Streamable HTTP)"| Curator
             Policy -.->|"catalog + policy"| Curator
         end
@@ -38,14 +55,16 @@ flowchart LR
         DOCK["🐳 Docker MCP"]
         BROWSER["🌐 Browser MCP\n(Playwright · Firefox)"]
 
+        G1 -->|"policy + configs"| Policy
+        G1 -->|"generates"| Agent
+        G2 -->|"generates"| CTX
+        G3 -->|"generates"| NetPol
+        G4 -->|"generates"| CLIDoc
         Curator -->|"tools/list · tools/call"| GW
         GW --> IDEA
         GW --> K8S
         GW --> DOCK
         GW --> BROWSER
-
-        Src -->|"gen-mcp-permissions.py"| Policy
-        Src -->|"generates"| Agent
     end
 ```
 
