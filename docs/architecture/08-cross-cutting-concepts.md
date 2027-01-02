@@ -39,4 +39,4 @@ Descriptors declare `com.docker.sandbox/git-identity@1` (`optional: true`): sbx 
 
 Lifecycle startup imports the proxy CA into JDK `cacerts`, writes `~/.m2/settings.xml` with a `<proxies>` block and the `github` server (missing settings are configured for GitHub Packages Maven), and detects an optional read-only host Maven cache mount as a `file://` repository profile. Application builds must route through the proxy for credential injection to apply.
 
-Curator profiles, policy flow and the trust-boundary diagram: [Architecture overview](../../README.md#architecture-overview).
+Curator profiles, policy flow and the trust-boundary diagram: [Architecture overview](README.md#overview) (diagram in the [README](../../README.md#architecture-overview)).
