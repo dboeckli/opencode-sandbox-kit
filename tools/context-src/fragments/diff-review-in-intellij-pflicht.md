@@ -1,9 +1,9 @@
-## Diff-Review in IntelliJ (Pflicht)
+## Diff-Review in IntelliJ (mandatory)
 
-Nach Änderungen **nur** den Diff als **Patch-Datei** in IntelliJ öffnen — die einzelnen geänderten Dateien
-werden nicht mehr zusätzlich geöffnet (der MCP-Server hat kein Diff-Tool; `mcp-gateway_open_file_in_editor`
-auf eine `.patch`-Datei liefert den Diff-View):
+After changes, open **only** the diff as a **patch file** in IntelliJ — the individual changed files
+are no longer opened additionally (the MCP server has no diff tool; `mcp-gateway_open_file_in_editor`
+on a `.patch` file provides the diff view):
 
-- Verzeichnis `target/review/` im Projekt (liegt unter dem gitignorierten `target/`).
-- `mkdir -p target/review && git diff <base> > target/review/changes.patch` (`<base>` z. B. `master...HEAD`, sonst `git diff`/`git diff HEAD`).
-- Danach **nur** `target/review/changes.patch` mit `mcp-gateway_open_file_in_editor` oeffnen.
+- Directory `target/review/` in the project (located under the gitignored `target/`).
+- `mkdir -p target/review && git diff <base> > target/review/changes.patch` (`<base>` e.g. `master...HEAD`, otherwise `git diff`/`git diff HEAD`).
+- Afterwards open **only** `target/review/changes.patch` with `mcp-gateway_open_file_in_editor`.

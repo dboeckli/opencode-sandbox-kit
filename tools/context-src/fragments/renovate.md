@@ -1,3 +1,3 @@
 ## Renovate
 
-Renovate (inkl. `renovate-config-validator`) via npm global installiert. Config validieren: `renovate-config-validator .github/renovate.json`.
+Renovate (incl. `renovate-config-validator`) installed via global npm install. Validate config: `renovate-config-validator .github/renovate.json`.

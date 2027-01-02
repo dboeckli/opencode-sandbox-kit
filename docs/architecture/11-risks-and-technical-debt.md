@@ -19,6 +19,6 @@
 - **Kit always-loaded profiles** (`*/files/home/**/AGENTS.md`/`CLAUDE.md`) are near-duplicate hand-maintained files; a generator is a follow-up candidate.
 - **Link check coverage** currently checks inline markdown links only and only in `--validate-only`; CI coverage and generator checks are planned (#351).
 - **Manual steps** remain for host MCP server registration, secret registration, and host-side image publishes.
-- **Doc language mix**: German legacy docs and English structure coexist until bilingual docs are decided (Issue #261).
+- **Docs language**: documentation and agent instructions are English-only (Issue #261); no German copies are maintained.
 
 See also [mcp-gateway-security.md](../operations/mcp/mcp-gateway-security.md), [troubleshooting.md](../operations/troubleshooting.md).

@@ -1,11 +1,11 @@
-## Sonatype Central Portal (Deployment-Status)
+## Sonatype Central Portal (deployment status)
 
-Die Central Portal API (`https://central.sonatype.com`) und das Legacy-Nexus
-(`https://oss.sonatype.org`) sind aus der Sandbox erreichbar (allow-list). Der User Token
-(**Base64** aus `username:password`, erzeugen unter https://central.sonatype.com/account) wird
-proxy-managed als `SONATYPE_TOKEN` gesetzt (`echo $SONATYPE_TOKEN` zeigt `proxy-managed`).
-Registrieren via `sbx secret set sonatype`; das Credential-Binding fuer `central.sonatype.com`
-und `oss.sonatype.org` ist noetig. Der Proxy injiziert `Authorization: Bearer`.
+The Central Portal API (`https://central.sonatype.com`) and Legacy Nexus
+(`https://oss.sonatype.org`) are reachable from the sandbox (allow-list). The user token
+(**Base64** of `username:password`, create at https://central.sonatype.com/account) is
+set proxy-managed as `SONATYPE_TOKEN` (`echo $SONATYPE_TOKEN` shows `proxy-managed`).
+Register via `sbx secret set sonatype`; the credential binding for `central.sonatype.com`
+and `oss.sonatype.org` is required. The proxy injects `Authorization: Bearer`.
 
 ```bash
 curl -s -H "Authorization: Bearer $SONATYPE_TOKEN" \

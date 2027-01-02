@@ -1,20 +1,20 @@
-## Stack Overflow API (optionale Fallback-Quelle)
+## Stack Overflow API (optional fallback source)
 
-Stack Overflow ist die **letzte Quelle** in der Abfragehierarchie (SO-1). Sie wird **nie** über
-`websearch`/`webfetch` genutzt (SO-3) — nur als direkter API-Call gegen `api.stackexchange.com`.
+Stack Overflow is the **last source** in the lookup hierarchy (SO-1). It is **never** used via
+`websearch`/`webfetch` (SO-3) — only as a direct API call against `api.stackexchange.com`.
 
-Auslöser (SO-4) sind konkrete Fehlermuster bei **leerem Context7-Ergebnis** (und anderen
-Quellen): Exception-Stacktraces, Build-Fehler, Plugin-Konflikte.
+Triggers (SO-4) are concrete error patterns with an **empty Context7 result** (and other
+sources): exception stack traces, build failures, plugin conflicts.
 
-Die KI fragt den Benutzer **vor jedem API-Call explizit um Erlaubnis** (SO-2):
+Before **every API call**, the AI explicitly asks the user for permission (SO-2):
 
-> «Context7 liefert keine Ergebnisse. Darf ich Stack Overflow durchsuchen?»
+> "Context7 returns no results. May I search Stack Overflow?"
 
-Erst nach Zustimmung erfolgt der Call, z. B.
+The call happens only after consent, e.g.
 `curl "https://api.stackexchange.com/2.3/search?site=stackoverflow" -H "Authorization: Bearer $STACKOVERFLOW_API_KEY"`.
-Doku zur API: **lokal in `~/stackexchange-api.md`** (kompakte Endpoint-Tabelle, generische
-Parameter, API-Version `api_revision`) — offline, spart Kontext. Detail-Doku (alle Parameter je
-Methode) in `~/stackexchange-api-detail.md` nur bei Bedarf lesen; die Website
-https://api.stackexchange.com/docs nur noch bei Unklarheiten abrufen.
-Ohne registriertes Secret (`sbx secret set stackoverflow`) oder ohne Zustimmung wird der Call
-nicht ausgeführt.
+API docs: **locally in `~/stackexchange-api.md`** (compact endpoint table, generic
+parameters, API version `api_revision`) — offline, saves context. Read detailed docs (all parameters per
+method) in `~/stackexchange-api-detail.md` only when needed; fetch the website
+https://api.stackexchange.com/docs only when anything is unclear.
+Without a registered secret (`sbx secret set stackoverflow`) or without consent, the call
+is not executed.

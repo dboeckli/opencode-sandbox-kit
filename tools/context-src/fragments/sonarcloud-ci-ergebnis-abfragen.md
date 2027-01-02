@@ -1,13 +1,13 @@
-## SonarCloud (CI-Ergebnis-Abfragen)
+## SonarCloud (CI result queries)
 
-Die SonarCloud-Web-API (`https://sonarcloud.io`) ist aus der Sandbox erreichbar (allow-list).
-Der API-Token wird proxy-managed als `SONAR_TOKEN` gesetzt (Platzhalter `proxy-managed`;
-`echo $SONAR_TOKEN` zeigt nie den echten Key). Token anlegen unter
-https://sonarcloud.io/account/security, registrieren via `sbx secret set sonarcloud`.
-Der Proxy injiziert `Authorization: Bearer` bei Requests an `sonarcloud.io`. Es laeuft **kein**
-`sonar-scanner` in der Sandbox — nur Ergebnis-Abfrage; Scans bleiben in der CI.
+The SonarCloud web API (`https://sonarcloud.io`) is reachable from the sandbox (allow-list).
+The API token is set proxy-managed as `SONAR_TOKEN` (placeholder `proxy-managed`;
+`echo $SONAR_TOKEN` never shows the real key). Create a token at
+https://sonarcloud.io/account/security, register via `sbx secret set sonarcloud`.
+The proxy injects `Authorization: Bearer` on requests to `sonarcloud.io`. **No**
+`sonar-scanner` runs in the sandbox — result queries only; scans stay in CI.
 
-Beispiele (`<key>` = SonarCloud-Projekt-Key, z. B. `dboeckli_rest-mvc`):
+Examples (`<key>` = SonarCloud project key, e.g. `dboeckli_rest-mvc`):
 
 ```bash
 curl -s -H "Authorization: Bearer $SONAR_TOKEN" \
