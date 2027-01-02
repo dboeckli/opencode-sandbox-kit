@@ -71,7 +71,7 @@ curl -fsSL https://code.mammouth.ai/install.sh | VERSION=1.18.31.2 bash
 
 **Update/Uninstall:** `mammouth upgrade` bzw. `mammouth uninstall`.
 
-> **Auth / Secret / Verifikation:** siehe [`INSTALL.md`](auth-secrets.md) — API-Key, `sbx secret set mammouth`, Platzhalter-Check.
+> **Auth / Secret / Verifikation:** siehe [Authentication and Secrets](auth-secrets.md) — API-Key, `sbx secret set mammouth`, Platzhalter-Check.
 
 ### Mistral Vibe Agent-Kit
 
@@ -147,7 +147,7 @@ PyPI `mistral-vibe`). Da `sbx` keinen eingebauten `mistral-vibe`-Agenten kennt u
 > Voraussetzung: `docker` (Docker Desktop) mit `docker login` (Push nach Docker Hub). Der Vibe-Pin und
 > `args.version.default` im Descriptor werden per Renovate (PyPI `mistral-vibe`) gemeinsam aktualisiert.
 
-> **Auth / Secret / Verifikation:** siehe [`INSTALL.md`](auth-secrets.md#mistral-authentication) — `sbx secret set mistral`, Platzhalter-Check.
+> **Auth / Secret / Verifikation:** siehe [Authentication and Secrets](auth-secrets.md#mistral-authentication) — `sbx secret set mistral`, Platzhalter-Check.
 
 
 ### Pi Coding Agent kit

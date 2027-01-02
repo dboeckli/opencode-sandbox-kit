@@ -52,7 +52,7 @@ Die Settings gelten sofort für laufende Sandboxes (kein Recreate). Verifikation
 
 Quelle der Wahrheit: `opencode-v3-agent/files/home/.local/bin/install-tooling.sh` + `install-tooling-user.sh`
 (identische Kopien in allen Kits; Drift-Check via `local-test-kits.py --validate-only`).
-Doku-Tabellen: `AGENTS.md` → "Tools installed by the kit", `README.md` → Tool-Tabelle.
+Tool table: [tooling.md](tooling.md).
 
 ### Root-Tooling (`install-tooling.sh`, Setup-Install)
 

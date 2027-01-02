@@ -84,6 +84,12 @@ Sandboxes nach dem Test behalten:
 python local-test/local-test-kits.py --keep
 ```
 
+CI mode (fake API keys, no real Mammouth/Mistral API call — only proxy env wiring; used by `.github/workflows/e2e.yml`):
+
+```bash
+python local-test/local-test-kits.py --ci
+```
+
 Nur Kit-Validierung, keine Sandboxes:
 
 ```bash
@@ -156,7 +162,7 @@ Die Tests laufen zusätzlich automatisiert in GitHub Actions (`.github/workflows
 > dokumentierte Version mit dem gepinnten `SBX_VERSION` und schlägt fehl bei Abweichung
 > (inkl. Hinweis aufs Regen-Skript).
 >
-> `--validate-only` prüft zusätzlich die **CLI-Pins**: `OPENCODE_VERSION` (npm `opencode-ai`, 1.x), `OPENCODE2_VERSION` (npm `@opencode/cli`, 2.x) und
+> `--validate-only` validates all kits via the kit builder (`sbx kit validate ./<kit>/` without `--offline`, builder sandbox `sbx-kit-builder`, offline-probe fallback) and runs the drift/pin/generator/link checks. It additionally checks the **CLI pins**: `OPENCODE_VERSION` (npm `opencode-ai`, 1.x), `OPENCODE2_VERSION` (npm `@opencode/cli`, 2.x) und
 > `CLAUDE_VERSION` (npm `@anthropic-ai/claude-code`) direkt am jeweiligen Dockerfile-`ARG` (Single Source of Truth, Issue #184; keine Konstanten/Workflow-Variablen mehr); die gemeinsame Basis der
 > Custom-Workload-Kits (`docker.io/sbx/shell-docker-image`) wird gegen die erwartete Docker-verwaltete Basis
 > geprüft (Konstante `SHELL_BASE_IMAGE_EXPECTED` und die Doku-Digests werden per Renovate-Custom-Manager im selben

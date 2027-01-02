@@ -2,8 +2,7 @@
 
 
 Setup für das opencode-sandbox-kit (OpenCode / OpenCode 2 / Claude Code / Mammouth Code / Mistral Vibe / Pi in Docker-Sandboxes).
-Ausführliche Doku: [`README.md`](../../README.md) (Architektur, Kits, Auth-Details),
-[`docs/operations/prerequisites.md`](prerequisites.md) (kompakte Gesamtübersicht), [`AGENTS.md`](../../AGENTS.md) (alle Befehle).
+Related docs: [prerequisites.md](prerequisites.md), [auth-secrets.md](auth-secrets.md), [development.md](development.md), [testing.md](testing.md).
 
 ## 1. Voraussetzungen (Windows-Host)
 
@@ -195,148 +194,18 @@ verfügbar sind. Sind nur `code-mode`/`execute_tool`/`mcp-exec` sichtbar → Rou
 
 ## Commands
 
-
-- `python local-test/local-test-kits.py --validate-only` — validate all kits (v3 via kit builder); run it after every change and report the output as evidence before committing
-- `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check` — einmalig (IntelliJ MCP auf dem Host registrieren; Voraussetzung für `--static-mcp idea`, siehe Abschnitt "IntelliJ MCP")
-- `sbx mcp add k8s …` / `sbx mcp add docker …` / `sbx mcp add browser …` — einmalig (host-seitigen Kubernetes-, lokalen Docker- bzw. Browser-MCP-Server (Playwright, Firefox) am sbx MCP Gateway registrieren; Voraussetzung für `--static-mcp …k8s…`/`…docker…`/`…browser…`, siehe `docs/operations/mcp/kubernetes-mcp-server.md`, `docs/operations/mcp/docker-mcp-server.md` bzw. `docs/operations/mcp/browser-mcp-server.md`)
-- Test the OpenCode v3 workload (Kit-Spec v3, eigenes Image `docker.io/domboeckli/sbx-opencode`): Image bauen (Run-Config `build-and-publish-opencode-v3-image`, Tag `:local`) oder direkt aus dem Verzeichnis starten:
-  ```powershell
-  sbx run ./opencode-v3-agent/ `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Test the OpenCode 2 workload (Kit-Spec v3, eigenes Image `docker.io/domboeckli/sbx-opencode2`, Issue #266): Image bauen (Run-Config `build-and-publish-opencode2-image`, Tag `:local`) oder direkt aus dem Verzeichnis starten:
-  ```powershell
-  sbx run ./opencode2-v3-agent/ `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Test the Claude Code v3 workload (Kit-Spec v3, eigenes Image `docker.io/domboeckli/sbx-claude`): Image bauen (Run-Config `build-and-publish-claude-v3-image`, Tag `:local`) oder direkt aus dem Verzeichnis starten:
-  ```powershell
-  sbx run ./claude-v3-agent/ `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Run the dedicated Mammouth agent kit (v3 workload, entrypoint `mammouth-entrypoint` — seedet die Model-Picker-Favoriten vor dem TUI-Start, dann `exec mammouth`; eigenes Image `docker.io/domboeckli/sbx-mammouth`, Tooling + CLI vorgebacken — kein `--template`). Für die lokale Entwicklung `:local` verwenden (vorher Run-Config `build-and-publish-mammouth-image`); Release via `build-and-publish-mammouth-image.yml` (`workflow_dispatch`/Push auf `master`):
-  ```powershell
-  sbx run docker.io/domboeckli/sbx-mammouth:local `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Run the dedicated Mistral Vibe agent kit (v3 workload; eigenes gepinntes Image `docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>`, Descriptor + Dockerfile — kein `--template` nötig). Für die lokale Entwicklung `:local` verwenden (vorher Run-Config `build-and-publish-mistral-vibe-image`); Release-Image via `build-and-publish-mistral-vibe-image.yml` (`workflow_dispatch`/Push auf `master`):
-  ```powershell
-  sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Run the dedicated Pi agent kit (Kit-Spec v3, `kind: workload`; eigenes Image `docker.io/domboeckli/sbx-pi-agent:<pi-version>`, Descriptor + Dockerfile, Entrypoint `pi` — kein `--template`, kein `--kit-arg`). Für die lokale Entwicklung `:local` verwenden (vorher Run-Config `build-and-publish-pi-image`); Release-Image via `build-and-publish-pi-image.yml` (`workflow_dispatch`/Push auf `master`). Alternativ baut `sbx` direkt aus dem Verzeichnis:
-  ```powershell
-  sbx run ./pi-agent/ `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Run the OpenCode v3 workload from a published registry image:
-  ```powershell
-  sbx run docker.io/domboeckli/sbx-opencode:latest `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Run the OpenCode 2 workload from a published registry image:
-  ```powershell
-  sbx run docker.io/domboeckli/sbx-opencode2:latest `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser
-  ```
-- Use the kit with another project:
-  ```powershell
-  sbx run ./opencode-v3-agent/ `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser `
-      "C:\development\projects\spring-6-reactive"
-  ```
-- Kubernetes- + Host-Docker-Support + Maven-Host-Cache: Kubernetes über den host-seitigen Kubernetes-MCP-Server und Host-Docker über den lokalen Docker-MCP-Server (`--static-mcp idea,k8s,docker,browser`, kein kubeconfig-Mount, kein offener `2375`-Port) und Host-Maven-Repo (read-only) mounten (kubectl/helm im Sandbox-Cluster; Maven nutzt den lokalen Cache, Issue #87):
-  ```powershell
-  sbx run ./opencode-v3-agent/ `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser `
-      . `
-      "C:\development\maven-repo:ro"
-  ```
-- Kubernetes- + Host-Docker-Support (Claude Code v3):
-  ```powershell
-  sbx run ./claude-v3-agent/ `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser `
-      . `
-      "C:\development\maven-repo:ro"
-  ```
-- Kubernetes- + Host-Docker-Support (Mammouth Code):
-  ```powershell
-  sbx run docker.io/domboeckli/sbx-mammouth:local `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser `
-      . `
-      "C:\development\maven-repo:ro"
-  ```
-- Kubernetes- + Host-Docker-Support (Mistral Vibe):
-  ```powershell
-  sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
-      --skills=off `
-      --static-mcp idea,k8s,docker,browser `
-      . `
-      "C:\development\maven-repo:ro"
-  ```
-- `sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"` — allow GitHub as kit source (required once before remote Git)
-- `--skills=off` gehört in **jedes** `sbx run`/`sbx create`: der Host-Shared-Skills-Store wird nicht gemountet (Trust Boundary); die Kit-Skills kommen aus `dboeckli/ai-agent-skills`, nicht vom Host. Nur bei Sandbox-Erstellung wirksam — bestehende Sandbox neu erstellen. Doku: https://docs.docker.com/sandboxes-cli/workflows/agent-skills/
-- ctx7 ist im Kit-Image eingebacken (`npm install -g ctx7` im Dockerfile); `npx ctx7 setup --opencode` konfiguriert nur ctx7 für OpenCode (nicht Teil des Kits)
-- `npx ctx7 docs /docker/docs <query>` — sbx CLI / sandbox documentation (ctx7 library ID: `/docker/docs`; deckt Commands/Flags + Manuels ab — inkl. generierter CLI-Referenz `data/sbx_cli/*.yaml` —, indexiert aber den Docs-`main`-Branch statt unseres Pins; `/docker/sbx-releases` liefert nur Installation/Releases. Exakte `--help`-Dumps der gepinnten Version: `~/sbx-cli.md`)
-- `python local-test/local-test-kits.py` — automate the 6 scenarios (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi): validate kits, check secrets, create sandboxes, run startup checks (**inkl. MCP-Client-Verdrahtung pro Sandbox**: `mcp-client` + `mcp-tools` via `MCP_CHECK_DEEP=1`), remove sandboxes (`--keep` to keep them)
-- `python local-test/local-test-kits.py --ci` — CI mode (used by GitHub Actions `.github/workflows/e2e.yml`): fake API keys, no real mammouth/mistral API call (only proxy env wiring)
-- `python local-test/local-test-kits.py --validate-only` — only `sbx kit validate` (all kits), no secrets check; v3 kits are always validated through the kit builder (also in full runs; `--skip-v3-builder` falls back to the offline probe for CI scenario runs) (`sbx kit validate ./<kit>/` without `--offline`, builder sandbox `sbx-kit-builder`; falls back to the offline probe with a warning when Docker/KVM is unavailable). No sandbox start (default is starting the sandboxes); includes the Stack Exchange + sbx CLI offline-doc update checks, the install-script sync check, die **Pin-Checks** (`OPENCODE_VERSION` [OpenCode-CLI, npm `opencode-ai`, 1.x], `OPENCODE2_VERSION` [npm `@opencode/cli`, 2.x] und `CLAUDE_VERSION` [Claude-CLI, npm `@anthropic-ai/claude-code`] direkt am Kit-Dockerfile-`ARG` — Single Source of Truth, Issue #184, keine Duplikate in Workflows/`local-test-kits.py`; Basis aller Custom-Workload-Kits = Docker-verwaltete `docker.io/sbx/shell-docker-image`, Issue #254), den **OpenCode-v3/Mammouth Plugin-Dependency-Checks** (exakte Pins + Lockfile + `npm ci`-Preinstall, Issues #290/#306; OpenCode 2: kein `package.json`/`node_modules` als Bootstrap-Guard, Issue #306), den **Mammouth-CLI-Versions-Check** (Pin vs. latest GitHub-Release `mammouth-ai/code`), den **Mistral-Vibe-Versions-Check** (Dockerfile-Pin + spec-Image-Tag + gemeinsame Custom-Workload-Basis vs. latest PyPI `mistral-vibe`), den **Docker-MCP-Server-Versions-Check** (Pin PyPI `mcp-server-docker-dboeckli==<v>` in `docs/operations/mcp/docker-mcp-server.md` vs. latest PyPI-Version, Issue #250/#286), den **Bruno-CLI-Versions-Check** (Pin `@usebruno/cli@<v>` in allen Kit-Dockerfiles, Drift-Check + latest npm), den **MCP-Inspector-Versions-Check** (`@modelcontextprotocol/inspector@<v>`, Issue #231, gleiches Muster), den **Pi-Versions-Check** (Descriptor/Dockerfile-Pin + gemeinsame Custom-Workload-Basis vs. latest npm `@earendil-works/pi-coding-agent`) und den **Node-Baseline-Check** (Issue #138: prüft per Docker best-effort die Node-Version der Basis `docker.io/sbx/shell-docker-image`; warnt, sobald sie ≥ 24 sind → dann `install-tooling.sh node` + `nodejs.org`-Allowlist entfernen)
-- `python local-test/regenerate-sbx-doc.py [<version>]` — regenerate `opencode-v3-agent/files/home/sbx-cli.md` (all `--help` outputs) from the pinned `docker/sbx-releases` release binary and sync all six kit copies (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi) (default: `SBX_VERSION` from `.github/workflows/validate.yml`; pass an explicit release tag to override). `local-test-kits.py --validate-only` fails when the documented version diverges from the (Renovate-managed) pin and tells you to run this script
-
-
+- Local kit development (`sbx run ./<kit>/`, `:local` images, run configurations): [development.md](development.md).
+- Validation, local-test automation and IntelliJ run configurations: [testing.md](testing.md).
+- Host MCP server registration (`sbx mcp add idea|k8s|docker|browser`): [Host MCP Servers](mcp/README.md).
+- `sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"` — allow registry/GitHub as kit source (required once before registry images; see step 4).
+- `--skills=off` belongs in **every** `sbx run`/`sbx create`: the host shared-skills store is not mounted (trust boundary); kit skills come from `dboeckli/ai-agent-skills`, not the host. Only effective at sandbox creation — recreate existing sandboxes. Docs: https://docs.docker.com/sandboxes-cli/workflows/agent-skills/
+- ctx7 is baked into the kit image (`npm install -g ctx7` in the Dockerfile); `npx ctx7 setup --opencode` configures ctx7 for OpenCode only (not part of the kit).
+- `npx ctx7 docs /docker/docs <query>` — sbx CLI/sandbox documentation (ctx7 library ID `/docker/docs`; covers commands/flags and manuals incl. the generated CLI reference `data/sbx_cli/*.yaml`, but indexes the docs `main` branch instead of our pin; `/docker/sbx-releases` only has installation/releases). Exact `--help` dumps of the pinned version: `~/sbx-cli.md`.
 
 ## Image versions and WSL
 
-
-Published release images: see [README Quickstart](../../README.md#quickstart). Image/version details: [images.md](images.md).
-
-### CLI-Versionen & Tooling-Image-Tags (gepinnt, Renovate-managed)
-
-Alle Kits nutzen die von Docker verwaltete `docker.io/sbx/shell-docker-image`-Basis und pinnen ihre jeweilige
-CLI — **`OPENCODE_VERSION`** (npm `opencode-ai`, bewusst 1.x), **`OPENCODE2_VERSION`** (npm `@opencode/cli`, bewusst 2.x), **`CLAUDE_VERSION`** (npm `@anthropic-ai/claude-code`),
-`MAMMOUTH_VERSION`, `VIBE_VERSION`, `PI_VERSION` — Renovate-managed:
-
-- **OpenCode v3**: `docker.io/domboeckli/sbx-opencode:<tag>` — v3-Workload-Image (Basis `docker.io/sbx/shell-docker-image` + Tooling + Config), `<tag>` = OpenCode-CLI-Version (`OPENCODE_VERSION`)
-- **OpenCode 2**: `docker.io/domboeckli/sbx-opencode2:<tag>` — v3-Workload-Image (Basis + Tooling + V2-Config/Plugins), `<tag>` = OpenCode-2-CLI-Version (`OPENCODE2_VERSION`)
-- **Claude Code v3**: `docker.io/domboeckli/sbx-claude:<tag>` — v3-Workload-Image (Basis + Tooling + Config), Tag = Claude-CLI-Version (`CLAUDE_VERSION`)
-- **Mammouth**: `docker.io/domboeckli/sbx-mammouth:<tag>` — v3-Workload, baut auf `docker.io/sbx/shell-docker-image` auf (Tooling **+ Mammouth-CLI** vorgebacken)
-- **Mistral Vibe**: `docker.io/domboeckli/sbx-mistral-vibe:<tag>` — eigenes Image, baut auf `docker.io/sbx/shell-docker-image` auf (`<tag>` = Vibe-Version)
-- **Pi**: `docker.io/domboeckli/sbx-pi-agent:<tag>` — v3-Workload (Descriptor + Dockerfile), baut auf `docker.io/sbx/shell-docker-image` auf (schmale Shell-Basis; `<tag>` = Pi-Version)
-
-Die CLI-Pins (`OPENCODE_VERSION`/`OPENCODE2_VERSION`/`CLAUDE_VERSION`) haben ihre **einzige Quelle im jeweiligen Kit-Dockerfile** (`ARG`, Renovate-managed; Issue #184): CI und Tests lesen die Version von dort, Duplikate in den Workflows oder in `local-test-kits.py` gibt es nicht mehr. Die
-Basis aller Custom-Workload-Kits (OpenCode v3, OpenCode 2, Claude v3, Mammouth, Mistral Vibe, Pi) ist bewusst die von Docker
-empfohlene, nightly neu gebaute `docker.io/sbx/shell-docker-image` (datierter Tag + Digest gepinnt — Renovate aktualisiert beides, wenn das Nightly weiterzieht; der datierte Tag zeigt das Build-Datum im PR).
-`python local-test/local-test-kits.py --validate-only` **warnt** (gelb) bei neueren Docker-Hub-/npm-Versionen und
-schlägt bei Drift der geteilten Tooling-/Basis-Pins fehl.
-
-**Image-Tags** — Schema für alle Agent-Images; `<version>` = `OPENCODE_VERSION` (OpenCode v3) bzw. `OPENCODE2_VERSION` (OpenCode 2)
-bzw. `CLAUDE_VERSION` (Claude v3) bzw. die Agent-Version (Mammouth/Mistral Vibe/Pi), `<branch-slug>` = Branch-Name
-(lowercase), `<timestamp>` = UTC `YYYYMMDDHHMMSS`:
-
-| Kontext | Tag(s) / Registry-Push |
-|---------|--------|
-| Lokal (Run-Config `build-and-publish-<name>-image`) | baut **und pusht**: `<version>-<branch-slug>.<timestamp>` + `:local` |
-| master/main (CI) | baut **und pusht**: `<version>` + `:latest` |
-| Feature-Branch, **manuell** (`workflow_dispatch` von `build-and-publish-<name>-image`; Input `push`, Default `true`) | baut **und pusht**: `<version>-<branch-slug>.<timestamp>` + `<branch-slug>` (mit `push: false` nur Build) |
-| Feature-Branch, **automatisch** (`e2e.yml` bei Push) | **nur Build, kein Push** (`push: false`) — das e2e-Szenario nutzt das lokal gebaute Image |
-| Pull Request | **kein Image-Build** — PRs triggern nur `validate.yml` (`e2e.yml` hat keinen `pull_request`-Trigger) |
-
-Die Images müssen vor dem ersten Start **publiziert** sein — CI via `.github/workflows/build-and-publish-<name>-image.yml`
-(`workflow_dispatch`/Push auf `master`), lokal via Run-Config `build-and-publish-<name>-image`. Für die **lokale
-Entwicklung** daher `:local` verwenden (siehe [development.md](development.md)); für Remote-Bezug `:latest`. Details: `AGENTS.md`
-→ "Image-Versionierung (Tooling-/Agent-Images)".
+- Published release images and start commands: [README Quickstart](../../README.md#quickstart).
+- Image tags, CLI pins and registry details: [images.md](images.md).
 
 ### Ubuntu-WSL
 
@@ -346,64 +215,14 @@ Windows-Pfade im WSL-Format (`/mnt/c/...`) verwenden; ins Projekt wechseln (wird
 cd /mnt/c/development/projects/spring-6-reactive
 ```
 
-**OpenCode v3** (v3-Workload, Release-Image):
+Use the same six release-image commands as in the [README Quickstart](../../README.md#quickstart), with bash line continuations (`\`) and WSL paths (`/mnt/c/...`):
 
 ```bash
+cd /mnt/c/development/projects/spring-6-reactive
+
 sbx run docker.io/domboeckli/sbx-opencode:latest \
     --skills=off \
     --static-mcp idea,k8s,docker,browser \
     . \
     "/mnt/c/development/maven-repo:ro"
 ```
-
-**OpenCode 2** (v3-Workload, Release-Image, Issue #266):
-
-```bash
-sbx run docker.io/domboeckli/sbx-opencode2:latest \
-    --skills=off \
-    --static-mcp idea,k8s,docker,browser \
-    . \
-    "/mnt/c/development/maven-repo:ro"
-```
-
-**Claude Code v3** (v3-Workload, Release-Image):
-
-```bash
-sbx run docker.io/domboeckli/sbx-claude:latest \
-    --skills=off \
-    --static-mcp idea,k8s,docker,browser \
-    . \
-    "/mnt/c/development/maven-repo:ro"
-```
-
-**Mammouth Code** (v3-Workload, Release-Image):
-
-```bash
-sbx run docker.io/domboeckli/sbx-mammouth:latest \
-    --skills=off \
-    --static-mcp idea,k8s,docker,browser \
-    . \
-    "/mnt/c/development/maven-repo:ro"
-```
-
-**Mistral Vibe** (v3-Workload, Release-Image):
-
-```bash
-sbx run docker.io/domboeckli/sbx-mistral-vibe:latest \
-    --skills=off \
-    --static-mcp idea,k8s,docker,browser \
-    . \
-    "/mnt/c/development/maven-repo:ro"
-```
-
-**Pi Coding Agent** (v3-Workload, Release-Image):
-
-```bash
-sbx run docker.io/domboeckli/sbx-pi-agent:latest \
-    --skills=off \
-    --static-mcp idea,k8s,docker,browser \
-    . \
-    "/mnt/c/development/maven-repo:ro"
-```
-
-Die Sandbox ist eine MicroVM (nerdbox) mit Hypervisor-Isolation, die `sbx` über Docker Desktop orchestriert — kein Container im Host-Daemon. Der IntelliJ-MCP-Server läuft auf dem Host (`localhost:64615`, Port 64615 seit IDEA 2026.2.2) und wird über den **sbx MCP Gateway** (`mcp-gateway.docker.internal`, host-seitig registriert via `sbx mcp add`) in die Sandbox geliefert.

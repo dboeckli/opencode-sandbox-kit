@@ -64,7 +64,6 @@ nötig.
 > `ENV npm_config_bin_links=false` (Dockerfile aller v3-Images), damit npm-Aufrufe des Agents keine
 > bin-link-Seiteneffekte erzeugen. **Die Variable ist damit bereits global gesetzt — kein
 > `export npm_config_bin_links=...` vor npm- oder Build-Kommandos nötig (redundant).**
-> Siehe dazu auch `README.md` → "npm bin-links: Install vs. Laufzeit".
 
 > **Helm 4:** `helm` und `helm4` zeigen beide auf Helm 4 (`/usr/local/bin/helm`; `helm4` ist ein Symlink darauf). Renovate trackt die Version über `HELM_VER`.
 
