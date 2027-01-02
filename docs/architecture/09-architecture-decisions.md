@@ -2,7 +2,11 @@
 
 Architectural Decision Records live in [docs/adr/](../adr/README.md) (convention: `NNNN-short-title.md`, added lazily when a decision is resolved). Consumer rules for engineering skills: [docs/agents/domain.md](../agents/domain.md).
 
-No formal ADRs have been recorded yet. Decisions taken so far are documented in issues and in the canonical sources listed below; future ADRs should link these rather than duplicate them:
+Recorded ADRs:
+
+- [ADR-0001: Kit context generated from shared fragments and kit deltas](../adr/0001-kit-context-from-shared-fragments.md)
+
+Other decisions taken so far are documented in issues and in the canonical sources listed below; future ADRs should link these rather than duplicate them:
 
 | Decision | Where recorded |
 |----------|----------------|
