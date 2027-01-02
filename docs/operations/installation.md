@@ -11,7 +11,7 @@ Related docs: [prerequisites.md](prerequisites.md), [auth-secrets.md](auth-secre
 | **Docker Desktop** (Windows) | Running Docker daemon — natively **or** Ubuntu WSL setup (runtime environment: **Ubuntu 26.04**) | Sandbox execution |
 | **`sbx` CLI** | Docker Sandbox CLI, `sbx` in PATH — installation: <https://docs.docker.com/sandboxes-cli/install/> | Create / manage sandboxes |
 | **KVM access (WSL2)** | Access to `/dev/kvm` for the microVM (nerdbox) | Start sandbox VM |
-| **IntelliJ IDEA** | MCP server (integrated since 2025.2) on `127.0.0.1:64615` (port 64615 since IDEA 2026.2.2, previously 64342) + firewall allowance for port 64615 | IntelliJ MCP (optional) |
+| **IntelliJ IDEA** | MCP server (integrated since 2025.2) on the dynamic host port + firewall allowance for that port; current port and details: [intellij-mcp-port.md](mcp/intellij-mcp-port.md) | IntelliJ MCP (optional) |
 | **API keys / secrets** | Global secrets managed by the proxy — never stored in the sandbox filesystem | Depending on the agent (see section 5) |
 
 > **WSL as an alternative:** The default is Windows PowerShell + Docker Desktop. However, the kit also runs from an
@@ -82,15 +82,15 @@ MCP server on the Windows host:
    the IntelliJ MCP tools are unavailable, check the plugin status under **Settings → Plugins**
    (`MCP Server` must be enabled).
 3. **Determine the current MCP port** — the port is **not fixed** and can change on every start/update
-   (observed so far: `64615`, previously `64342`). The IDE shows the port actually in use under
+   (current/observed values: [intellij-mcp-port.md](mcp/intellij-mcp-port.md)). The IDE shows the port actually in use under
    **Settings → Tools → MCP Server** → client config "Copy Config" (stream URL
    `http://127.0.0.1:<port>/stream`). Optionally verify on the host which port is actually listening:
    ```powershell
    Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -ge 64000 } | Select-Object LocalPort,OwningProcess | Sort-Object LocalPort
    ```
-   Expected: `64615` with `OwningProcess` = PID of the running `idea64`. If a different port appears after restarting
+   Expected: the port shown under **Settings → Tools → MCP Server**, with `OwningProcess` = PID of the running `idea64`. If a different port appears after restarting
    IDEA/machine, adjust `<port>` below accordingly.
-4. **Allow port `<port>` (currently 64615) in the Windows firewall** (required for access from the host gateway).
+4. **Allow port `<port>` in the Windows firewall** (required for access from the host gateway).
 5. **Disable Router-only mode for non-ACP clients** (Issue #95): The IntelliJ MCP server can mark tools
     as *router-only* under **Settings → Tools → MCP Server**. If **Router-only mode** is set to
     **"All agents"**, the server hides all marked tools from the sbx MCP Gateway — the agent
@@ -107,7 +107,7 @@ in the agent configs. Instead, the server is registered once on the host and del
 ```powershell
 # 0. Run step 3 first: determine the current port (Settings → Tools → MCP Server).
 # 1. Register (endpoint /stream = Streamable HTTP; --skip-ssrf-check because loopback host; <port> = determined port)
-sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check   # currently: http://localhost:64615/stream
+sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check   # current port: see mcp/intellij-mcp-port.md
 
 # 2. Verification (port must match the one determined in step 3)
 sbx mcp ls          # expected: idea   remote   ✓ ready
@@ -127,14 +127,14 @@ sbx run ./opencode-v3-agent/ `
 > for the gateway, `/stream` is the correct endpoint.
 
 > Optional (e.g. for additional MCP servers in the kit): under **Settings → Tools → MCP Server**, register the SSE URL
-> `http://127.0.0.1:64615/sse` as a server. This is not necessary for kit usage.
+> `http://127.0.0.1:<port>/sse` as a server. This is not necessary for kit usage.
 
 > **Port is dynamic — can change on EVERY start (IDEA 2026.2.x):** The MCP server chooses its port
 > **dynamically** at start (JetBrains statement in YouTrack IJPL-248682). This means after an update **or a
 > restart of IDEA/machine** a different port may be active — the connection then breaks (again). Before every
 > use, therefore: **run step 3** (verify the port in *Settings → Tools → MCP Server*), then
-> adjust the registration (`<port>`) and, if necessary, the sandbox allow list. `64342` (previously) and `64615` (2026.2.2) are only
-> observed values. Permanent solution = open feature request **IJPL-207839** (configurable port) — monitor it.
+> adjust the registration (`<port>`) and, if necessary, the sandbox allow list. Observed values and history:
+> [intellij-mcp-port.md](mcp/intellij-mcp-port.md). Permanent solution = open feature request **IJPL-207839** (configurable port) — monitor it.
 > Details + analysis: `docs/operations/mcp/intellij-mcp-port.md`.
 
 ### Restrict IntelliJ MCP access (canonical: `permissions.yaml`)

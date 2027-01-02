@@ -15,11 +15,11 @@ the agent is determined by the respective kit image on `sbx run`:
 
 The multi-line start commands are in the [Quickstart](../../README.md#quickstart).
 
-> **Host MCP servers via sbx MCP Gateway:** register IntelliJ MCP once with `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
+> **Host MCP servers via sbx MCP Gateway:** register IntelliJ MCP once with `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check` (current port: [intellij-mcp-port.md](mcp/intellij-mcp-port.md))
 > (host loopback, bypasses the SSRF guard); Kubernetes, host Docker, and Browser via `sbx mcp add k8s …`/`sbx mcp add docker …`/`sbx mcp add browser …`
 > (`docs/operations/mcp/kubernetes-mcp-server.md`, `docs/operations/mcp/docker-mcp-server.md`, `docs/operations/mcp/browser-mcp-server.md`). Then `--static-mcp idea,k8s,docker,browser` when creating
 > or `sbx mcp load <name> --sandbox <sandbox-name>`.
-> The direct IntelliJ host ports (`64615`/`64342`) are deliberately **not** in the sandbox allowlist — access only
+> The direct IntelliJ host port is deliberately **not** in the sandbox allowlist — access only
 > via the gateway (otherwise the `mcp-gateway_*` whitelist would be bypassable via `curl`, issue #163).
 > The whitelist is an agent guardrail, **not** a network boundary: the gateway itself is reachable from the
 > sandbox via `curl` (residual risk, issue #229). The same applies to the bundled MCP Inspector CLI

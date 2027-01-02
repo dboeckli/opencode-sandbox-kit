@@ -166,12 +166,12 @@ prefix `mcp-gateway_` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp
 
 ### Test IntelliJ MCP connection
 
-The IntelliJ MCP server runs on Windows at `127.0.0.1:64615` (port 64615 since IDEA 2026.2.2, before 64342).
+The IntelliJ MCP server runs on Windows at `127.0.0.1:<port>` (dynamic port; current value and history: [intellij-mcp-port.md](mcp/intellij-mcp-port.md)).
 Since issue #57 the kit provides it via the **sbx MCP Gateway** (registration
-`sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, sandbox with `--static-mcp idea`).
+`sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check`, sandbox with `--static-mcp idea`).
 
 The connection is checked exclusively via the gateway (`mcp-idea`, full handshake up to
-`get_symbol_info`). A direct host port probe is deliberately **not** possible — `host.docker.internal:64615`/`:64342`
+`get_symbol_info`). A direct host port probe is deliberately **not** possible — `host.docker.internal:<port>`
 are not allow-listed (proxy → HTTP 403), so that no sandbox process can bypass the `mcp-gateway_*` whitelist via `curl`
 (issue #163):
 

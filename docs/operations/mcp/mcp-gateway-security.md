@@ -26,8 +26,8 @@ not a security boundary against arbitrary code in the sandbox.
 
 ```
 #163 (direct path, closed):
-  sandbox process ──curl──▶ host.docker.internal:64615 ──▶ IntelliJ
-  (only reachable because 64615/64342 were in permissions.network.allow)
+  sandbox process ──curl──▶ host.docker.internal:<port> ──▶ IntelliJ
+  (only reachable when the host port is in permissions.network.allow)
 
 Intended path (open, no local policy enforcement):
   agent/guest process ──MCP──▶ mcp-gateway.docker.internal/mcp

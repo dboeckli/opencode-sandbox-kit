@@ -8,7 +8,7 @@ Gateway directly via Pi's built-in MCP (`~/.pi/agent/mcp.json`) — no `pi-mcp-a
 
 - `sbx` **≥ v0.45** — v3 format.
 - Docker Desktop with `docker login` (publish) or local Docker daemon (build).
-- Host MCP registered: `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
+- Host MCP registered: `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check` (current port: [intellij-mcp-port.md](mcp/intellij-mcp-port.md))
   (optionally `k8s`, `docker`, `browser`); create sandbox with `--static-mcp idea,k8s,docker,browser`.
 - Secrets: see [Authentication and Secrets](auth-secrets.md) (DeepSeek for the default model; optionally Z.AI, Mistral, OpenRouter, Google, Context7, Stack Overflow, GitHub Packages Maven, SonarCloud, Sonatype — each row lists the kits that use it).
 
