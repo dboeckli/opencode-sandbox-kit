@@ -5,8 +5,8 @@ Docs for other installed runtime tools:
 - **npm** — `/npm/cli` (package manager)
 - **Git** — `/git/htmldocs` (version control)
 - **jq** — `/jqlang/jq` (JSON processor)
-- **Renovate** — `/renovatebot/renovate` (dependency updates; inkl. `renovate-config-validator` — Config validieren: `renovate-config-validator .github/renovate.json`)
+- **Renovate** — `/renovatebot/renovate` (dependency updates; incl. `renovate-config-validator` — validate config: `renovate-config-validator .github/renovate.json`)
 
-> **`npm_config_bin_links` ist bereits global gesetzt** (`spec.yaml` → `environment.variables`, Wert `false`).
-> Kein `export npm_config_bin_links=...` vor npm- oder Build-Kommandos nötig — die Variable steht schon in der
-> Umgebung; ein erneutes Exportieren ist redundant.
+> **`npm_config_bin_links` is already set globally** (`spec.yaml` → `environment.variables`, value `false`).
+> No `export npm_config_bin_links=...` needed before npm or build commands — the variable is already in the
+> environment; exporting it again is redundant.

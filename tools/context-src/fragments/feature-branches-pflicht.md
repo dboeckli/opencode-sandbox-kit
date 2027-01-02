@@ -1,33 +1,33 @@
-## Feature Branches (Pflicht)
+## Feature Branches (mandatory)
 
-Bei **jeder Änderung** in einem Git-Repository immer **zuerst einen Feature Branch anlegen** (falls noch nicht
-vorhanden), dessen Name mit `feature/` beginnt (z. B. `feature/mein-feature`). Direktes Committen auf `master`/`main`
-ist nicht erlaubt. Nach Änderungen den Feature Branch committen/pushen und den User fragen, ob ein PR erstellt
-werden soll.
+For **every change** in a Git repository, always **create a feature branch first** (if one does not
+already exist) whose name starts with `feature/` (e.g. `feature/my-feature`). Committing directly to `master`/`main`
+is not allowed. After changes, commit/push the feature branch and ask the user whether a PR should be
+created.
 
-Das gilt nur für Branches, die **der Agent selbst anlegt**. Branches, die **Renovate** (`renovate/…`) oder
-**Dependabot** (`dependabot/…`) erzeugen, sind die **Ausnahme**: nicht umbenennen, nicht löschen, nicht direkt
-darauf pushen. Sollen Änderungen an einem solchen PR gemacht werden, einen eigenen `feature/…`-Branch anlegen und
-einen separaten PR erstellen.
+This only applies to branches that **the agent itself creates**. Branches created by **Renovate** (`renovate/…`) or
+**Dependabot** (`dependabot/…`) are the **exception**: do not rename, do not delete, do not push directly
+to them. If changes are to be made on such a PR, create your own `feature/…` branch and
+create a separate PR.
 
-### Kein Push auf `master`/`main` (Pflicht)
+### No push to `master`/`main` (mandatory)
 
-Der Agent pusht **niemals** direkt auf `master`/`main` — auch nicht, wenn zuvor allgemein Commits/Pushes freigegeben wurden. Ausnahme ausschließlich: Der User verlangt den Push auf `master`/`main` **explizit** in derselben Anweisung (z. B. „push auf master"). Standard ist immer der Feature Branch + Frage nach einem PR.
+The agent **never** pushes directly to `master`/`main` — not even if commits/pushes were previously approved in general. The only exception: the user requests the push to `master`/`main` **explicitly** in the same instruction (e.g. "push to master"). The default is always the feature branch + asking for a PR.
 
-### Kein Push ohne vorherige Nachfrage (Pflicht)
+### No push without prior confirmation (mandatory)
 
-Jeder `git push` — auch auf einen Feature Branch — erfolgt **nur nach vorheriger, expliziter Zustimmung** des Users (pro Push, nicht pauschal für die Session). Nach dem Commit den User fragen, ob gepusht werden soll; ohne Antwort kein Push. Force-Push und `git push --no-verify` sind ebenfalls zustimmungspflichtig.
+Every `git push` — even to a feature branch — happens **only after prior, explicit user consent** (per push, not blanket for the session). After the commit, ask the user whether to push; without an answer, no push. Force-push and `git push --no-verify` also require consent.
 
-**Vor jedem Push wird der Diff präsentiert**: Patch erzeugen (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) und mit `mcp-gateway_open_file_in_editor` in IntelliJ öffnen (bzw. `git diff` ausgeben). Erst nach Freigabe des Diffs wird gepusht.
+**Before every push the diff is presented**: create a patch (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) and open it in IntelliJ with `mcp-gateway_open_file_in_editor` (or output `git diff`). Only after approval of the diff is it pushed.
 
-### Feature Branch mit GitHub-Issue (Zusatzregel)
+### Feature branch with GitHub issue (additional rule)
 
-Gehört zu einem Feature Branch ein GitHub-Issue, gilt zusätzlich:
+If a GitHub issue belongs to a feature branch, the following also applies:
 
-- **Namenskonvention:** `feature/<issue-nummer>-<kurzer-text>` — Issue-Nummer direkt nach `feature/`, danach ein
-  Dash, danach ein kurzer Text mit **maximal 4 Wörtern** (z. B. `feature/66-github-packages-maven`).
-- **Verdrahtung:** Der Branch wird im Issue verlinkt (Feld „Development"/Linked Branches). Am saubersten legt man
-  den Branch **direkt über die GitHub-GraphQL-Mutation `createLinkedBranch`** an (`issueId` + `oid` = Base-SHA +
-  `name`) — sie erstellt und verlinkt den Branch in einem Schritt. Alternativ `gh issue develop <nummer> --name <branch>`.
-  **Nicht** vorher per REST/Git anlegen: `createLinkedBranch` verknüpft nur frisch angelegte Branches, sonst
-  schlägt die Verknüpfung fehl (`linkedBranch: null`).
+- **Naming convention:** `feature/<issue-number>-<short-text>` — issue number directly after `feature/`, then a
+  dash, then a short text with **at most 4 words** (e.g. `feature/66-github-packages-maven`).
+- **Linking:** The branch is linked in the issue (field "Development"/Linked Branches). The cleanest way is to create
+  the branch **directly via the GitHub GraphQL mutation `createLinkedBranch`** (`issueId` + `oid` = base SHA +
+  `name`) — it creates and links the branch in one step. Alternatively `gh issue develop <number> --name <branch>`.
+  Do **not** create it beforehand via REST/Git: `createLinkedBranch` only links freshly created branches, otherwise
+  the link fails (`linkedBranch: null`).

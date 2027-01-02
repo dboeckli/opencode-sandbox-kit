@@ -2,6 +2,6 @@
 
 Installed runtime CLIs — Node.js, npm, Git, jq, Go, pip, curl, GNU Make — see `context7-tools.md`.
 
-> **`npm_config_bin_links` ist bereits global gesetzt** (`spec.yaml` → `environment.variables`, Wert `false`).
-> Kein `export npm_config_bin_links=...` vor npm- oder Build-Kommandos nötig — die Variable steht schon in der
-> Umgebung; ein erneutes Exportieren ist redundant.
+> **`npm_config_bin_links` is already set globally** (`spec.yaml` → `environment.variables`, value `false`).
+> No `export npm_config_bin_links=...` needed before npm or build commands — the variable is already in the
+> environment; exporting it again is redundant.

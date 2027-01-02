@@ -1,24 +1,24 @@
 <!-- gateway-prefix: mcp__mcp-gateway__ -->
 
-## Harte Regeln (immer befolgen)
+## Hard rules (always follow)
 
-1. **Diff-Review:** Nach Änderungen **nur** `target/review/changes.patch` erzeugen (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) und diese Datei in IntelliJ öffnen (`mcp__mcp-gateway__open_file_in_editor`) — keine Einzeldateien öffnen.
-2. **Feature Branch:** Vor jeder Änderung einen Branch `feature/<kurzer-text>` anlegen (mit Issue: `feature/<nummer>-<max-4-wörter>`); nie direkt auf `master`/`main` committen oder pushen.
-3. **Kein Auto-Commit/-Push:** `git commit`, `git push` und PR-Erstellung nur nach expliziter Zustimmung des Users; vor einem Push den Diff freigeben lassen.
+1. **Diff review:** After changes, **only** create `target/review/changes.patch` (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) and open this file in IntelliJ (`mcp__mcp-gateway__open_file_in_editor`) — do not open individual files.
+2. **Feature branch:** Before every change, create a branch `feature/<short-text>` (with issue: `feature/<number>-<max-4-words>`); never commit or push directly to `master`/`main`.
+3. **No auto-commit/-push:** `git commit`, `git push`, and PR creation only after explicit user approval; get the diff approved before a push.
 
 <!-- @fragment matt-pocock-skills-projekt-konfiguration.md -->
 
 <!-- @fragment steps.md -->
 
-## Diff-Review in IntelliJ (Pflicht)
+## Diff review in IntelliJ (mandatory)
 
-Nach Änderungen **nur** den Diff als **Patch-Datei** in IntelliJ öffnen — die einzelnen geänderten Dateien
-werden nicht mehr zusätzlich geöffnet (der MCP-Server hat kein Diff-Tool; `mcp__mcp-gateway__open_file_in_editor`
-auf eine `.patch`-Datei liefert den Diff-View):
+After changes, **only** open the diff as a **patch file** in IntelliJ — the individual changed files
+are no longer opened in addition (the MCP server has no diff tool; `mcp__mcp-gateway__open_file_in_editor`
+on a `.patch` file provides the diff view):
 
-- Verzeichnis `target/review/` im Projekt (liegt unter dem gitignorierten `target/`).
-- `mkdir -p target/review && git diff <base> > target/review/changes.patch` (`<base>` z. B. `master...HEAD`, sonst `git diff`/`git diff HEAD`).
-- Danach **nur** `target/review/changes.patch` mit `mcp__mcp-gateway__open_file_in_editor` oeffnen.
+- Directory `target/review/` in the project (located under the gitignored `target/`).
+- `mkdir -p target/review && git diff <base> > target/review/changes.patch` (`<base>` e.g. `master...HEAD`, otherwise `git diff`/`git diff HEAD`).
+- Then open **only** `target/review/changes.patch` with `mcp__mcp-gateway__open_file_in_editor`.
 
 <!-- @fragment context7-tools-reference.md -->
 
@@ -30,7 +30,7 @@ When you need current information about a library, framework, SDK, API, CLI tool
 2. **Context7** — `npx ctx7 docs <libraryId> <query>` (find unknown IDs via `npx ctx7 library "<name>" "<topic>"`) is the **primary source for external library, framework, SDK, API, and CLI documentation**.
 3. **GitHub / `gh`** — `gh api` / `gh release` for anything hosted on GitHub and for version/release info (e.g. `gh api repos/anthropics/claude-code/releases/latest`)
 4. **Web search** — `websearch` / `webfetch` only as last resort, and only against the allow-listed hosts in the network policy below.
-5. **Stack Overflow API** — **letzte Quelle** bei konkreten Fehlermeldungen (Exception-Stacktraces, Build-Fehler, Plugin-Konflikte) mit leerem Context7-Ergebnis; nur als direkter API-Call gegen `api.stackexchange.com`, **nie** via `websearch`/`webfetch`. Fragt den Benutzer vor jedem Call explizit um Erlaubnis.
+5. **Stack Overflow API** — **last resort** for concrete error messages (exception stack traces, build errors, plugin conflicts) with an empty Context7 result; only as a direct API call against `api.stackexchange.com`, **never** via `websearch`/`webfetch`. Explicitly asks the user for permission before every call.
 
 **Failure handling:** if IntelliJ MCP, Context7 (`npx ctx7`), or the GitHub API (`gh api`) is unavailable or fails (not running, error, not found, timeout, rate limit, 403), tell the user immediately which source failed and how the result is affected, then fall back per the steps above. Do not silently degrade.
 
@@ -56,13 +56,13 @@ When you need current information about a library, framework, SDK, API, CLI tool
 
 Connected via the sbx MCP gateway (`mcp-gateway`, key in `~/.claude.json`); the IntelliJ MCP server runs on the Windows host (registered once with `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, loaded via `--static-mcp idea` or `sbx mcp load idea --sandbox`). Tools arrive through the gateway and are named `mcp__mcp-gateway__<tool>` (e.g. `mcp__mcp-gateway__get_symbol_info`, `mcp__mcp-gateway__execute_run_configuration`) — the direct `idea`/`mcp__idea__` prefix no longer exists. Interacts with the IDE on the Windows host (requires IntelliJ running). Primary documentation source for the project itself (see lookup priority). Access is restricted to a read-only whitelist configured in `~/.claude/settings.json` (`permissions`). `mcp__mcp-gateway__execute_run_configuration` is canonical `ask` (no run-config restriction).
 
-**Verbindung testen (wenn der User die IntelliJ-MCP-Verbindung prüfen will) — Ablauf:**
+**Testing the connection (when the user wants to verify the IntelliJ MCP connection) — procedure:**
 
-1. **Verfügbare Tools abfragen**: alle in dieser Session verfügbaren Tool-Namen auflisten (die bereitgestellten MCP-Tools).
-2. **IntelliJ-Operationen verifizieren und zeigen**: unter den verfügbaren Tools nach dem IntelliJ-MCP-Präfix `mcp__mcp-gateway__` filtern und die vorhandenen Operationen sichtbar auflisten (z. B. `mcp__mcp-gateway__get_*`, `mcp__mcp-gateway__list_*`, `mcp__mcp-gateway__search_*`, `mcp__mcp-gateway__read*`, `mcp__mcp-gateway__git_status`, `mcp__mcp-gateway__search_symbol`, `mcp__mcp-gateway__get_symbol_info`, …). Sind keine IntelliJ-Tools darunter → nicht verbunden: dem User melden (IntelliJ muss laufen und das Projekt geöffnet sein; Host-Registrierung `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, Laden via `--static-mcp idea` bzw. `sbx mcp load idea --sandbox`).
-3. **Read-Operation via IntelliJ ausführen**: eine lesende Operation aufrufen und das Ergebnis zeigen, z. B. `mcp__mcp-gateway__git_status` auf dem Projekt (Branch + Änderungen) oder `mcp__mcp-gateway__search_symbol` mit einer bekannten Klasse (z. B. `CamelApplication`). Nur lesende Tools verwenden — schreibende/ausführende sind deny.
+1. **Query available tools**: list all tool names available in this session (the provided MCP tools).
+2. **Verify and show IntelliJ operations**: filter the available tools for the IntelliJ MCP prefix `mcp__mcp-gateway__` and visibly list the available operations (e.g. `mcp__mcp-gateway__get_*`, `mcp__mcp-gateway__list_*`, `mcp__mcp-gateway__search_*`, `mcp__mcp-gateway__read*`, `mcp__mcp-gateway__git_status`, `mcp__mcp-gateway__search_symbol`, `mcp__mcp-gateway__get_symbol_info`, …). If none of these are IntelliJ tools → not connected: report to the user (IntelliJ must be running and the project open; host registration `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, load via `--static-mcp idea` or `sbx mcp load idea --sandbox`).
+3. **Execute a read operation via IntelliJ**: call a read-only operation and show the result, e.g. `mcp__mcp-gateway__git_status` on the project (branch + changes) or `mcp__mcp-gateway__search_symbol` with a known class (e.g. `CamelApplication`). Use only read-only tools — write/execute tools are deny.
 
-> **Pfad-Quirk**: `projectPath`/Projektparameter IMMER im Windows-Format übergeben (`C:/development/projects/<projekt>`). Linux-Pfade (z. B. `/c/development/...`) werden vom IntelliJ MCP abgelehnt. `projectPath` immer mitgeben, sobald bekannt.
+> **Path quirk**: ALWAYS pass `projectPath`/project parameters in Windows format (`C:/development/projects/<projekt>`). Linux paths (e.g. `/c/development/...`) are rejected by the IntelliJ MCP. Always include `projectPath` as soon as it is known.
 
 ## Kubernetes MCP
 

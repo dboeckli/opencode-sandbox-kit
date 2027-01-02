@@ -12,14 +12,14 @@
 
 <!-- @fragment feature-branches-pflicht.md -->
 
-## GitHub Actions: `action_required` — Build manuell freigeben (Pflicht)
+## GitHub Actions: `action_required` — release build manually (mandatory)
 
-Endet ein CI-Lauf nach Push/PR mit **`action_required`** (typisch: kein Job gestartet, PR-Status
-„Expected — Waiting" bzw. `BLOCKED`), liegt das in der Regel an der **manuellen Freigabepflicht für
-geänderte Pipelines** (`.github/workflows/*.yml` wurde im Branch/PR geändert). Den **Entwickler
-darauf hinweisen, den Build im GitHub-UI manuell freizugeben** (Actions-Tab → Run → „Review" /
-Approve) und die Freigabe abwarten. **Keine Workarounds** zur Umgehung der Freigabe: kein
-Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
+If a CI run after push/PR ends with **`action_required`** (typically: no job started, PR status
+"Expected — Waiting" or `BLOCKED`), this is usually due to the **manual approval requirement for
+changed pipelines** (`.github/workflows/*.yml` was changed in the branch/PR). **Point out to the
+developer to release the build manually in the GitHub UI** (Actions tab → Run → "Review" /
+Approve) and wait for approval. **No workarounds** to bypass the approval: no
+closing/reopening the PR, no rerun via the API, no force-push/empty commit.
 
 <!-- sandbox-tools -->
 This sandbox is provisioned by the mistral-vibe-agent kit. The following tools are installed and available:
@@ -68,13 +68,13 @@ Use them to interact with the IntelliJ IDE on the Windows host: navigate code, r
 Requires IntelliJ IDEA running on the host with the MCP server plugin enabled.
 Docs: `npx ctx7 docs /websites/jetbrains_help <query>` (JetBrains product docs, general); `/jetbrains/intellij-sdk-docs` (plugin SDK), `/jetbrains/intellij-community` (platform/MCP).
 
-**Verbindung testen (wenn der User die IntelliJ-MCP-Verbindung prüfen will) — Ablauf:**
+**Testing the connection (when the user wants to verify the IntelliJ MCP connection) — procedure:**
 
-1. **Verfügbare Tools abfragen**: alle in dieser Session verfügbaren Tool-Namen auflisten (die bereitgestellten MCP-Tools).
-2. **IntelliJ-Operationen verifizieren und zeigen**: unter den verfügbaren Tools nach dem IntelliJ-MCP-Präfix `mcp-gateway_` filtern und die vorhandenen Operationen sichtbar auflisten (z. B. `mcp-gateway_get_*`, `mcp-gateway_list_*`, `mcp-gateway_search_*`, `mcp-gateway_read*`, `mcp-gateway_git_status`, `mcp-gateway_search_symbol`, `mcp-gateway_get_symbol_info`, …). Sind keine IntelliJ-Tools darunter → nicht verbunden: dem User melden (IntelliJ muss laufen und das Projekt geöffnet sein; Host-Registrierung `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, Laden via `--static-mcp idea` bzw. `sbx mcp load idea --sandbox`).
-3. **Read-Operation via IntelliJ ausführen**: eine lesende Operation aufrufen und das Ergebnis zeigen, z. B. `mcp-gateway_git_status` auf dem Projekt (Branch + Änderungen) oder `mcp-gateway_search_symbol` mit einer bekannten Klasse (z. B. `CamelApplication`). Nur lesende Tools verwenden — schreibende/ausführende sind deny.
+1. **Query available tools**: list all tool names available in this session (the provided MCP tools).
+2. **Verify and show IntelliJ operations**: filter the available tools for the IntelliJ MCP prefix `mcp-gateway_` and visibly list the available operations (e.g. `mcp-gateway_get_*`, `mcp-gateway_list_*`, `mcp-gateway_search_*`, `mcp-gateway_read*`, `mcp-gateway_git_status`, `mcp-gateway_search_symbol`, `mcp-gateway_get_symbol_info`, …). If none of these are IntelliJ tools → not connected: report to the user (IntelliJ must be running and the project open; host registration `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`, load via `--static-mcp idea` or `sbx mcp load idea --sandbox`).
+3. **Execute a read operation via IntelliJ**: call a read-only operation and show the result, e.g. `mcp-gateway_git_status` on the project (branch + changes) or `mcp-gateway_search_symbol` with a known class (e.g. `CamelApplication`). Use only read-only tools — write/execute tools are deny.
 
-> **Pfad-Quirk**: `projectPath`/Projektparameter IMMER im Windows-Format übergeben (`C:/development/projects/<projekt>`). Linux-Pfade (z. B. `/c/development/...`) werden vom IntelliJ MCP abgelehnt. `projectPath` immer mitgeben, sobald bekannt.
+> **Path quirk**: ALWAYS pass `projectPath`/project parameters in Windows format (`C:/development/projects/<projekt>`). Linux paths (e.g. `/c/development/...`) are rejected by the IntelliJ MCP. Always include `projectPath` as soon as it is known.
 
 <!-- @fragment context7-2.md -->
 
@@ -86,17 +86,17 @@ Docs: `npx ctx7 docs /websites/jetbrains_help <query>` (JetBrains product docs, 
 
 `docker` CLI is installed and connects to the isolated Docker daemon inside the sandbox microVM. Use it to build/pull/run containers. The Docker socket is not the host socket.
 
-> **Host-Docker-Zugriff:** über einen **lokalen Docker-MCP-Server** (`mcp-server-docker-dboeckli` PyPI-Wheel via `uvx`, host-seitig
-> beim sbx MCP Gateway registriert) — kein offener `2375`-Port. Seit 0.8.0 tragen alle Docker-Tools das Präfix
-> `docker_` (flacher Gateway-Namespace, kollisionsfrei zum K8s-`events_list`). Die Tools laufen über den Gateway und werden
-> durch die Permission-Whitelist gegated (read-only `allow`, Write `ask`). Siehe `docs/operations/mcp/docker-mcp-server.md`
-> (Issue #165). Hinweis: Die Whitelist ist eine Agent-Guardrail, keine Netzgrenze — der Gateway selbst ist aus
-> der Sandbox per `curl` erreichbar (Restrisiko, Issue #229).
+> **Host Docker access:** via a **local Docker MCP server** (`mcp-server-docker-dboeckli` PyPI wheel via `uvx`, host-side
+> registered with the sbx MCP Gateway) — no open `2375` port. Since 0.8.0 all Docker tools carry the prefix
+> `docker_` (flat gateway namespace, collision-free with the K8s `events_list`). The tools run through the gateway and are
+> gated by the permission whitelist (read-only `allow`, write `ask`). See `docs/operations/mcp/docker-mcp-server.md`
+> (Issue #165). Note: the whitelist is an agent guardrail, not a network boundary — the gateway itself is reachable from
+> the sandbox via `curl` (residual risk, Issue #229).
 
-Enthält auch das **docker compose**-Plugin (`/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` funktioniert für Projekte mit `compose.yaml`.
+Also includes the **docker compose** plugin (`/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` works for projects with `compose.yaml`.
 Docs: `npx ctx7 docs /docker/docs <query>` (e.g. `/docker/docs` for the Docker docs, `/docker/compose`, `/dockerfile`).
 
-**sbx CLI** (auf dem Host via PowerShell): `--help`-Outputs der gepinnten Version offline unter `~/sbx-cli.md` (Kit-Bundle `files/home/sbx-cli.md`, Stand siehe Header); Commands/Manuels auch via `npx ctx7 docs /docker/docs <query>` (Docs-`main`, nicht der Pin).
+**sbx CLI** (on the host via PowerShell): `--help` outputs of the pinned version offline under `~/sbx-cli.md` (kit bundle `files/home/sbx-cli.md`, version see header); commands/manuals also via `npx ctx7 docs /docker/docs <query>` (docs `main`, not the pin).
 
 <!-- @fragment kubectl-2.md -->
 

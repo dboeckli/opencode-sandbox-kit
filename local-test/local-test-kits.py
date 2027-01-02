@@ -327,7 +327,7 @@ MATTPOCOCK_REF_RE = re.compile(r"mattpocock/skills\.git#(?P<ref>v[0-9]+(?:\.[0-9
 MATTPOCOCK_LATEST_URL = "https://api.github.com/repos/mattpocock/skills/releases/latest"
 # Projekt-Setup-Pointer (setup-matt-pocock-skills): Alle 6 always-loaded Profile und
 # context.md muessen den Hinweis auf docs/agents/* + setup-matt-pocock-skills enthalten.
-MATTPOCOCK_PROJECT_SETUP_MARKER = "Matt-Pocock-Skills: Projekt-Konfiguration"
+MATTPOCOCK_PROJECT_SETUP_MARKER = "Matt-Pocock skills: project configuration"
 MATTPOCOCK_PROJECT_SETUP_REQUIRED = (
     "docs/agents/issue-tracker.md",
     "docs/agents/triage-labels.md",

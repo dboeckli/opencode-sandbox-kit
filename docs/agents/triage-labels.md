@@ -16,4 +16,4 @@ The existing labels are kept to avoid duplicates:
 
 - `status: needs-assignment` — auto-applied by `.github/workflows/issue-triage.yml` on new issues and removed when an issue is assigned; maps to the canonical `needs-triage` role. Do not create a duplicate `needs-triage` label.
 - `status: accepted` — the repo's gate for issues ready for a PR (see `CONTRIBUTING.md`); maps to the canonical `ready-for-agent` role. Do not create a duplicate `ready-for-agent` label.
-- `draft` — pre-draft working state ("Draft — wird spaeter ausgearbeitet"); it is not a triage role and is not mapped.
+- `draft` — pre-draft working state ("Draft — to be elaborated"); it is not a triage role and is not mapped.

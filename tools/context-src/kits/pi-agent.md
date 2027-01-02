@@ -1,18 +1,18 @@
 <!-- gateway-prefix: mcp__mcp_gateway_ -->
 
-## Harte Regeln (immer befolgen)
+## Hard rules (always follow)
 
-1. **Diff-Review:** Nach Änderungen **nur** `target/review/changes.patch` erzeugen (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) und diese Datei in IntelliJ öffnen (`mcp__mcp_gateway__open_file_in_editor`) — keine Einzeldateien öffnen.
-2. **Feature Branch:** Vor jeder Änderung einen Branch `feature/<kurzer-text>` anlegen (mit Issue: `feature/<nummer>-<max-4-wörter>`); nie direkt auf `master`/`main` committen oder pushen.
-3. **Kein Auto-Commit/-Push:** `git commit`, `git push` und PR-Erstellung nur nach expliziter Zustimmung des Users; vor einem Push den Diff freigeben lassen.
+1. **Diff review:** After changes, **only** create `target/review/changes.patch` (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) and open this file in IntelliJ (`mcp__mcp_gateway__open_file_in_editor`) — do not open individual files.
+2. **Feature branch:** Before every change, create a branch `feature/<short-text>` (with issue: `feature/<number>-<max-4-words>`); never commit or push directly to `master`/`main`.
+3. **No auto-commit/-push:** `git commit`, `git push`, and PR creation only after explicit user approval; get the diff approved before a push.
 
-## Matt-Pocock-Skills: Projekt-Konfiguration
+## Matt-Pocock skills: project configuration
 
-Die Matt-Pocock-Skills (`grilling`, `triage`, `to-spec`, `to-tickets`, `implement`, …) sind im Kit installiert; ihre Projekt-Konfiguration liegt im Workspace (Projekt-Repo), nicht im Kit:
-- Beim Arbeiten im Projekt prüfen: `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md` sowie `GLOSSARY.md` / `docs/adr/`.
-- **Vorhanden:** lesen und befolgen (Issue-Tracker-Kommandos, Triage-Label-Mapping, Domänen-Vokabular/ADRs).
-- **Fehlt:** nicht raten und **keine Dateien im Projekt-Workspace anlegen, ändern oder committen** — auf das fehlende Setup hinweisen; `setup-matt-pocock-skills` nur auf ausdrücklichen Wunsch des Users ausführen (die erzeugten Dateien sind Projekt-Doku und müssen dort bewusst unter Source Control gestellt werden).
-- Bei Konflikt gelten die Kit-Hard-Rules; das Projekt-Setup ergänzt sie nur.
+The Matt-Pocock skills (`grilling`, `triage`, `to-spec`, `to-tickets`, `implement`, …) are installed in the kit; their project configuration lives in the workspace (project repo), not in the kit:
+- When working in the project, check: `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md` as well as `GLOSSARY.md` / `docs/adr/`.
+- **Present:** read and follow them (issue tracker commands, triage label mapping, domain vocabulary/ADRs).
+- **Missing:** do not guess and **do not create, modify, or commit any files in the project workspace** — point out the missing setup; run `setup-matt-pocock-skills` only on explicit user request (the generated files are project docs and must deliberately be placed under source control there).
+- On conflict, the kit hard rules apply; the project setup only supplements them.
 
 ## Sandbox environment
 

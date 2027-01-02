@@ -1,40 +1,40 @@
 # local-scripts
 
-Host-seitige Setup-/Utility-Skripte (**PowerShell, Windows**). Sie laufen **auf dem Windows-Host** —
-nicht in der Sandbox und nicht in der CI.
+Host-side setup/utility scripts (**PowerShell, Windows**). They run **on the Windows host** —
+not in the sandbox and not in CI.
 
-Abgrenzung zu den anderen Skript-Orten:
+Distinction from the other script locations:
 
-| Ort | Läuft wo | Zweck |
-|-----|----------|-------|
-| `local-test/` | Host | lokale Tests/Validierung (Python, `--validate-only`, Image-Builds) |
-| `local-scripts/` | Host | lokales Setup/Utility (PowerShell) |
-| `*/files/home/.local/bin/` | Sandbox | Tooling/Agent-Config *in* der Sandbox |
-| `.github/workflows/scripts/` | CI | Pipeline-Helfer |
+| Location | Runs where | Purpose |
+|----------|------------|---------|
+| `local-test/` | Host | local tests/validation (Python, `--validate-only`, image builds) |
+| `local-scripts/` | Host | local setup/utility (PowerShell) |
+| `*/files/home/.local/bin/` | Sandbox | tooling/agent config *in* the sandbox |
+| `.github/workflows/scripts/` | CI | pipeline helpers |
 
-## Skripte
+## Scripts
 
-| Skript | Zweck |
-|--------|-------|
-| `install-kubernetes-mcp-server.ps1` | [`containers/kubernetes-mcp-server`](https://github.com/containers/kubernetes-mcp-server) als native Windows-Binary installieren (Issue #40) |
-| `configure-kubernetes-mcp-server.ps1` | `config.toml` im **stdio-Modus** schreiben (Default voller Umfang: read-write, Toolsets `core,config,helm`; Host-kubeconfig, `log_file=stderr`), für `sbx mcp add --command`; setzt eine bestehende Installation voraus |
+| Script | Purpose |
+|--------|---------|
+| `install-kubernetes-mcp-server.ps1` | install [`containers/kubernetes-mcp-server`](https://github.com/containers/kubernetes-mcp-server) as a native Windows binary (Issue #40) |
+| `configure-kubernetes-mcp-server.ps1` | write `config.toml` in **stdio mode** (default full scope: read-write, toolsets `core,config,helm`; host kubeconfig, `log_file=stderr`), for `sbx mcp add --command`; requires an existing installation |
 
-## Nutzung
+## Usage
 
 ```powershell
-# gepinnte Version installieren (Renovate-tracked; Default: %USERPROFILE%\.local\bin, PATH wird gesetzt)
+# install pinned version (Renovate-tracked; default: %USERPROFILE%\.local\bin, PATH is set)
 .\local-scripts\install-kubernetes-mcp-server.ps1
 
-# bestimmte Version / immer aktuell
+# specific version / always latest
 .\local-scripts\install-kubernetes-mcp-server.ps1 -Version vX.Y.Z
 .\local-scripts\install-kubernetes-mcp-server.ps1 -Version latest
 
-# ohne PATH-Eintrag
+# without PATH entry
 .\local-scripts\install-kubernetes-mcp-server.ps1 -AddToPath:$false
 
-# config.toml schreiben (nach der Installation; scheitert ohne Installation)
+# write config.toml (after installation; fails without an installation)
 .\local-scripts\configure-kubernetes-mcp-server.ps1
 ```
 
-Voraussetzungen: Windows, PowerShell 5.1+, Internetzugang (GitHub Releases).
-Konfiguration und Start des Servers: siehe [`docs/operations/mcp/kubernetes-mcp-server.md`](../docs/operations/mcp/kubernetes-mcp-server.md).
+Prerequisites: Windows, PowerShell 5.1+, internet access (GitHub Releases).
+Configuration and start of the server: see [`docs/operations/mcp/kubernetes-mcp-server.md`](../docs/operations/mcp/kubernetes-mcp-server.md).

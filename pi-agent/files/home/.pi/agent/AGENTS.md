@@ -1,32 +1,32 @@
 <!-- sandbox-kit: hard rules (always loaded) -->
 
-## Harte Regeln (immer befolgen)
+## Hard rules (always follow)
 
-1. **Diff-Review:** Nach Änderungen **nur** `target/review/changes.patch` erzeugen (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) und diese Datei in IntelliJ öffnen (`mcp__mcp_gateway__open_file_in_editor`) — keine Einzeldateien öffnen.
-2. **Feature Branch:** Vor jeder Änderung einen Branch `feature/<kurzer-text>` anlegen (mit Issue: `feature/<nummer>-<max-4-wörter>`); nie direkt auf `master`/`main` committen oder pushen.
-3. **Kein Auto-Commit/-Push:** `git commit`, `git push` und PR-Erstellung nur nach expliziter Zustimmung des Users; vor einem Push den Diff freigeben lassen.
+1. **Diff review:** After changes, **only** create `target/review/changes.patch` (`mkdir -p target/review && git diff <base> > target/review/changes.patch`) and open this file in IntelliJ (`mcp__mcp_gateway__open_file_in_editor`) — do not open individual files.
+2. **Feature branch:** Before every change, create a branch `feature/<short-text>` (with issue: `feature/<number>-<max-4-words>`); never commit or push directly to `master`/`main`.
+3. **No auto-commit/-push:** `git commit`, `git push`, and PR creation only after explicit user approval; get the diff approved before a push.
 
-Vollständige Sandbox-/Kit-Regeln (Umgebung, Netzwerk-Policy, MCP-Whitelist, Auth, Tooling) stehen in `/usr/share/sandbox/kit/pi-agent/context.md` — bei nichttrivialen Aufgaben vorher lesen.
+Full sandbox/kit rules (environment, network policy, MCP whitelist, auth, tooling) are in `/usr/share/sandbox/kit/pi-agent/context.md` — read them first for non-trivial tasks.
 
-## Matt-Pocock-Skills: Projekt-Konfiguration
+## Matt-Pocock skills: project configuration
 
-Im Workspace prüfen, ob `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md` und `docs/agents/domain.md` existieren:
-- **Vorhanden:** für die Skills (`triage`, `to-spec`, `to-tickets`, `implement`, …) lesen und befolgen; Issue-Tracker, Triage-Labels, `GLOSSARY.md` und `docs/adr/` aus dem Projekt verwenden.
-- **Fehlt:** nicht raten und **keine Dateien im Projekt-Workspace anlegen** — auf das fehlende Setup hinweisen; `setup-matt-pocock-skills` nur auf ausdrücklichen Wunsch ausführen.
-- Bei Konflikt gelten die Kit-Hard-Rules oben; das Projekt-Setup ergänzt sie nur.
+Check in the workspace whether `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md` and `docs/agents/domain.md` exist:
+- **Present:** read and follow them for the skills (`triage`, `to-spec`, `to-tickets`, `implement`, …); use the issue tracker, triage labels, `GLOSSARY.md` and `docs/adr/` from the project.
+- **Missing:** do not guess and **do not create any files in the project workspace** — point out the missing setup; run `setup-matt-pocock-skills` only on explicit user request.
+- On conflict, the kit hard rules above apply; the project setup only supplements them.
 
-## IntelliJ MCP: Projektpfad
+## IntelliJ MCP: project path
 
-`projectPath`/Projektparameter immer im **Windows-Format** übergeben (`C:/development/projects/<projekt>`) — Linux-Pfade (`/c/development/...`) lehnt der IntelliJ MCP ab. Der Fehlertext nennt die offenen Projekte; von dort übernehmen.
+Always pass `projectPath`/project parameters in **Windows format** (`C:/development/projects/<projekt>`) — the IntelliJ MCP rejects Linux paths (`/c/development/...`). The error text lists the open projects; copy the path from there.
 
-## MCP-Curation (lazy groups)
+## MCP curation (lazy groups)
 
-Wenn eine Aufgabe eine Faehigkeit braucht, die nicht in den Default-Tools liegt
-(Kubernetes, Docker, Debugger, DB/Query, Inspections, Browser), rufe **proaktiv** zuerst
-`mcp__mcp_gateway__curator_search_tools` (welche Gruppe?) und dann `mcp__mcp_gateway__curator_enable_group` mit dem
-Gruppennamen auf, **bevor** du antwortest. Die Tools erscheinen dann per
-`tools/list_changed` (kein Neustart noetig; gilt fuer die Session). Mit
-`mcp__mcp_gateway__curator_disable_group` gibst du eine Gruppe wieder frei; `mcp__mcp_gateway__curator_list_groups`
-zeigt den Zustand, `mcp__mcp_gateway__curator_explain_tool` erklaert, warum ein Tool (nicht) verfuegbar ist,
-`mcp__mcp_gateway__curator_status` liefert die Runtime-Diagnose und `mcp__mcp_gateway__curator_refresh` liest den
-Katalog neu ein. So erreichst du lazy-Tools selbst — ohne dass der Nutzer es extra anstossen muss.
+If a task needs a capability that is not in the default tools
+(Kubernetes, Docker, debugger, DB/query, inspections, browser), **proactively** first call
+`mcp__mcp_gateway__curator_search_tools` (which group?) and then `mcp__mcp_gateway__curator_enable_group` with the
+group name, **before** you answer. The tools then appear via
+`tools/list_changed` (no restart needed; applies to the session). With
+`mcp__mcp_gateway__curator_disable_group` you release a group again; `mcp__mcp_gateway__curator_list_groups`
+shows the state, `mcp__mcp_gateway__curator_explain_tool` explains why a tool is (not) available,
+`mcp__mcp_gateway__curator_status` provides runtime diagnostics and `mcp__mcp_gateway__curator_refresh` reloads the
+catalog. That way you reach lazy tools yourself — without the user having to trigger it separately.

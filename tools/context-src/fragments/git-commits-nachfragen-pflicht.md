@@ -1,3 +1,3 @@
-## Git commits (Nachfragen-Pflicht)
+## Git commits (confirmation required)
 
-Mache **niemals unaufgefordert Commits**: `git commit`, `git push`, PR-Erstellung und ähnliche Git-Operationen nur mit expliziter Zustimmung des Users ausführen. Ansonsten Änderungen stehen lassen und am Ende den User fragen, ob ein Commit erstellt werden soll.
+**Never make commits unprompted**: run `git commit`, `git push`, PR creation, and similar Git operations only with explicit user consent. Otherwise leave changes as they are and ask the user at the end whether a commit should be created.
