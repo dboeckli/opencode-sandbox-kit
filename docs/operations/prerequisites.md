@@ -112,5 +112,4 @@ sandbox proxy (`mcp-gateway`), which also handles `proxy-managed` credential inj
 
 - Host validation: `python local-test/local-test-kits.py --validate-only` (or IntelliJ config `local-test-kits-validate-only`)
 - Full test: `python local-test/local-test-kits.py` (all 6 scenarios)
-- Runtime checks: `bash ~/.config/sandbox-kit/run-checks.sh` → `[startup-checks] ...`
-  (Pi has no `run-checks.sh`; the kit check verifies `~/.pi/agent/*` + `pi --version`.)
+- Runtime checks: `bash ~/.config/sandbox-kit/run-checks.sh` → `[startup-checks] ...` (all kits incl. Pi; Pi has no automatic hook — see [startup-checks.md](startup-checks.md))

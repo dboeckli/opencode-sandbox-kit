@@ -117,8 +117,8 @@ python .\local-test\local-test-kits.py --validate-only
 ```
 
 Prerequisites: Docker running (natively on Windows or in the Ubuntu WSL setup), `sbx` in PATH,
-global secrets set (`github`, `github-maven`, `anthropic`, `mammouth`, `mistral`, `context7`).
-The Mistral Vibe scenario uses locally the most recently **locally** built state (`<IMAGE_PREFIX>/sbx-mistral-vibe:local`, default Docker Hub, set by the run config `build-and-publish-mistral-vibe-image`) — so run `python local-test\build-and-publish-mistral-vibe-image.py` once beforehand. CI/e2e, by contrast, uses `VIBE_IMAGE_TAG`: on `master`/nightly the release tag `<pin>`, on branches/PRs the published master `:latest` (the branch image is instead checked against the pin in the build job).
+global secrets set (`github`, `github-maven`, `anthropic`, `mammouth`, `deepseek`, `mistral`, `zai`, `context7`, `openrouter`, `google`, `stackoverflow`, `sonarcloud`, `sonatype`).
+The Mistral Vibe scenario uses locally the most recently **locally** built state (`<IMAGE_PREFIX>/sbx-mistral-vibe:local`, default Docker Hub, set by the run config `build-and-publish-mistral-vibe-image`) — so run `python local-test\build-and-publish-mistral-vibe-image.py` once beforehand. CI/e2e, by contrast, sets `VIBE_IMAGE_TAG`: on a push to `master` to the published release tag `<pin>`; on branches/schedule/workflow_dispatch it is empty, so the scenario builds the local kit directory (the freshly built branch image is checked against the pin in the build job).
 
 
 ## GitHub Actions (CI)
@@ -129,28 +129,25 @@ The tests additionally run automatically in GitHub Actions (`.github/workflows/`
 - **`validate.yml`** — on every push/PR + every 2 days (even days, 18:00 UTC): installs a **pinned `sbx` version**
   (`SBX_VERSION` from `.github/workflows/validate.yml`), logs in to Docker via `sbx login` (`DOCKER_USERNAME`/`DOCKER_PAT`,
   with secret service setup — sbx >= v0.47.0 requires a Docker session for `sbx kit validate`; skipped for fork PRs
-  since there are no secrets), validates the v3 kits via the kit builder (`sbx kit validate` without
-  `--offline`; `./opencode-v3-agent/`, `./opencode2-v3-agent/`, `./claude-v3-agent/`, `./mammouth-agent/`, `./mistral-vibe-agent/`,
-  `./pi-agent/`) and checks that the install script copies
-  (`files/home/.local/bin/`) are identical in all kits, and that the Vibe image tag in
+  since there are no secrets), runs the offline kit probe (`sbx kit validate --offline ./<kit>/`; when sbx reports
+  `no kit builder configured`, the v3 check is skipped with a note because full artifact validation runs via the kit
+  builder in local `--validate-only` and the publish build) for `./opencode-v3-agent/`, `./opencode2-v3-agent/`,
+  `./claude-v3-agent/`, `./mammouth-agent/`, `./mistral-vibe-agent/`, `./pi-agent/`, plus the offline drift/pin
+  checks (`--checks-only`: gen-kit-context, permissions, network-policy, install-script sync, links), and checks that
+  the install script copies (`files/home/.local/bin/`) are identical in all kits, and that the Vibe image tag in
   `args.version.default` in the descriptor matches `ARG VIBE_VERSION` in the Dockerfile.
-- **`e2e.yml`** — on every push/PR + weekly on Monday (00:00 UTC): builds real sandboxes for
-  all 6 scenarios (`local-test-kits.py opencode-v3|opencode2|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) with KVM access,
-  fork PRs do not run (no secret exposure).
-- **`build-and-publish-mistral-vibe-image.yml`** — builds/publishes the pinned Vibe image (multi-arch amd64+arm64 via native runners + `imagetools create`)
-  under `<IMAGE_PREFIX>` (repo variable `IMAGE_PREFIX`, default `docker.io/domboeckli`). Is called by the `e2e` workflow as the `publish-image` job before the matrix; additionally manually
-  via `workflow_dispatch` (build-only possible via the `push` input). With `push: false` (branches, `schedule`), the build loads the image (`load`) and a verify step checks the baked-in Vibe version against `ARG VIBE_VERSION`
-  (`docker run --entrypoint vibe <img> --version`); `build-and-publish-mammouth-image.yml` similarly checks the Mammouth CLI version against `ARG MAMMOUTH_VERSION`.
-  (Tag pattern `<basever>-<branch-slug>.<YYYYMMDDHHMMSS>` + moving tag `<slug>`; master images
-  `<basever>`/`latest` remain). Triggers: **push to `master`** (feature images become obsolete after the merge → delete all), **nightly 04:25 UTC** (orphaned snapshots older than `max-age-days`) and
-  `workflow_dispatch` with `dry-run` (default on). Script:
-  Additionally, **untagged Kind manifests** (platform/attestation) are deleted that are no longer referenced by **any**
-  remaining index (true orphans); live images (`<basever>`/`latest`)
-  remain untouched (reference check via registry API, fail-safe).
-  In the image builds, `provenance`/`sbom` is **disabled** (no attestation manifests → less
+- **`e2e.yml`** — on every push + manual `workflow_dispatch` + weekly on Monday (00:00 UTC): builds real sandboxes for
+  all 6 scenarios (`local-test-kits.py opencode-v3|opencode2|claude-v3|mammouth|mistral-vibe|pi --ci --skip-v3-builder`) with KVM access;
+  PRs do not trigger e2e.
+- **`build-and-publish-*-image.yml`** (e.g. `build-and-publish-mistral-vibe-image.yml`) — builds/publishes the pinned image
+  (multi-arch amd64+arm64 via native runners + `imagetools create`) under `<IMAGE_PREFIX>` (repo variable `IMAGE_PREFIX`,
+  default `docker.io/domboeckli`). The Vibe, Mammouth, OpenCode v3/2, Claude and Pi workflows are called by `e2e.yml`
+  as `publish-image` jobs before the matrix; additionally manually via `workflow_dispatch` (build-only possible via
+  the `push` input). With `push: false` (branches, `schedule`), the build loads the image (`load`) and a verify step
+  checks the baked-in version against the Dockerfile `ARG` (`docker run --entrypoint vibe <img> --version` for Vibe;
+  similarly Mammouth). Tag pattern `<basever>-<branch-slug>.<YYYYMMDDHHMMSS>` + moving tag `<slug>`; master images
+  `<basever>`/`latest`. In the image builds, `provenance`/`sbom` is **disabled** (no attestation manifests → less
   package bloat).
-  soft-deleted packages continue to count against the storage quota for 7 days; final deletion frees
-  storage immediately (controllable via `purge-recycle-bin`, default on).
 
 > The **pinned `sbx` version** (`SBX_VERSION`) is updated by Renovate
 > (`customManager` for `docker/sbx-releases`, `github-releases` datasource).
@@ -165,9 +162,8 @@ The tests additionally run automatically in GitHub Actions (`.github/workflows/`
 > `CLAUDE_VERSION` (npm `@anthropic-ai/claude-code`) directly on the respective Dockerfile `ARG` (single source of truth, Issue #184; no constants/workflow variables anymore); the common base of the
 > custom workload kits (`docker.io/sbx/shell-docker-image`) is checked against the expected Docker-managed base
 > (constant `SHELL_BASE_IMAGE_EXPECTED` and the doc digests are pulled along via Renovate custom manager in the same
-> grouped PR as the Dockerfiles), the **Mammouth CLI pin** (`VERSION=` in spec-install) against the latest GitHub release (`mammouth-ai/code`)
+> grouped PR as the Dockerfiles), the **Mammouth CLI pin** (`ARG MAMMOUTH_VERSION` in the Dockerfile) against the latest GitHub release (`mammouth-ai/code`)
 > and the **Mistral Vibe pin** (`ARG VIBE_VERSION` in the Dockerfile, image tag in the spec, common custom workload base)
 > against the latest PyPI version (`mistral-vibe`) — all **warn** (yellow) as soon as a newer version
-> exists (Renovate tracking, see above). The **Bruno CLI pin** (`@usebruno/cli@<v>` in all three specs +
-> tooling Dockerfiles) is checked for drift (fail) and compared against the latest npm version (warn).
+> exists (Renovate tracking, see above). The **Bruno CLI pin** (`@usebruno/cli@<v>` in all six tooling Dockerfiles) is checked for drift (fail) and compared against the latest npm version (warn).
 > The same applies to the **MCP Inspector pin** (`@modelcontextprotocol/inspector@<v>`, Issue #231).

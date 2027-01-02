@@ -56,7 +56,7 @@ in the sandbox `printf test | wl-copy` → exit 0. Details: [`docs/operations/tr
 
 ## 2. Configure Docker Desktop
 
-> **Docker CLI in the sandbox:** The kit installs the Docker CLI (static binary). Every sandbox has an
+> **Docker CLI in the sandbox:** Docker CLI, Compose and Buildx come from the base image (`docker.io/sbx/shell-docker-image`); the kit does not install them separately. Every sandbox has an
 > **isolated Docker daemon** in its own microVM (nerdbox) — no host socket mount needed, Docker commands
 > work directly. The Docker socket can only be mounted when **creating** the sandbox, not afterwards.
 

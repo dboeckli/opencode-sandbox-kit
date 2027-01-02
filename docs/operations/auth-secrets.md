@@ -207,7 +207,7 @@ sbx secret set zai
 > **Credential binding:** in advance confirm/store `zai: apiKey.domains: [api.z.ai]` in `~/.config/sbx/credentials.yaml`
 > (or `%APPDATA%\sbx\credentials.yaml`).
 >
-> **Also applies to OpenCode v3, Claude v3, and Mammouth:** the same `zai` secret activates the `zai` provider
+> **Also applies to OpenCode v3 and Mammouth:** the same `zai` secret activates the `zai` provider
 > (GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash) in the configs `opencode-v3-agent/files/home/.config/opencode/opencode.jsonc`
 > and `mammouth-agent/files/home/.config/mammouth/opencode.jsonc` (`provider.zai`, `ZAI_API_KEY`) — models selectable there
 > and seeded as favorites.
