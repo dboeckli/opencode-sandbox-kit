@@ -9,20 +9,18 @@
 
 Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker/Browser MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
 
-Enthält zusätzlich dedizierte Agent-Kits:
+Also includes dedicated agent kits:
 
-- **Mammouth Code** — `mammouth-agent/` (**Kit-Spec v3**, `kind: workload`), eigenes Image `docker.io/domboeckli/sbx-mammouth`, Entrypoint `mammouth-entrypoint` (seedet die Model-Picker-Favoriten, dann `exec mammouth`).
-- **Mistral Vibe** — `mistral-vibe-agent/` (**Kit-Spec v3**, `kind: workload`), eigenes gepinntes Image, Entrypoint `vibe --agent auto-approve`.
-- **OpenCode v3** — `opencode-v3-agent/` (**Kit-Spec v3**, `kind: workload`), eigenes Image `docker.io/domboeckli/sbx-opencode` (baut auf `docker.io/sbx/shell-docker-image` auf, OpenCode-CLI via npm `opencode-ai` auf 1.x gepinnt).
-- **OpenCode 2** — `opencode2-v3-agent/` (**Kit-Spec v3**, `kind: workload`, Issue #266), eigenes Image `docker.io/domboeckli/sbx-opencode2` (baut auf `docker.io/sbx/shell-docker-image` auf, OpenCode-2-CLI via npm `@opencode/cli` auf 2.x gepinnt; V2-Plugin-API + `cli.json`).
-- **Claude Code v3** — `claude-v3-agent/` (**Kit-Spec v3**, `kind: workload`), eigenes Image `docker.io/domboeckli/sbx-claude` (baut auf `docker.io/sbx/shell-docker-image` auf, Claude-CLI via npm `@anthropic-ai/claude-code` gepinnt).
-- **Pi Coding Agent** — `pi-agent/` (**Kit-Spec v3**, `kind: workload`), eigenes gepinntes Image `docker.io/domboeckli/sbx-pi-agent`, Entrypoint `pi`; identisches Tooling wie die anderen Kits, MCP-Gateway direkt in `~/.pi/agent/mcp.json`, Read-only-Guard als Pi-Extension.
+- **Mammouth Code** — `mammouth-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated image `docker.io/domboeckli/sbx-mammouth`, entrypoint `mammouth-entrypoint` (seeds the model-picker favorites, then `exec mammouth`).
+- **Mistral Vibe** — `mistral-vibe-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated pinned image, entrypoint `vibe --agent auto-approve`.
+- **OpenCode v3** — `opencode-v3-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated image `docker.io/domboeckli/sbx-opencode` (built on `docker.io/sbx/shell-docker-image`, OpenCode CLI via npm `opencode-ai` pinned to 1.x).
+- **OpenCode 2** — `opencode2-v3-agent/` (**Kit-Spec v3**, `kind: workload`, Issue #266), dedicated image `docker.io/domboeckli/sbx-opencode2` (built on `docker.io/sbx/shell-docker-image`, OpenCode 2 CLI via npm `@opencode/cli` pinned to 2.x; V2 plugin API + `cli.json`).
+- **Claude Code v3** — `claude-v3-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated image `docker.io/domboeckli/sbx-claude` (built on `docker.io/sbx/shell-docker-image`, Claude CLI via npm `@anthropic-ai/claude-code` pinned).
+- **Pi Coding Agent** — `pi-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated pinned image `docker.io/domboeckli/sbx-pi-agent`, entrypoint `pi`; same tooling as the other kits, MCP gateway directly in `~/.pi/agent/mcp.json`, read-only guard as a Pi extension.
 
-> **Setup-Anleitung:** [`INSTALL.md`](INSTALL.md) — Voraussetzungen, Docker-Desktop-Setup, IntelliJ MCP, Secrets (`sbx secret set`), Verifikation.
+> **Setup guide:** [`INSTALL.md`](INSTALL.md) — prerequisites, Docker Desktop setup, IntelliJ MCP, secrets (`sbx secret set`), verification.
 
-
-> **Troubleshooting & Caveats:** [`docs/operations/troubleshooting.md`](docs/operations/troubleshooting.md) — KVM/WSL2, IntelliJ-MCP, Mistral-Rate-Limits, Kit-Spec v3, Skills.
-
+> **Troubleshooting & caveats:** [`docs/operations/troubleshooting.md`](docs/operations/troubleshooting.md) — KVM/WSL2, IntelliJ MCP, Mistral rate limits, Kit-Spec v3, skills.
 
 ## Architecture overview
 
@@ -33,7 +31,7 @@ flowchart LR
         Curator["🧭 MCP Curation Proxy\n127.0.0.1:7337\n• default / lazy / never\n• allow / ask / deny"]
         Policy["📜 mcp-policy.json"]
         Agent -->|"MCP (Streamable HTTP)"| Curator
-        Policy -.->|"Katalog + Policy"| Curator
+        Policy -.->|"catalog + policy"| Curator
     end
 
     subgraph HW["Host (Windows, via sbx MCP Gateway)"]
@@ -51,24 +49,24 @@ flowchart LR
     Curator -->|"tools/list · tools/call"| GW
 
     Src["📜 permissions.yaml\n(Single Source of Truth)"] -->|"gen-mcp-permissions.py"| Policy
-    Src -->|"generiert"| Agent
+    Src -->|"generates"| Agent
 ```
 
 Details (curation proxy profiles, policy flow, building blocks): [docs/architecture/README.md](docs/architecture/README.md).
 
 ## Quickstart
 
-### Sandbox starten (Release-Images)
+### Start sandbox (release images)
 
-Alle sechs Kits sind v3-Workloads und starten direkt per Image-Ref (`docker.io/domboeckli/sbx-<name>:<tag>`) — die früheren Kit-Configs per `git+…` sind entfallen. Einmalig `kit.allowedSources` freigeben, damit die Registry-Images bezogen werden dürfen (siehe [Installation, Schritt 4](docs/operations/installation.md#4-kit-quellen-freigeben-remote-git-kits)). `latest` ist der bewegliche master-Publish — für reproduzierbare Läufe den Pin-Tag verwenden.
+All six kits are v3 workloads and start directly via image reference (`docker.io/domboeckli/sbx-<name>:<tag>`) — the former `git+…` kit configs are gone. Allow registry images once via `kit.allowedSources` (see [Installation, step 4](docs/operations/installation.md#4-kit-quellen-freigeben-remote-git-kits)). `latest` is the moving master publish — use the pin tag for reproducible runs.
 
-Ins Projekt wechseln (wird als Workspace gemountet):
+Switch to your project (mounted as the workspace):
 
 ```powershell
 cd C:\development\projects\mein-projekt
 ```
 
-**OpenCode v3** (v3-Workload, Release-Image):
+**OpenCode v3** (v3 workload, release image):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode:latest `
@@ -78,7 +76,7 @@ sbx run docker.io/domboeckli/sbx-opencode:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**OpenCode 2** (v3-Workload, Release-Image, Issue #266):
+**OpenCode 2** (v3 workload, release image, Issue #266):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode2:latest `
@@ -88,7 +86,7 @@ sbx run docker.io/domboeckli/sbx-opencode2:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**Claude Code v3** (v3-Workload, Release-Image):
+**Claude Code v3** (v3 workload, release image):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:latest `
@@ -98,7 +96,7 @@ sbx run docker.io/domboeckli/sbx-claude:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**Mammouth Code** (v3-Workload, Release-Image):
+**Mammouth Code** (v3 workload, release image):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:latest `
@@ -108,7 +106,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**Mistral Vibe** (v3-Workload, Release-Image):
+**Mistral Vibe** (v3 workload, release image):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
@@ -118,7 +116,7 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**Pi Coding Agent** (v3-Workload, Release-Image):
+**Pi Coding Agent** (v3 workload, release image):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-pi-agent:latest `
@@ -128,7 +126,7 @@ sbx run docker.io/domboeckli/sbx-pi-agent:latest `
     "C:\development\maven-repo:ro"
 ```
 
-> **Kit-Entwicklung** (eigene Kit-Änderungen testen: `:local`-Images, Verzeichnis-Builds, Run-Configs): [docs/operations/development.md](docs/operations/development.md).
+> **Kit development** (testing your own kit changes: `:local` images, directory builds, run configurations): [docs/operations/development.md](docs/operations/development.md).
 
 ## Documentation
 
