@@ -15,9 +15,9 @@ curl -fsSL https://docs.repsy.io/maven/
 
 > The tooling installation is deduplicated across all kit specs: for the
 > **heavy tools**, the image build runs `install-tooling.sh <tool>` during the Dockerfile `RUN`
-> (`node|shfmt|uv|jdk|maven|docker|compose|kubectl|helm|kafka`, default `all`), logging each tool
-> (`phase=<tool> start/done`). npm/apt packages are inline commands directly in the Dockerfiles
-> (`npm_config_bin_links=true npm install -g ctx7` etc., `apt-get update && …`). The scripts
+> (`node|shfmt|uv|jdk|maven|kubectl|helm|kafka`), logging each tool (`phase=<tool> start/done`).
+> npm packages are inline in the Dockerfiles (`npm_config_bin_links=true npm install -g ctx7` etc.);
+> apt packages come from `install-apt-packages.sh`. The scripts
 > exist as identical copies in the kits' `files/home/.local/bin/` bundles (no separate
 > canonical directory). Make **version changes**
 > (Node.js, JDK, Maven, Docker, Compose, Helm, Kafka, shfmt, uv) in one kit copy, then keep the others identical
@@ -31,7 +31,7 @@ curl -fsSL https://docs.repsy.io/maven/
 | Apache Maven | dlcdn.apache.org (fallback archive.apache.org) |
 | uv (incl. `uvx`) | GitHub Releases (astral-sh/uv) — kit install, replaces the base uv (Issue #284) |
 | Docker CLI | from the base image (`docker.io/sbx/shell-docker-image`, all kits; Issue #254) |
-| Docker Compose (plugin, Renovate) | `install-tooling.sh` (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
+| Docker Compose (plugin, Renovate) | from the base image (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
 | kubectl | dl.k8s.io |
 | Helm | get.helm.sh |
 | Apache Kafka CLI (Scala 2.13) | dlcdn.apache.org (fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh` wrappers in `/usr/local/bin`) |

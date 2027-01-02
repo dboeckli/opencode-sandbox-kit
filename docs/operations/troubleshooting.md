@@ -294,12 +294,11 @@ overwritten/diverge on the next start).
 
 If skills are not visible in the sandbox (`ls ~/.agents/skills/` empty), it is usually because the
 `skills add` command ran as `root` instead of `agent`. The kit sets `user: "1000"` –
-when testing, the sandbox must be recreated (`sbx template rm ...` + `sbx run ...`).
+when testing, the sandbox must be recreated (`sbx rm <sandbox-name> --force` + `sbx run ...`).
 
 ## Caveats
 
 - **Docker socket**: Every sandbox has an **isolated Docker daemon** in its own microVM (`docker info` shows the sandbox name as server name) – no host socket mount needed. Host Docker access (viewing/controlling host containers) runs via a **local Docker MCP server** (PyPI wheel `mcp-server-docker-dboeckli` via `uvx`, registered host-side via `sbx mcp add docker …`; see `docs/operations/mcp/docker-mcp-server.md`, issue #165) — **no open `2375` port** anymore; the permission whitelist gates the tools (read-only `allow`, write `ask`).
-- **Pre-installed opencode**: The base image contains its own OpenCode CLI. `npm install -g` overwrites it, but if there are discrepancies the base image version is the cause.
 - **Skills in `~/.agents/skills/`**: Installed via `skills add -g` with `user: "1000"` (dboeckli bundle + Matt-Pocock, see "Skills"), so they land with the `agent` user.
 - **Mammouth Code**: Automatically installed by the agent kit (`mammouth-agent/`) and operated exclusively via the agent kit (`sbx run --skills=off ./mammouth-agent/`).
 - **Claude Code v3**: `claude-v3-agent/` is a v3 workload (issue #242). v3 needs sbx >= v0.45, cannot be combined with v1/v2; start via image ref (`sbx run <IMAGE_PREFIX>/sbx-claude:<tag>`) or directory. Image bootstrap: `build-and-publish-claude-v3-image.yml`.

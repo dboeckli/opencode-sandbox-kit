@@ -39,6 +39,6 @@ The agent runs inside a **Docker sandbox** (MicroVM). The kit itself is a **Wind
 sbx MCP Gateway — direct host ports are deliberately not allow-listed, Issue #163) always runs on Windows:
 
 - **Agent sandbox** (here): agent runtime — Linux tools (`ctx7`, `curl`, ...), version checks and doc research. `sbx` is **not** available here (not installed in the sandbox image).
-- **Windows/PowerShell** (user, **default**): all sandbox commands (`sbx run`, `sbx exec`, `sbx template rm`, `sbx secret set`) are run by the user in PowerShell — Docker Desktop runs natively on Windows.
+- **Windows/PowerShell** (user, **default**): all sandbox commands (`sbx run`, `sbx exec`, `sbx rm`, `sbx secret set`) are run by the user in PowerShell — Docker Desktop runs natively on Windows.
 - **Ubuntu-WSL** (user, alternative): sandbox commands also work from an Ubuntu-WSL setup (runtime there: **Ubuntu 26.04**) — including host MCP access via the sbx MCP Gateway (`host.docker.internal` for Docker) and secret injection. The host remains the same: IntelliJ on Windows.
 - Docs (AGENTS.md/README) must use **PowerShell syntax**.

@@ -3,7 +3,7 @@
 ## Images and tags
 
 - **Format**: `<IMAGE_PREFIX>/sbx-<name>:<tag>` (`<name>` = `opencode`, `opencode2`, `claude`, `mammouth`, `mistral-vibe`, `pi-agent`).
-- **`IMAGE_PREFIX`**: central switch — GitHub Actions repo variable `vars.IMAGE_PREFIX` (default Docker Hub), env `IMAGE_PREFIX` in `local-test-kits.py` and `build-and-publish-*.py`, `args.imagePrefix` in mammouth/vibe descriptors.
+- **`IMAGE_PREFIX`**: central switch — GitHub Actions repo variable `vars.IMAGE_PREFIX` (default Docker Hub) or env `IMAGE_PREFIX` in `local-test-kits.py` and `build-and-publish-*.py`.
 - **`<basever>`**: the kit's CLI pin (e.g. `OPENCODE_VERSION` from the Dockerfile `ARG`).
 - **`<slug>` / `<ts>`**: branch slug + UTC `YYYYMMDDHHMMSS` (semver prerelease, no `+`).
 

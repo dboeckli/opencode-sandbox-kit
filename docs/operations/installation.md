@@ -97,7 +97,7 @@ MCP server on the Windows host:
     then sees **no** `mcp-gateway_*` tools (only the gateway meta tools `code-mode`/`execute_tool`/`mcp-exec`).
     Fix: set the selection to **"ACP agents only"** (router-only then applies only to ACP-native agents; the
     sbx gateway client receives the tools directly). After changing this, **recreate** the sandbox so the
-    gateway establishes a fresh connection (see step 3 below). Verification: `tools/list` in the sandbox
+    gateway establishes a fresh connection (see step 3). Verification: `tools/list` in the sandbox
     then directly contains `git_status`, `search_symbol`, `get_symbol_info`, ….
 
 **Gateway registration (Issue #57, documented approach):** The kit no longer configures IntelliJ MCP **directly**

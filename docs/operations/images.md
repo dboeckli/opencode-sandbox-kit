@@ -22,7 +22,7 @@ All kits are v3 workloads with their own image `<IMAGE_PREFIX>/sbx-<name>:<tag>`
 
 `<slug>` = branch name (lowercase, non-alphanumeric → `-`); `<ts>` = UTC `YYYYMMDDHHMMSS` (semver prerelease, no `+`). The same logic lives in `.github/workflows/build-and-publish-<name>-image.yml` and `local-test/build-and-publish-<name>-image.py` (`<name>` = `opencode-v3`/`opencode2`/`claude-v3`/`mammouth`/`mistral-vibe`/`pi`).
 
-**Registry (central switch):** all images live under `<IMAGE_PREFIX>/sbx-<name>:<tag>`. Default is the Docker Hub namespace `docker.io/domboeckli`; overridden by repo variable `vars.IMAGE_PREFIX` (CI), env `IMAGE_PREFIX` (`local-test-kits.py` + `build-and-publish-*.py`) or `args.imagePrefix` (Mammouth/Vibe descriptor, via `--kit-arg imagePrefix=…`).
+**Registry (central switch):** all images live under `<IMAGE_PREFIX>/sbx-<name>:<tag>`. Default is the Docker Hub namespace `docker.io/domboeckli`; overridden by repo variable `vars.IMAGE_PREFIX` (CI) or env `IMAGE_PREFIX` (`local-test-kits.py` + `build-and-publish-*.py`).
 
 ## Tags and publish triggers
 
