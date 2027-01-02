@@ -1,36 +1,20 @@
 <!-- gateway-prefix: mcp-gateway_ -->
+<!-- config-dir: ~/.config/mammouth -->
 
-<!-- @fragment harte-regeln-immer-befolgen.md -->
+<!-- @fragment core.md -->
 
-<!-- @fragment matt-pocock-skills-projekt-konfiguration.md -->
+<!-- @fragment context7.md -->
 
-<!-- @fragment steps.md -->
+<!-- @fragment diff-review.md -->
 
-<!-- @fragment diff-review-in-intellij-pflicht.md -->
+<!-- @fragment documentation-priority.md -->
 
-<!-- @fragment git-commits-nachfragen-pflicht.md -->
+<!-- @fragment external-services.md -->
 
-<!-- @fragment feature-branches-pflicht.md -->
-
-## GitHub Actions: `action_required` — release build manually (mandatory)
-
-If a CI run after push/PR ends with **`action_required`** (typically: no job started, PR status
-"Expected — Waiting" or `BLOCKED`), this is usually due to the **manual approval requirement for
-changed pipelines** (`.github/workflows/*.yml` was changed in the branch/PR). **Point out to the
-developer to release the build manually in the GitHub UI** (Actions tab → Run → "Review" /
-Approve) and wait for approval. **No workarounds** to bypass the approval: no
-closing/reopening the PR, no rerun via the API, no force-push/empty commit.
+<!-- @fragment git-rules.md -->
 
 <!-- sandbox-tools -->
 This sandbox is provisioned by the mammouth-agent kit. The following tools are installed and available:
-
-## Mammouth Code docs
-
-Mammouth Code is not in Context7 (no `/mammouth-ai/code` library). Use the official docs at
-**https://info.mammouth.ai/docs/mammouth-code** for Mammouth-specific behavior (installation, update/uninstall,
-`mammouth -c`, model effort levels via `Ctrl+P`/`Ctrl+T`). The API docs live at
-**https://info.mammouth.ai/docs/api-quick-start**. Since Mammouth Code is an OpenCode fork, OpenCode docs
-(`npx ctx7 docs /anomalyco/opencode <query>` or `/websites/opencode_ai`) apply for CLI/configuration details.
 
 ## IntelliJ IDEA MCP
 
@@ -82,62 +66,21 @@ Docs: `npx ctx7 docs /websites/jetbrains_help <query>` (JetBrains product docs, 
 
 > **Path quirk**: ALWAYS pass `projectPath`/project parameters in Windows format (`C:/development/projects/<projekt>`). Linux paths (e.g. `/c/development/...`) are rejected by the IntelliJ MCP. Always include `projectPath` as soon as it is known.
 
-<!-- @fragment context7-2.md -->
+<!-- @fragment tooling.md -->
 
-<!-- @fragment skills-cli-2.md -->
+## Mammouth Code docs
 
-<!-- @fragment java-maven-2.md -->
-
-## Docker CLI
-
-`docker` CLI is installed and connects to the isolated Docker daemon inside the sandbox microVM. Use it to build/pull/run containers. The Docker socket is not the host socket.
-
-> **Host Docker access:** via a **local Docker MCP server** (`mcp-server-docker-dboeckli` PyPI wheel via `uvx`, host-side
-> registered with the sbx MCP Gateway) — no open `2375` port. The tools run through the gateway and are
-> gated by the permission whitelist (read-only `allow`, write `ask`). See `docs/operations/mcp/docker-mcp-server.md`
-> (Issue #165). Note: the whitelist is an agent guardrail, not a network boundary — the gateway itself is reachable from
-> the sandbox via `curl` (residual risk, Issue #229).
-
-Also includes the **docker compose** plugin (`/usr/local/lib/docker/cli-plugins/docker-compose`) — `docker compose up` works for projects with `compose.yaml`.
-Docs: `npx ctx7 docs /docker/docs <query>` (e.g. `/docker/docs` for the Docker docs, `/docker/compose`, `/dockerfile`).
-
-**sbx CLI** (on the host via PowerShell): `--help` outputs of the pinned version offline under `~/sbx-cli.md` (kit bundle `files/home/sbx-cli.md`, version see header); commands/manuals also via `npx ctx7 docs /docker/docs <query>` (docs `main`, not the pin).
-
-<!-- @fragment kubectl-2.md -->
-
-<!-- @fragment helm-2.md -->
-
-<!-- @fragment kafka-cli-2.md -->
-
-<!-- @fragment bruno-cli.md -->
-
-<!-- @fragment mcp-inspector-cli.md -->
-
-<!-- @fragment runtime-tools-clis-docs-via-ctx7.md -->
-
-<!-- @fragment related-tooling-docs-not-installed-docs-via-ctx7.md -->
-
-<!-- @fragment languages-formats-docs-via-ctx7.md -->
-
-<!-- @fragment gh-github-cli-2.md -->
-
-<!-- @fragment github-packages-maven-2.md -->
-
-<!-- @fragment opencode.md -->
+Mammouth Code is not in Context7 (no `/mammouth-ai/code` library). Use the official docs at
+**https://info.mammouth.ai/docs/mammouth-code** for Mammouth-specific behavior (installation, update/uninstall,
+`mammouth -c`, model effort levels via `Ctrl+P`/`Ctrl+T`). The API docs live at
+**https://info.mammouth.ai/docs/api-quick-start**. Since Mammouth Code is an OpenCode fork, OpenCode docs
+(`npx ctx7 docs /anomalyco/opencode <query>` or `/websites/opencode_ai`) apply for CLI/configuration details.
 
 <!-- @fragment network-policy.md -->
 
-<!-- @fragment stack-overflow-api-optionale-fallback-quelle.md -->
-
-<!-- @fragment sonarcloud-ci-ergebnis-abfragen.md -->
-
-<!-- @fragment sonatype-central-portal-deployment-status.md -->
-
-<!-- @fragment offline-documentation-repsy.md -->
-
 ## Startup checks
 
-A hook injects a `[startup-checks] ...` report (Context7, gh, Java/Maven, Docker, kubectl, helm, kafka, skills, sonar, mammouth) into the system prompt at the start of the session. MCP server + curator reachability is shown live in the **MCP & Host Systems** sidebar box (`check-infra.sh`), not in this report (issue #234). When you see it, briefly confirm the tooling status in your first reply and continue. If any check reports FAIL, mention it and suggest a fix. Do not re-run the checks yourself.
+A hook injects a `[startup-checks] ...` report (Context7, gh, Java/Maven, Docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar, mammouth) into the system prompt at the start of the session. MCP server + curator reachability is shown live in the **MCP & Host Systems** sidebar box (`check-infra.sh`), not in this report (issue #234). When you see it, briefly confirm the tooling status in your first reply and continue. If any check reports FAIL, mention it and suggest a fix. Do not re-run the checks yourself.
 <!-- sandbox-tools -->
 
 <!-- @fragment sandbox-environment.md -->

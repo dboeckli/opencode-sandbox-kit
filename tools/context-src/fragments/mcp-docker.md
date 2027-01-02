@@ -2,7 +2,7 @@
 
 On a sandbox started with `--static-mcp idea,k8s,docker,browser`, a local Docker MCP server
 (PyPI `mcp-server-docker-dboeckli`, started host-side via `uvx`) is exposed through the same sbx MCP
-gateway. Tools arrive as `mcp-gateway_<tool>`; since 0.8.0 every Docker tool is prefixed with `docker_`
+gateway. Tools arrive as `{{MCP_PREFIX}}<tool>`; since 0.8.0 every Docker tool is prefixed with `docker_`
 (the gateway namespace is flat and globally unique, so `docker_events_list` no longer collides with the
 Kubernetes `events_list`). Read-only tools (26) — `docker_list_containers`, `docker_list_images`,
 `docker_list_networks`, `docker_list_volumes`, `docker_fetch_container_logs`, `docker_buildx_list`,

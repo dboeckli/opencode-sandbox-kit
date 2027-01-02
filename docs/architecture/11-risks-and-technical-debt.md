@@ -14,10 +14,9 @@
 
 ## Technical debt
 
-- **Docs structure and duplication** (Issue #340): large AGENTS/README/INSTALL, duplicated kit `context.md` (~66–99 % shared lines), duplicated pins across docs — being addressed by Issues #347–#351.
-- **Six copies of shared scripts/docs** inside kit bundles (required by per-kit `files/home` mapping) are kept consistent only by drift checks; generated `context.md` is planned (#350).
+- **Six copies of shared scripts/docs** inside kit bundles (required by per-kit `files/home` mapping) are kept consistent by drift checks; generated `context.md`, `network-policy.md`, and MCP permission files are drift-checked in `--validate-only` and the CI drift job (`--checks-only`).
 - **Kit always-loaded profiles** (`*/files/home/**/AGENTS.md`/`CLAUDE.md`) are near-duplicate hand-maintained files; a generator is a follow-up candidate.
-- **Link check coverage** currently checks inline markdown links only and only in `--validate-only`; CI coverage and generator checks are planned (#351).
+- **Link check coverage** checks inline markdown links in `--validate-only` and the CI drift job (`--checks-only`); non-inline/HTML links and external URLs are not checked.
 - **Manual steps** remain for host MCP server registration, secret registration, and host-side image publishes.
 - **Docs language**: documentation and agent instructions are English-only (Issue #261); no German copies are maintained.
 
