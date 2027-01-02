@@ -9,14 +9,7 @@
 
 Docker Sandbox Kit for OpenCode / Mammouth Code / Claude Code / Mistral Vibe / Pi (Kit-Spec v3), tailored to the Spring Boot ecosystem — ctx7 plus IntelliJ/Kubernetes/Host-Docker/Browser MCP via the sbx MCP Gateway, with pre-baked Java/Maven build tooling.
 
-Also includes dedicated agent kits:
-
-- **Mammouth Code** — `mammouth-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated image `docker.io/domboeckli/sbx-mammouth`, entrypoint `mammouth-entrypoint` (seeds the model-picker favorites, then `exec mammouth`).
-- **Mistral Vibe** — `mistral-vibe-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated pinned image, entrypoint `vibe --agent auto-approve`.
-- **OpenCode v3** — `opencode-v3-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated image `docker.io/domboeckli/sbx-opencode` (built on `docker.io/sbx/shell-docker-image`, OpenCode CLI via npm `opencode-ai` pinned to 1.x).
-- **OpenCode 2** — `opencode2-v3-agent/` (**Kit-Spec v3**, `kind: workload`, Issue #266), dedicated image `docker.io/domboeckli/sbx-opencode2` (built on `docker.io/sbx/shell-docker-image`, OpenCode 2 CLI via npm `@opencode/cli` pinned to 2.x; V2 plugin API + `cli.json`).
-- **Claude Code v3** — `claude-v3-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated image `docker.io/domboeckli/sbx-claude` (built on `docker.io/sbx/shell-docker-image`, Claude CLI via npm `@anthropic-ai/claude-code` pinned).
-- **Pi Coding Agent** — `pi-agent/` (**Kit-Spec v3**, `kind: workload`), dedicated pinned image `docker.io/domboeckli/sbx-pi-agent`, entrypoint `pi`; same tooling as the other kits, MCP gateway directly in `~/.pi/agent/mcp.json`, read-only guard as a Pi extension.
+Six agent kits: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral Vibe and Pi Coding Agent — see [Agent Kits](docs/operations/kits.md) and [Architecture](docs/architecture/05-building-block-view.md).
 
 > **Setup guide:** [`INSTALL.md`](INSTALL.md) — prerequisites, Docker Desktop setup, IntelliJ MCP, secrets (`sbx secret set`), verification.
 
