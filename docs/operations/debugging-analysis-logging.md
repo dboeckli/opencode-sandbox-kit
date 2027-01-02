@@ -155,8 +155,7 @@ sbx policy log opencode-sandbox
 
 ### IntelliJ: analyze problems statically
 
-Inspect directly via the IntelliJ MCP (read-only tools only, whitelist; tools come via the sbx MCP Gateway,
-prefix `mcp-gateway_` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp-gateway__` in Claude Code or `mcp__mcp_gateway__` in Pi):
+Inspect directly via the IntelliJ MCP (read-only whitelist; MCP gateway, tool prefixes and permission details: [Host MCP Servers](mcp/README.md), [permissions.md](mcp/permissions.md)):
 
 - `mcp-gateway_get_file_problems` — inspection errors/warnings of a file
 - `mcp-gateway_search_symbol` / `mcp-gateway_search_text` — quick search in the project
@@ -183,17 +182,13 @@ Expected: `mcp-idea:OK`. Details + WSL/firewall variants: [`troubleshooting.md`]
 
 ### IntelliJ MCP via the permission whitelist
 
-OpenCode v3/Mammouth: `"mcp-gateway_*": "deny"` first, then targeted `allow` rules (order matters —
-`findLast` semantics). OpenCode 2: `permissions` array (`{ action, resource, effect }`, last match wins). Claude Code:
-explicit `allow` whitelist in `settings.json`. Mistral Vibe: `pre_tool` hook (`~/.vibe/hooks.toml` →
-`vibe-mcp-guard.py`), since `--agent auto-approve` bypasses the permission system. Pi: `tool_call` hook
-(`~/.pi/agent/extensions/mcp-guard.ts`).
-Writing/executing tools and the gateway meta tools (`code-mode`, `mcp-exec`, …) are not allowed.
+Per-agent permission wiring, deny/allow rules and runtime guardrails are canonical in
+[permissions.md](mcp/permissions.md). Writing/executing tools and the gateway meta tools (`code-mode`, `mcp-exec`, …) are not allowed.
 
 ### `mcp-gateway_execute_run_configuration`
 
 `mcp-gateway_execute_run_configuration` (Claude: `mcp__mcp-gateway__execute_run_configuration`) is canonically
-`ask` — with confirmation, without run-config restriction (Vibe/Pi: `deny`, no prompt).
+`ask` — with confirmation, without run-config restriction (Vibe/Pi: `deny`, no prompt; see [permissions.md](mcp/permissions.md)).
 
 > **Timeout behavior**: `mcp-gateway_execute_run_configuration` with `waitForExit=true` times out after
 > **15 min**, even though the test (~8 min) may still be running — then check the process status via
