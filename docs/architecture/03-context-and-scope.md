@@ -35,8 +35,8 @@ Related: [prerequisites.md](../operations/prerequisites.md), [mcp-gateway-securi
 ## Development environment (maintaining this repo)
 
 The agent runs inside a **Docker sandbox** (MicroVM). The kit itself is a **Windows setup** — the host
-(IntelliJ MCP on `localhost:64615`, port 64615 since IDEA 2026.2.2, legacy 64342; reachable in the sandbox **only** via the
-sbx MCP Gateway — direct host ports are deliberately not allow-listed, Issue #163) always runs on Windows:
+(IntelliJ MCP on its dynamic local port, see [intellij-mcp-port.md](../operations/mcp/intellij-mcp-port.md); reachable in the sandbox **only** via
+the sbx MCP Gateway — direct host ports are deliberately not allow-listed, Issue #163) always runs on Windows:
 
 - **Agent sandbox** (here): agent runtime — Linux tools (`ctx7`, `curl`, ...), version checks and doc research. `sbx` is **not** available here (not installed in the sandbox image).
 - **Windows/PowerShell** (user, **default**): all sandbox commands (`sbx run`, `sbx exec`, `sbx rm`, `sbx secret set`) are run by the user in PowerShell — Docker Desktop runs natively on Windows.

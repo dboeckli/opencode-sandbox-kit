@@ -19,5 +19,6 @@ Other decisions taken so far are documented in issues and in the canonical sourc
 | Plugin dependencies pinned with lockfiles and `npm ci` preinstall | Issues #290, #306 |
 | Git identity via descriptor `git-identity@1` | [git-workflow.md](../operations/git-workflow.md) |
 | Documentation structure: arc42 for architecture, operations separate | Issue #340 |
+| Documentation canonical facts + semantic drift checks | Issue #362 |
 
 When a new non-trivial decision is resolved, add an ADR here and link it from the affected chapter.

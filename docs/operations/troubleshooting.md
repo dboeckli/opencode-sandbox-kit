@@ -156,13 +156,13 @@ sbx exec <sandbox-name> bash -c 'tail -n 30 ~/.vibe/logs/vibe.log'
 ### IntelliJ MCP connection failed (WSL2 / Docker)
 
 Since issue #57 the IntelliJ MCP runs via the **sbx MCP Gateway** (documented route). The gateway connects
-from the Windows host to the IntelliJ MCP server (`127.0.0.1:64615`, endpoint `/stream`; port 64615 since
-IDEA 2026.2.2, legacy 64342). Prerequisites:
+from the Windows host to the IntelliJ MCP server (`127.0.0.1:<port>`, endpoint `/stream`; current port and
+history: [intellij-mcp-port.md](mcp/intellij-mcp-port.md)). Prerequisites:
 
 Register once:
 
 ```powershell
-sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check
+sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check
 ```
 
 Create the sandbox with the MCP gateway:
@@ -180,7 +180,7 @@ sbx run ./opencode-v3-agent/ `
 - **`--skip-ssrf-check`**: the SSRF guard blocks loopback hosts; `localhost` is safe here (own IntelliJ).
 - **Registration lives on the host**: the gateway reaches IntelliJ via `localhost` (host side), not via
   `host.docker.internal` from the sandbox.
-- **Port changes after IDE update (2026.2.2 → 64615)**: the JetBrains MCP server does not necessarily keep binding
+- **Port changes after IDE update (IDEA 2026.2.2 → dynamic port)**: the JetBrains MCP server does not necessarily keep binding
   the same port. Read the current port in the IDE (**Settings → Tools → MCP Server** → client config "Copy Config")
   and adjust the registration (`sbx mcp rm idea`, then `sbx mcp add idea --url http://localhost:<port>/stream
   --skip-ssrf-check`). A sandbox allowlist adjustment is **not** needed (issue #163). Symptom of port drift:
@@ -192,7 +192,7 @@ sbx run ./opencode-v3-agent/ `
   Full analysis + issue references: [`intellij-mcp-port.md`](mcp/intellij-mcp-port.md).
 
 > **Important (since issue #163):** the sandbox reaches the IntelliJ MCP **exclusively via the gateway**.
-> `host.docker.internal:64615`/`:64342` are deliberately **not** allow-listed (proxy → HTTP 403), so that no
+> `host.docker.internal:<port>` is deliberately **not** allow-listed (proxy → HTTP 403), so that no
 > sandbox process can bypass the `mcp-gateway_*` whitelist via `curl`. The former
 > direct health check (`intellij-mcp`) has been replaced by the gateway check (`mcp-idea`).
 
@@ -217,8 +217,8 @@ sbx mcp load idea --sandbox <sandbox-name>
 Expected: (1) `mcp-idea:OK` from `mcp-check.sh`, (2) `sbx mcp ls` shows `idea   remote   ✓ ready`.
 
 If the gateway connection fails (log: `connect to idea: … Method Not Allowed`): check that the `/stream` endpoint
-(not `/sse`) is registered — `sbx mcp inspect idea` must show `URL: http://localhost:64615/stream`.
-The gateway connects host-side via `localhost`; a Windows firewall allowance for port 64615 is **no** longer
+(not `/sse`) is registered — `sbx mcp inspect idea` must show `URL: http://localhost:<port>/stream`.
+The gateway connects host-side via `localhost`; a Windows firewall allowance for the port is **no** longer
 needed for the sandbox (issue #163).
 
 ### IntelliJ MCP: `projectPath` in Windows format

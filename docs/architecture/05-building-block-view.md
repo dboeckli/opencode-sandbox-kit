@@ -4,8 +4,8 @@
 
 | Building block | Location | Responsibility |
 |----------------|----------|----------------|
-| Workload kits | `opencode-v3-agent/`, `opencode2-v3-agent/`, `claude-v3-agent/`, `mammouth-agent/`, `mistral-vibe-agent/`, `pi-agent/` | Descriptor (`<kit>.yaml`), Dockerfile, `context.md`, `files/home/**` (config, entrypoints, scripts, offline docs) |
-| Shared tooling installer | `*/files/home/.local/bin/install-tooling.sh` (+ `install-tooling-user.sh`) | Installs Node, shfmt, uv, JDK, Maven, kubectl, Helm, Kafka; identical copies across kits, drift-checked |
+| Workload kits | `opencode-v3-agent/`, `opencode2-v3-agent/`, `claude-v3-agent/`, `mammouth-agent/`, `mistral-vibe-agent/`, `pi-agent/` | Descriptor (`<kit>.yaml`), Dockerfile, `context.md`, `files/home/**` (config, entrypoints, scripts, generated docs) |
+| Shared tooling installer | `*/files/home/.local/bin/install-tooling.sh` (+ `install-tooling-user.sh`) | Installs the shared kit tooling (canonical list: [tooling.md](../operations/tooling.md)); identical copies across kits, drift-checked |
 | Permission policy | [permissions.yaml](../../tools/mcp-curator/permissions.yaml), [tools/mcp-curator/gen-mcp-permissions.py](../../tools/mcp-curator/gen-mcp-permissions.py), [tools/mcp-curator/mcp-tools.json](../../tools/mcp-curator/mcp-tools.json) | Single source for agent permissions + curator catalog/policy; generates agent configs and report |
 | Network policy generator | [tools/gen-network-policy-md.py](../../tools/gen-network-policy-md.py) | Generates `network-policy.md` per kit from descriptors |
 | Kit context generator | [tools/gen-kit-context.py](../../tools/gen-kit-context.py), `tools/context-src/` | Generates the six `context.md` files from shared fragments + kit deltas ([ADR-0001](../adr/0001-kit-context-from-shared-fragments.md)) |
@@ -28,18 +28,9 @@ flowchart TB
 
 ## Kit matrix
 
-| Kit | Image (`IMAGE_PREFIX/sbx-<name>`) | Agent config (in sandbox) | Always-loaded profile | Entrypoint / startup specifics |
-|-----|-----------------------------------|---------------------------|-------------------|--------------------------------|
-| opencode-v3 | `sbx-opencode` | `~/.config/opencode/opencode.jsonc` + server/TUI plugins | `~/.config/opencode/AGENTS.md` | `opencode-entrypoint`, plugin startup checks, model favorites seeded |
-| opencode2-v3 | `sbx-opencode2` | `~/.config/opencode/opencode.jsonc` (V2 schema) + `cli.json` | `~/.config/opencode/AGENTS.md` | `opencode2-entrypoint`, V2 plugin startup checks; no `node_modules` bootstrap |
-| claude-v3 | `sbx-claude` | `~/.claude/settings.json`, `~/.claude.json`; hooks/statusLine in `/etc/claude-code/managed-settings.json` | `~/.claude/CLAUDE.md` | `claude-entrypoint` merges settings + gateway; SessionStart hook |
-| mammouth | `sbx-mammouth` | `~/.config/mammouth/opencode.jsonc` + plugins | `~/.config/mammouth/AGENTS.md` | `mammouth-entrypoint` seeds model favorites then `exec mammouth` |
-| mistral-vibe | `sbx-mistral-vibe` | `~/.vibe/config.toml`, `~/.vibe/hooks.toml` (read-only guard) | `~/.vibe/AGENTS.md` | `vibe-entrypoint` starts curator then `vibe --agent auto-approve`; default model GLM via Z.AI/Mistral |
-| pi | `sbx-pi-agent` | `~/.pi/agent/settings.json`, `mcp.json`, `extensions/mcp-guard.ts` | `~/.pi/agent/AGENTS.md` | `pi`; no OpenCode in image |
+The six kits (images, sandbox config paths, always-loaded profiles, entrypoint/startup specifics) and the MCP tool prefixes are canonical in [Agent Kits](../operations/kits.md). Pin locations are canonical in [Images and Versions](../operations/images.md) (agent CLI `ARG`s) and [Tooling](../operations/tooling.md) (shared tooling `*_VER`).
 
-Agent CLI pins are Dockerfile `ARG`s (single source of truth); shared tooling versions live in `install-tooling.sh` `*_VER`. MCP tool prefixes: `mcp-gateway_<tool>` (OpenCode family, Mammouth, Vibe), `mcp__mcp-gateway__<tool>` (Claude), `mcp__mcp_gateway__<tool>` (Pi).
-
-Details: [Agent Kits](../operations/kits.md), [pi-agent.md](../operations/pi-agent.md), [Host MCP Servers](../operations/mcp/README.md).
+Details: [pi-agent.md](../operations/pi-agent.md), [Host MCP Servers](../operations/mcp/README.md).
 
 ## Detailed repository layout
 

@@ -2,33 +2,20 @@
 
 ## Images and tags
 
-- **Format**: `<IMAGE_PREFIX>/sbx-<name>:<tag>` (`<name>` = `opencode`, `opencode2`, `claude`, `mammouth`, `mistral-vibe`, `pi-agent`).
-- **`IMAGE_PREFIX`**: central switch — GitHub Actions repo variable `vars.IMAGE_PREFIX` (default Docker Hub) or env `IMAGE_PREFIX` in `local-test-kits.py` and `build-and-publish-*.py`.
-- **`<basever>`**: the kit's CLI pin (e.g. `OPENCODE_VERSION` from the Dockerfile `ARG`).
-- **`<slug>` / `<ts>`**: branch slug + UTC `YYYYMMDDHHMMSS` (semver prerelease, no `+`).
-
-| Context | Trigger | Published tags |
-|---------|---------|----------------|
-| Local | IntelliJ run config `build-and-publish-<name>-image` | `<basever>-<slug>.<ts>` + `:local` |
-| CI — master | push/merge to `master`, `workflow_dispatch` on master | `<basever>` + `:latest` |
-| CI — feature branch (manual) | `workflow_dispatch` of `build-and-publish-<name>-image.yml` | `<basever>-<slug>.<ts>` + `<slug>` (or build-only with `push: false`) |
-| CI — feature branch (e2e) | push to branch → `e2e.yml` | none (build-only; scenario runs local kit dir) |
-| CI — PR | `pull_request` | no image (only `validate.yml`) |
-
-Properties: tags are not immutable — a master publish overwrites `<basever>` and `:latest`. Feature-branch tags are unique via `<slug>.<ts>`.
+All kits are v3 workloads with their own image `<IMAGE_PREFIX>/sbx-<name>:<tag>`; image format, tag/trigger table, workflow schedules and overwrite semantics are canonical in [Images and Versions](../operations/images.md#tags-and-publish-triggers).
 
 Canonical pin locations: CLI versions in kit Dockerfile `ARG`s; base image dated tag + digest in the Dockerfiles (documentation copy: [images.md](../operations/images.md)); Docker/Playwright MCP pins in `docs/operations/mcp/*.md`; sbx CLI pin in workflows + generated `sbx-cli.md`.
 
 ## Secrets and credential binding
 
-- Services are registered host-side with `sbx secret set <service>` (`github`, `github-maven`, `anthropic`, `deepseek`, `context7`, `openrouter`, `google`, `mammouth`, `mistral`, `zai`, `stackoverflow`, `sonarcloud`, `sonatype`).
+- Services are registered host-side with `sbx secret set <service>` — canonical service list: [Authentication and Secrets](../operations/auth-secrets.md).
 - Kit-declared services require a credential binding (domain allowlist) in `~/.config/sbx/credentials.yaml` (Windows: `%APPDATA%\sbx\credentials.yaml`) or interactive confirmation on first start.
 - The descriptor declares `credentials[]` (`name`, `proxyManaged: true`, `inject`); the sandbox only gets the `proxy-managed` sentinel; the proxy injects the real value.
 - Details: [Authentication and Secrets](../operations/auth-secrets.md).
 
 ## Host prerequisites and MCP registration
 
-- Host: Docker Desktop (Windows native or Ubuntu-WSL runtime), `sbx` CLI, KVM access for WSL2, optional IntelliJ IDEA MCP server on port 64615, host MCP servers for Kubernetes, Host Docker and Browser registered once with `sbx mcp add ...`.
+- Host: Docker Desktop (Windows native or Ubuntu-WSL runtime), `sbx` CLI, KVM access for WSL2, optional IntelliJ IDEA MCP server on its dynamic local port ([intellij-mcp-port.md](../operations/mcp/intellij-mcp-port.md)), host MCP servers for Kubernetes, Host Docker and Browser registered once with `sbx mcp add ...`.
 - Sandbox start: `sbx run ./<kit>/ --skills=off --static-mcp idea,k8s,docker,browser` (workspace + optional read-only host Maven cache mount).
 - Full procedure: [installation.md](../operations/installation.md), [prerequisites.md](../operations/prerequisites.md), [Host MCP Servers](../operations/mcp/README.md).
 
@@ -40,7 +27,7 @@ flowchart TB
 
     subgraph Host["Windows Host"]
         SBX["sbx CLI"]
-        IDE["IntelliJ IDEA\nMCP Server :64615"]
+        IDE["IntelliJ IDEA\nMCP Server"]
         WS["📁 Workspace\nC:\\development\\projects\\..."]
         K8SMCP["☸️ Kubernetes MCP Server (full scope)\nhost-side, no sandbox credentials\nWhitelist: read-only allow, write ask"]
         DOCKERMCP["🐳 Docker MCP Server\nhost Docker (read-only allow, write ask)"]

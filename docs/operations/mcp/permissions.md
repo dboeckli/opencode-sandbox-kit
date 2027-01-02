@@ -2,7 +2,7 @@
 
 
 The IntelliJ MCP server runs on the Windows host and is delivered into the sandbox via the **sbx MCP Gateway**
-(documented path, Issue #57): register once with `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
+(documented path, Issue #57): register once with `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check` (current port: [intellij-mcp-port.md](intellij-mcp-port.md))
 (SSRF guard blocks loopback; `/stream` = Streamable HTTP, not `/sse`), then set
 `--static-mcp idea` when creating (or `sbx mcp load idea --sandbox` into a running sandbox). The agent configs contain
 **no** direct `mcp.idea` configuration — the gateway connection (`mcp-gateway`) is declared by every kit itself

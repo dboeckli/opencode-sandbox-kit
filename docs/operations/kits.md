@@ -15,22 +15,22 @@ the agent is determined by the respective kit image on `sbx run`:
 
 The multi-line start commands are in the [Quickstart](../../README.md#quickstart).
 
-> **Host MCP servers via sbx MCP Gateway:** register IntelliJ MCP once with `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
+> **Host MCP servers via sbx MCP Gateway:** register IntelliJ MCP once with `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check` (current port: [intellij-mcp-port.md](mcp/intellij-mcp-port.md))
 > (host loopback, bypasses the SSRF guard); Kubernetes, host Docker, and Browser via `sbx mcp add k8s …`/`sbx mcp add docker …`/`sbx mcp add browser …`
-> (`docs/operations/mcp/kubernetes-mcp-server.md`, `docs/operations/mcp/docker-mcp-server.md`, `docs/operations/mcp/browser-mcp-server.md`). Then `--static-mcp idea,k8s,docker,browser` when creating
+> ([Kubernetes MCP server](mcp/kubernetes-mcp-server.md), [Docker MCP server](mcp/docker-mcp-server.md), [Browser MCP server](mcp/browser-mcp-server.md)). Then `--static-mcp idea,k8s,docker,browser` when creating
 > or `sbx mcp load <name> --sandbox <sandbox-name>`.
-> The direct IntelliJ host ports (`64615`/`64342`) are deliberately **not** in the sandbox allowlist — access only
+> The direct IntelliJ host port is deliberately **not** in the sandbox allowlist — access only
 > via the gateway (otherwise the `mcp-gateway_*` whitelist would be bypassable via `curl`, issue #163).
 > The whitelist is an agent guardrail, **not** a network boundary: the gateway itself is reachable from the
 > sandbox via `curl` (residual risk, issue #229). The same applies to the bundled MCP Inspector CLI
 > (`mcp-inspector --cli`, issue #231): it talks to the gateway directly and is therefore also a way around the
 > whitelist — a tool, not a boundary.
-> All six receive the same tools (JDK, Maven, Docker CLI, kubectl, Helm, Apache Kafka CLI, Bruno CLI, MCP Inspector CLI, skills, ctx7) and the
+> All six receive the same kit tooling (canonical list: [tooling.md](tooling.md)) and the
 > host MCP servers (IntelliJ/Kubernetes/Docker/Browser) via the gateway
 > (`mcp-gateway_<tool>` in OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe, `mcp__mcp-gateway__<tool>` in Claude Code, `mcp__mcp_gateway__<tool>` in Pi). The respective
 > configuration is read automatically:
 
-- **OpenCode v3**: `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — model `deepseek/deepseek-flash` (DeepSeek V4.1 Flash); additional providers `openrouter`, `google`, `zai` (GLM-5.3-Flash/GLM-5.3 as well as the **free** GLM-4.7-Flash via `ZAI_API_KEY`, `sbx secret set zai`) and `mistral` (Mistral-hosted GLM-5.3 `zai-glm-5-3` via `MISTRAL_API_KEY`, `sbx secret set mistral`). The model picker starts with a **Favorites** section of directly connected models (DeepSeek V4.1 Flash/V4 Pro, GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash (free) via Z.AI, Mistral-hosted GLM-5.3), seeded in the entrypoint/build in `~/.local/state/opencode/model.json` (existing favorites/order are preserved, missing seed models are added on every start)
+- **OpenCode v3**: `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — model `deepseek/deepseek-flash` (DeepSeek V4.1 Flash); additional providers `openrouter`, `google`, `zai` (GLM-5.3-Flash/GLM-5.3 as well as the **free** GLM-4.7-Flash via `ZAI_API_KEY`) and `mistral` (Mistral-hosted GLM-5.3 `zai-glm-5-3` via `MISTRAL_API_KEY`). The model picker starts with a **Favorites** section of directly connected models (DeepSeek V4.1 Flash/V4 Pro, GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash (free) via Z.AI, Mistral-hosted GLM-5.3), seeded in the entrypoint/build in `~/.local/state/opencode/model.json` (existing favorites/order are preserved, missing seed models are added on every start)
 - **OpenCode 2**: `~/.config/opencode/opencode.jsonc` + `~/.config/opencode/AGENTS.md` — model `deepseek/deepseek-flash`
 - **Claude Code v3**: `~/.claude/settings.json` + `~/.claude/CLAUDE.md` + `~/.claude.json` (MCP gateway)
 - **Mammouth Code**: `~/.config/mammouth/opencode.jsonc` + `~/.config/mammouth/AGENTS.md`
@@ -48,12 +48,12 @@ v3 workload** (`kind: workload`, name `mammouth`) — analogous to the Pi kit:
 - **Entrypoint**: `mammouth-entrypoint` (seeds favorites, then `exec mammouth`)
 - **Auth**: `credential@1` for `api.mammouth.ai` (`name: MAMMOUTH_API_KEY`, `proxyManaged: true`,
   `inject` as `Authorization: Bearer`) — kit-spec v3
-- **Tools**: installs the same tools as the other kits (JDK, Maven, Docker CLI, kubectl, Helm, Apache Kafka CLI, Bruno CLI, MCP Inspector CLI, ctx7, skills)
+- **Tools**: same kit tooling as all kits (canonical list: [tooling.md](tooling.md))
 - **Config**: `~/.config/mammouth/opencode.jsonc` + `~/.config/mammouth/AGENTS.md`
 
 The configuration lives under `~/.config/mammouth/` (XDG app `mammouth`):
 
-- **Model**: `deepseek/deepseek-flash` (DeepSeek V4.1 Flash) as default; additional providers `zai` (GLM-5.3-Flash/GLM-5.3 as well as the **free** GLM-4.7-Flash via `ZAI_API_KEY`, `sbx secret set zai`) and `mistral` (Mistral-hosted GLM-5.3 `zai-glm-5-3` via `MISTRAL_API_KEY`, `sbx secret set mistral`). The model picker starts with the same **Favorites** section as OpenCode (DeepSeek V4.1 Flash/V4 Pro, GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash (free) via Z.AI, Mistral-hosted GLM-5.3), seeded in `~/.local/state/mammouth/model.json` (Mammouth is an OpenCode fork, same schema; existing favorites/order are preserved, missing seed models are added on every start). The seed runs **in the entrypoint** (`mammouth-entrypoint` → `seed-mammouth-model-favorites.py`) and during the image build — not via lifecycle `startup`, because that runs only **after** the TUI starts and Mammouth writes back its in-memory state (without favorites). Changes to `model.json` while the TUI is running take effect only after a Mammouth restart.
+- **Model**: `deepseek/deepseek-flash` (DeepSeek V4.1 Flash) as default; additional providers `zai` (GLM-5.3-Flash/GLM-5.3 as well as the **free** GLM-4.7-Flash via `ZAI_API_KEY`) and `mistral` (Mistral-hosted GLM-5.3 `zai-glm-5-3` via `MISTRAL_API_KEY`). The model picker starts with the same **Favorites** section as OpenCode (DeepSeek V4.1 Flash/V4 Pro, GLM-5.3-Flash/GLM-5.3/GLM-4.7-Flash (free) via Z.AI, Mistral-hosted GLM-5.3), seeded in `~/.local/state/mammouth/model.json` (Mammouth is an OpenCode fork, same schema; existing favorites/order are preserved, missing seed models are added on every start). The seed runs **in the entrypoint** (`mammouth-entrypoint` → `seed-mammouth-model-favorites.py`) and during the image build — not via lifecycle `startup`, because that runs only **after** the TUI starts and Mammouth writes back its in-memory state (without favorites). Changes to `model.json` while the TUI is running take effect only after a Mammouth restart.
 - **IntelliJ/Kubernetes/Docker/Browser MCP**: via the sbx MCP Gateway (`mcp-gateway_<tool>`); since `sbx` does not know Mammouth as an
   agent integration, the gateway is **explicitly** wired in the kit (`mcp` block in `opencode.jsonc` →
   `http://mcp-gateway.docker.internal/mcp`, `Bearer proxy-managed`, issue #139) — no direct `mcp.idea` config
@@ -72,7 +72,7 @@ curl -fsSL https://code.mammouth.ai/install.sh | VERSION=1.18.31.2 bash
 
 **Update/Uninstall:** `mammouth upgrade` or `mammouth uninstall`.
 
-> **Auth / Secret / Verification:** see [Authentication and Secrets](auth-secrets.md) — API key, `sbx secret set mammouth`, placeholder check.
+> **Auth / Secret / Verification:** see [Authentication and Secrets](auth-secrets.md) — API key, secret registration, placeholder check.
 
 ### Mistral Vibe Agent Kit
 
@@ -83,11 +83,7 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
 
 - **Base image**: own pinned image `docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>` — built from
   `docker.io/sbx/shell-docker-image` + `uv tool install mistral-vibe==<pin>` (see `mistral-vibe-agent/mistral-vibe-agent.dockerfile`).
-  Published **multi-arch (linux/amd64 + linux/arm64)** via
-  `.github/workflows/build-and-publish-mistral-vibe-image.yml`: one **native** runner per architecture
-  (`ubuntu-latest` / `ubuntu-24.04-arm`), per-arch image with the architecture in the **repo name**
-  (`docker.io/domboeckli/sbx-mistral-vibe-amd64` / `-arm64`), then manifest merge into the multi-arch index under
-  `docker.io/domboeckli/sbx-mistral-vibe` (`docker buildx imagetools create`; `uv tool install` does not run under QEMU arm64).
+  Multi-arch build details: [Images and Versions](images.md#workflows-and-schedules).
 - **Launch**: Dockerfile `ENTRYPOINT [vibe-entrypoint]` — the wrapper starts the curation proxy, then executes `vibe --agent auto-approve`.
 - **Auth**: kit-declared service `mistral` → `MISTRAL_API_KEY` (built-in service `mistral`, sentinel
   `proxy-managed`, proxy injects `Authorization: Bearer` for `api.mistral.ai`).
@@ -99,56 +95,25 @@ PyPI `mistral-vibe`). Since `sbx` has no built-in `mistral-vibe` agent and Vibe 
   (alias `glm-5.3` → `glm-5.3`, same provider/key; ~10x price, stronger on agent/coding benchmarks), as is
   the **free GLM-4.7-Flash** (alias `glm-4.7-flash`, lightweight, 200K context).
   All of them are available **only directly at Z.AI** (not via Mistral); kit service `zai`
-  (`sbx secret set zai`, key: https://z.ai/manage-apikey/apikey-list).
+  (see [Authentication and Secrets](auth-secrets.md)).
 - **Alternative without Z.AI key**: Mistral hosts GLM 5.3 itself (`zai-glm-5-3`, alias `glm`, provider `mistral`,
   same `MISTRAL_API_KEY`) — selectable in the TUI via `/model`.
 - **Config**: `~/.vibe/config.toml` (MCP gateway at `http://mcp-gateway.docker.internal/mcp` + GLM provider/models),
   `~/.vibe/hooks.toml` + `~/.config/sandbox-kit/vibe-mcp-guard.py` (read-only guard for the IntelliJ MCP tools,
   since `auto-approve` bypasses the permission system) and `~/.vibe/AGENTS.md`.
-- **Tools**: the same as the other kits (JDK, Maven, Docker CLI, kubectl, Helm, Apache Kafka CLI, Bruno CLI, MCP Inspector CLI, ctx7, skills).
+- **Tools**: same kit tooling as all kits (canonical list: [tooling.md](tooling.md)).
 
 > **Model availability (important):** **GLM-5.3-Flash** (`glm-5.3-flash`), **GLM-5.3** (`glm-5.3`), and
-> **GLM-4.7-Flash** (`glm-4.7-flash`, free) are available directly at Z.AI (`api.z.ai`, provider `zai`, `ZAI_API_KEY`, `sbx secret set zai`) — **not via
+> **GLM-4.7-Flash** (`glm-4.7-flash`, free) are available directly at Z.AI (`api.z.ai`, provider `zai`, `ZAI_API_KEY`) — **not via
 > Mistral**. Via Mistral (la Plateforme), only **`zai-glm-5-3`** and **`zai-glm-5-2`** are available (provider
 > `mistral`, `MISTRAL_API_KEY`). The default is GLM-5.3-Flash via the Z.AI provider; `glm` (Mistral-hosted
 > `zai-glm-5-3`) is the key-free alternative.
 
-> **Image publish:** The image is built in CI (multi-arch amd64+arm64; native runners + `imagetools create`). The e2e workflow
-> calls the (also manually startable via `workflow_dispatch`) `build-and-publish-mistral-vibe-image.yml` as a
-> `publish-image` job **before** the scenario matrix. Via `e2e`, it is pushed only on **push to `master`/`main`** (`push: true`);
-> on branches, `schedule`/nightly, and `workflow_dispatch`, the build only runs (`push: false`) — the `e2e` scenario then builds
-> the **local kit directory**. A **manual** `workflow_dispatch` of `build-and-publish-mistral-vibe-image`
-> can also push branch tags with `push: true` (default). The **freshly built branch image** is checked by the build job itself:
-> it loads it (`load`) and compares `vibe --version` in the image with `ARG VIBE_VERSION`
-> (`docker run --entrypoint vibe <img> --version`). Manually: workflow `Publish Mistral Vibe image` → *Run workflow*.
+> **Image publish:** tags, triggers, multi-arch build and verification: canonical [Images and Versions](images.md). The Vibe pin is in `mistral-vibe-agent/mistral-vibe-agent.yaml` (`args.version.default`) and in the Dockerfile (`ARG VIBE_VERSION`); both are updated together by Renovate (PyPI `mistral-vibe`).
 >
-> **Tags:** `master`/`main` → `<pin>` (= `ARG VIBE_VERSION`) **and** `latest`. Branch tags (only on manual `workflow_dispatch`
-> with `push: true`) are `<pin>-<branch-slug>.<YYYYMMDDHHMMSS>` + moving tag `<branch-slug>`; the `e2e` build on
-> branches pushes nothing. The `e2e` scenario uses the release tag `<pin>` on `master` push (image ref
-> `<IMAGE_PREFIX>/sbx-mistral-vibe:<pin>`), otherwise (`schedule`, branches) the local kit directory. The pin is in
-> `mistral-vibe-agent/mistral-vibe-agent.yaml` (`args.version.default`) and in the Dockerfile (`ARG VIBE_VERSION`).
->
-> **Local (Windows host):** IntelliJ run config **`build-and-publish-mistral-vibe-image`** (builds + pushes) — tag like the
-> feature branch build (`<pin>-<branch-slug>.<timestamp>`, semver) **plus** moving tag `local`.
->
-> Build + push + load locally:
-> ```powershell
-> python local-test\build-and-publish-mistral-vibe-image.py
-> ```
-> Push only:
-> ```powershell
-> python local-test\build-and-publish-mistral-vibe-image.py --no-load
-> ```
-> Build only:
-> ```powershell
-> python local-test\build-and-publish-mistral-vibe-image.py --build-only
-> ```
-> In addition to pushing to the registry, the image is loaded into the **local Docker daemon** (second,
-> cached build).
-> Prerequisite: `docker` (Docker Desktop) with `docker login` (push to Docker Hub). The Vibe pin and
-> `args.version.default` in the descriptor are updated together by Renovate (PyPI `mistral-vibe`).
+> **Local (Windows host):** run config **`build-and-publish-mistral-vibe-image`** or `python local-test\build-and-publish-mistral-vibe-image.py` (`--no-load` = push only, `--build-only` = build without pushing; otherwise builds, pushes and loads into the local Docker daemon). Prerequisite: `docker` (Docker Desktop) with `docker login` (push to Docker Hub).
 
-> **Auth / Secret / Verification:** see [Authentication and Secrets](auth-secrets.md#mistral-authentication) — `sbx secret set mistral`, placeholder check.
+> **Auth / Secret / Verification:** see [Authentication and Secrets](auth-secrets.md#mistral-authentication) — secret registration, placeholder check.
 
 
 ### Pi Coding Agent Kit

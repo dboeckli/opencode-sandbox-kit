@@ -29,14 +29,7 @@ sbx run ./opencode-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-Before starting locally, run the run config `build-and-publish-<agent>-image` once — it builds/pushes the `:local` tag:
-
-- [`build-and-publish-opencode-v3-image`](../../.run/build-and-publish-opencode-v3-image.run.xml)
-- [`build-and-publish-opencode2-image`](../../.run/build-and-publish-opencode2-image.run.xml)
-- [`build-and-publish-claude-v3-image`](../../.run/build-and-publish-claude-v3-image.run.xml)
-- [`build-and-publish-mammouth-image`](../../.run/build-and-publish-mammouth-image.run.xml)
-- [`build-and-publish-mistral-vibe-image`](../../.run/build-and-publish-mistral-vibe-image.run.xml)
-- [`build-and-publish-pi-image`](../../.run/build-and-publish-pi-image.run.xml)
+Before starting locally, build and push the `:local` tag once — via the run config `build-and-publish-<agent>-image` (canonical config list: [testing.md](testing.md#intellij-run-configurations-and-local-verification)) or its CLI equivalent `python local-test\build-and-publish-<agent>-image.py`.
 
 **OpenCode v3** (v3 workload, own image `docker.io/domboeckli/sbx-opencode:<basever>`):
 

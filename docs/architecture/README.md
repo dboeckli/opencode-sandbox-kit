@@ -2,7 +2,7 @@
 
 Architecture documentation for `opencode-sandbox-kit` — a Docker Sandbox Kit (Kit-Spec v3) providing six agent workloads. Structure follows [arc42](https://arc42.org/). Kept compact and link-heavy: facts live in their canonical source, this directory explains how the pieces fit.
 
-Entry points: [README](../../README.md) · [Installation](../operations/installation.md) · [AGENTS](../../AGENTS.md) · [Glossary](../../GLOSSARY.md)
+Entry points: [README](../../README.md) · [Documentation map](../README.md) · [Installation](../operations/installation.md) · [AGENTS](../../AGENTS.md) · [Glossary](../../GLOSSARY.md)
 
 ## Chapters
 
@@ -23,15 +23,7 @@ Entry points: [README](../../README.md) · [Installation](../operations/installa
 
 ## Overview
 
-The agent does **not** talk to the sbx MCP Gateway directly; it talks to the **curation proxy** inside the sandbox. The proxy advertises only curated tool schemas, loads groups on demand (`curator_enable_group`) or releases them again (`curator_disable_group`), and enforces `permissions.yaml` (allow/ask/deny). Introspection (`curator_status`, `curator_list_groups`), traceability (`curator_explain_tool`), catalog refresh (`curator_refresh`) and search (`curator_search_tools`) are meta-tools.
-
-| Profile | Tools | Behavior |
-|---------|------:|----------|
-| **default** (always on) | core/nav ≈ 22, curator | directly in the agent's tool menu |
-| **lazy** | debugger, db, inspections, k8s, docker (core/read-only), docker-compose, docker-buildx, docker-write, browser | only after `curator_enable_group(name)` (via `notifications/tools/list_changed`), released again with `curator_disable_group(name)` |
-| **never** | notebook, coverage, chrome, profiler, observability, gateway-meta | never offered |
-
-`permissions.yaml` is the single source: `tools/mcp-curator/gen-mcp-permissions.py` generates the agent configs **and** `tools/mcp-curator/mcp-policy.json` (proxy catalog/policy) — one choke point, drift-checked with `--check`. The proxy is an **agent guardrail, not a network/sandbox boundary** (Issue #229): the gateway remains directly reachable.
+The agent does **not** talk to the sbx MCP Gateway directly; it talks to the **curation proxy** inside the sandbox, which advertises curated tool schemas, loads lazy groups on demand and enforces `permissions.yaml` (allow/ask/deny). Tool profiles, lazy groups, meta-tools and the permission model are canonical in [Host MCP Servers](../operations/mcp/README.md) and [permission whitelist](../operations/mcp/permissions.md); `permissions.yaml` is the single source, drift-checked with `--check`. The proxy is an **agent guardrail, not a network/sandbox boundary** (Issue #229): the gateway remains directly reachable.
 
 Diagram: [README — Architecture overview](../../README.md#architecture-overview).
 

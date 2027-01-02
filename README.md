@@ -82,73 +82,26 @@ Switch to your project (mounted as the workspace):
 cd C:\development\projects\mein-projekt
 ```
 
-**OpenCode v3** (v3 workload, release image):
+**Start any kit** — `<kit>` is one of `opencode` (OpenCode v3), `opencode2` (OpenCode 2), `claude` (Claude Code v3), `mammouth` (Mammouth Code), `mistral-vibe` (Mistral Vibe) or `pi-agent` (Pi):
 
 ```powershell
-sbx run docker.io/domboeckli/sbx-opencode:latest `
+sbx run docker.io/domboeckli/sbx-<kit>:latest `
     --skills=off `
     --static-mcp idea,k8s,docker,browser `
     . `
     "C:\development\maven-repo:ro"
 ```
 
-**OpenCode 2** (v3 workload, release image, Issue #266):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-opencode2:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Claude Code v3** (v3 workload, release image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-claude:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Mammouth Code** (v3 workload, release image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-mammouth:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Mistral Vibe** (v3 workload, release image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
-
-**Pi Coding Agent** (v3 workload, release image):
-
-```powershell
-sbx run docker.io/domboeckli/sbx-pi-agent:latest `
-    --skills=off `
-    --static-mcp idea,k8s,docker,browser `
-    . `
-    "C:\development\maven-repo:ro"
-```
+Copy-paste commands for all six kits (published `:latest` and locally built `:local` images, plus prerequisites): [Docker Hub images](docs/operations/dockerhub-images.md).
 
 > **Kit development** (testing your own kit changes: `:local` images, directory builds, run configurations): [docs/operations/development.md](docs/operations/development.md).
 
 ## Documentation
 
+- [Documentation map](docs/README.md) — all docs and how they relate
 - [Architecture (arc42)](docs/architecture/README.md)
 - [Installation](docs/operations/installation.md) · [Development](docs/operations/development.md) · [Prerequisites](docs/operations/prerequisites.md) · [Authentication & Secrets](docs/operations/auth-secrets.md)
-- [Images & Versions](docs/operations/images.md) · [Testing](docs/operations/testing.md) · [Tooling](docs/operations/tooling.md) · [Skills](docs/operations/skills.md)
+- [Images & Versions](docs/operations/images.md) · [Docker Hub images](docs/operations/dockerhub-images.md) · [Testing](docs/operations/testing.md) · [Tooling](docs/operations/tooling.md) · [Skills](docs/operations/skills.md)
 - [Agent Kits](docs/operations/kits.md) · [Host MCP Servers](docs/operations/mcp/README.md) · [Startup Checks](docs/operations/startup-checks.md)
 - [Git Workflow](docs/operations/git-workflow.md) · [Troubleshooting](docs/operations/troubleshooting.md) · [References](docs/operations/references.md)
 - [Glossary](GLOSSARY.md) · [ADR directory](docs/adr/README.md)

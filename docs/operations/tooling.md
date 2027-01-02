@@ -4,11 +4,7 @@
 
 The Repsy docs (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) are
 **not available in Context7**. They are published at https://docs.repsy.io/; the host is in the
-network allowlist of every kit descriptor (`docs.repsy.io`). Read them with `webfetch` or `curl`:
-
-```bash
-curl -fsSL https://docs.repsy.io/maven/
-```
+network allowlist of every kit descriptor (`docs.repsy.io`). Look them up with `websearch`.
 
 
 ## Tools installed by the kit
@@ -24,24 +20,33 @@ curl -fsSL https://docs.repsy.io/maven/
 > (`opencode-v3-agent/files/home/.local/bin/`, `mammouth-agent/files/home/.local/bin/`, `mistral-vibe-agent/files/home/.local/bin/`) → the validate-only run
 > (`local-test-kits-validate-only`) fails on drift.
 
-| Tool | Source |
+| Tool | Source | Installed at / notes |
+|------|--------|----------------------|
+| Node.js | nodejs.org | `/opt/node`, symlinks `/usr/local/bin/{node,npm,npx,corepack}` (npm CLIs such as renovate ≥43) |
+| Liberica JDK | GitHub Releases (bell-sw) — all kits | `/usr/local/java` (`JAVA_HOME`); all JDK binaries (`java`, `javac`, `jar`, `javadoc`, `jshell`, `keytool`, …) via symlink in `/usr/local/bin` |
+| Apache Maven | dlcdn.apache.org (fallback archive.apache.org) | `/opt/maven`, symlink `/usr/local/bin/mvn` |
+| uv (incl. `uvx`) | GitHub Releases (astral-sh/uv) — kit install, replaces the base uv (Issue #284) | `/usr/local/bin/{uv,uvx}` |
+| Docker CLI | base image (`docker.io/sbx/shell-docker-image`, all kits; Issue #254) | from the base image (isolated daemon in the sandbox VM) |
+| Docker Compose (plugin, Renovate) | base image | `/usr/local/lib/docker/cli-plugins/docker-compose` |
+| kubectl | dl.k8s.io | `/usr/local/bin/kubectl` |
+| Helm | get.helm.sh | `/usr/local/bin/helm` (+ `helm4` symlink; see Helm 4 note) |
+| Apache Kafka CLI (Scala 2.13) | dlcdn.apache.org (fallback archive.apache.org) | `/opt/kafka` + `kafka-*.sh` wrappers in `/usr/local/bin` |
+| shfmt | GitHub Releases (mvdan/sh) | `/usr/local/bin/shfmt` |
+| ctx7 | npm | npm global (`/usr/local/share/npm-global/bin`) |
+| skills | npm (vercel-labs) | npm global |
+| prettier | npm | npm global |
+| renovate | npm | npm global |
+| Bruno CLI (`bru`) | npm (`@usebruno/cli`, pinned; Renovate custom manager) | npm global |
+| MCP Inspector CLI (`mcp-inspector`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) | npm global |
+| MCP connection CLI (`mcpdo`, same npm package; subcommands `connect`/`tools/list`/`tools/call`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) | npm global |
+| jq, python3, pip, python3-yaml, libatomic1 | apt (`install-apt-packages.sh`) | system packages |
+
+### Agent user tooling (`install-tooling-user.sh`, user 1000)
+
+| Tool | Target |
 |------|--------|
-| Node.js | nodejs.org (`/opt/node` → symlinks in `/usr/local/bin`; npm CLIs such as renovate ≥43) |
-| Liberica JDK | GitHub Releases (bell-sw) — all kits; all JDK binaries (`java`, `javac`, `jar`, `javadoc`, `jshell`, `keytool`, …) via symlink in `/usr/local/bin` |
-| Apache Maven | dlcdn.apache.org (fallback archive.apache.org) |
-| uv (incl. `uvx`) | GitHub Releases (astral-sh/uv) — kit install, replaces the base uv (Issue #284) |
-| Docker CLI | from the base image (`docker.io/sbx/shell-docker-image`, all kits; Issue #254) |
-| Docker Compose (plugin, Renovate) | from the base image (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
-| kubectl | dl.k8s.io |
-| Helm | get.helm.sh |
-| Apache Kafka CLI (Scala 2.13) | dlcdn.apache.org (fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh` wrappers in `/usr/local/bin`) |
-| ctx7 | npm |
-| skills | npm (vercel-labs) |
-| prettier | npm |
-| renovate | npm |
-| Bruno CLI (`bru`) | npm (`@usebruno/cli`, pinned; Renovate custom manager) |
-| MCP Inspector CLI (`mcp-inspector`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) |
-| MCP connection CLI (`mcpdo`, same npm package; subcommands `connect`/`tools/list`/`tools/call`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) |
+| skills bundle | `~/.agents/skills/` — pinned skill sets and details: [skills.md](skills.md) |
+| Claude statusline | `~/.claude/statusline.sh` |
 
 > Versions are deliberately not duplicated here — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` or Dockerfile `ARG` (Renovate-maintained).
 

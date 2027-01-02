@@ -8,9 +8,9 @@ Gateway directly via Pi's built-in MCP (`~/.pi/agent/mcp.json`) — no `pi-mcp-a
 
 - `sbx` **≥ v0.45** — v3 format.
 - Docker Desktop with `docker login` (publish) or local Docker daemon (build).
-- Host MCP registered: `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
+- Host MCP registered: `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check` (current port: [intellij-mcp-port.md](mcp/intellij-mcp-port.md))
   (optionally `k8s`, `docker`, `browser`); create sandbox with `--static-mcp idea,k8s,docker,browser`.
-- Secrets: `sbx secret set deepseek` (default model), optionally `zai`, `mistral`, `openrouter`,
+- Secrets: see [Authentication and Secrets](auth-secrets.md) (DeepSeek for the default model; optionally Z.AI, Mistral, OpenRouter, Google, Context7, Stack Overflow, GitHub Packages Maven, SonarCloud, Sonatype — each row lists the kits that use it).
 
 ## Layout
 
@@ -42,26 +42,19 @@ Pi has **no** session hook that injects a check report into the system prompt. T
 therefore stored as scripts in the kit and are run **manually**:
 
 ```bash
-bash ~/.config/sandbox-kit/run-checks.sh   # Tooling report (ctx7, gh, java/maven, docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar, pi)
+bash ~/.config/sandbox-kit/run-checks.sh   # Tooling report (checked tools: see startup-checks.md; Pi adds its CLI check)
 bash ~/.config/sandbox-kit/check-infra.sh  # MCP/gateway reachability (mcp-check.sh)
 ```
 
-Details: `~/.config/sandbox-kit/startup-checks.md` (analogous to Mistral Vibe, without auto hook).
+Details: [startup-checks.md](startup-checks.md) (Pi: manual, analogous to Mistral Vibe, without auto hook).
 
 ## Tooling Parity
 
-The image uses the same scripts and versions as the other kits:
+The image shares the kit tooling documented in [tooling.md](tooling.md) (same scripts/versions SSOT). Pi-specific additions/deltas:
 
-- Node, shfmt, Liberica JDK, Maven, uv incl. `uvx` (`install-tooling.sh uv`, issue #284), Docker CLI
-  (base image), Compose (base image), kubectl, Helm, Kafka — versions see `*_VER` in
-  `install-tooling.sh` / Dockerfile `ARG` (SSOT)
-- apt: `jq`, `python3`, `python3-pip`, `python3-yaml`, `libatomic1`
 - `fd` + `ripgrep` (Pi otherwise fetches them on first start into `~/.pi/agent/bin`)
-- Node (via `install-tooling.sh node`; the shell-docker-image base ships an older Node version)
-- npm: `ctx7`, `skills`, `prettier`, `renovate`, `@usebruno/cli`, `@modelcontextprotocol/inspector`,
-  `@earendil-works/pi-coding-agent`
-- Agent user: git `commit-msg` hook, Matt-Pocock + dboeckli skills (`~/.agents/skills`, Pi recognizes
-  them natively)
+- npm adds `@earendil-works/pi-coding-agent`
+- Agent user: git `commit-msg` hook, skills bundle (`~/.agents/skills`, Pi recognizes them natively)
 - Fail-closed verify in the build (all tools + `pi --version` == pin)
 
 The script copies are checked for drift by `python local-test/local-test-kits.py --validate-only`
@@ -99,20 +92,9 @@ the read-only allowlist (same generated allow set as the other kits); canonical 
 ## Credentials
 
 All provider keys go through the `proxyManaged` sentinel (`proxy-managed`); the sbx proxy replaces
-it on requests to the respective API domain. Pi reads the env names:
-
-| Provider | Env | Secret |
-|---|---|---|
-| DeepSeek (default) | `DEEPSEEK_API_KEY` | `sbx secret set deepseek` |
-| Z.AI (GLM) | `ZAI_API_KEY` | `sbx secret set zai` |
-| Mistral | `MISTRAL_API_KEY` | `sbx secret set mistral` |
-| OpenRouter | `OPENROUTER_API_KEY` | `sbx secret set openrouter` |
-| Google Gemini | `GEMINI_API_KEY` | `sbx secret set google` |
-| Context7 | `CONTEXT7_API_KEY` | `sbx secret set context7` |
-| Stack Overflow | `STACKOVERFLOW_API_KEY` | `sbx secret set stackoverflow` |
-| GitHub Packages Maven | `GITHUB_MAVEN_TOKEN` | `sbx secret set github-maven` |
-| SonarCloud | `SONAR_TOKEN` | `sbx secret set sonarcloud` |
-| Sonatype Central | `SONATYPE_TOKEN` | `sbx secret set sonatype` |
+it on requests to the respective API domain. Pi uses the kit-declared services documented in
+[Authentication and Secrets](auth-secrets.md) (each service is listed with its usage; Google uses
+`GEMINI_API_KEY` on Pi).
 
 ## Start
 

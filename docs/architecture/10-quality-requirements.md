@@ -9,7 +9,7 @@
 | Pins / updates | Version checks against npm/PyPI/GitHub/Docker registries; docs pins compared to latest and to each other | `local-test-kits.py --validate-only` |
 | Runtime e2e | Kit build, sandbox creation, startup checks incl. MCP client wiring (`MCP_CHECK_DEEP=1`), cleanup — for all six scenarios | `local-test-kits.py [scenario] [--ci]` / `.github/workflows/e2e.yml` |
 | Builds | Image build + publish scripts/workflows verify the CLI version inside the built image against the Dockerfile `ARG` | `build-and-publish-*-image.{py,yml}` |
-| Docs | Internal relative markdown link check; generated-report drift checks; offline-doc version checks | `local-test-kits.py` (see [testing.md](../operations/testing.md)) |
+| Docs | Internal relative markdown link check; generated-report drift checks | `local-test-kits.py` (see [testing.md](../operations/testing.md)) |
 
 ## Quality scenarios
 

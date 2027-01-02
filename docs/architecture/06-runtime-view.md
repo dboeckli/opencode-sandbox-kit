@@ -25,7 +25,7 @@ sequenceDiagram
 
 ## Agent runtime and startup checks
 
-- **Startup checks** verify tools (`ctx7`, `gh`, Java/Maven, Docker, kubectl, Helm, Kafka, Bruno, mcp-inspector, skills, SonarCloud) and report `[startup-checks] ...`.
+- **Startup checks** verify tool availability (canonical list: [startup-checks.md](../operations/startup-checks.md)) and report `[startup-checks] ...`.
   - OpenCode v3/OpenCode 2: server plugin injects the report into the system prompt, TUI plugin renders sidebar blocks; infra checks via `~/.config/sandbox-kit/check-infra.sh` (MCP server handshake, curator status).
   - Claude Code: `SessionStart` hook delivers the report; hook/statusLine live in `/etc/claude-code/managed-settings.json` (avoids a template race — see [session-start-hook-fix.md](../operations/session-start-hook-fix.md)).
   - Mammouth: same plugins as OpenCode fork.
@@ -41,7 +41,7 @@ flowchart LR
     G --> H["Host MCP servers"]
 ```
 
-- Gateway client wiring: every kit declares `mcp-gateway` itself (`~/.config/opencode/opencode.jsonc` for OpenCode v3/OpenCode 2, `~/.claude.json` via `claude-config.py`, `~/.config/mammouth/opencode.jsonc`, `~/.vibe/config.toml`, `~/.pi/agent/mcp.json`).
+- Gateway client wiring: every kit declares `mcp-gateway` itself (config paths: [Agent Kits](../operations/kits.md); registration/gateway details: [Host MCP Servers](../operations/mcp/README.md)).
 - Curation proxy: default/lazy/never visibility, `curator_enable_group`/`curator_disable_group` lazy groups, meta-tools (`curator_status`, `curator_list_groups`, `curator_explain_tool`, `curator_refresh`, `curator_search_tools`). Policy from `tools/mcp-curator/mcp-policy.json` generated from [permissions.yaml](../../tools/mcp-curator/permissions.yaml).
 - Permission enforcement differs per agent: OpenCode-family `permission` rules (deny → ask → allow, last match wins), OpenCode 2 `permissions` array (native, `codemode: false`), Claude `permissions` allow/ask/deny lists with `defaultMode: default`, Vibe pre-tool hook, Pi extension guard.
 
@@ -54,5 +54,4 @@ flowchart LR
 
 ## Image build and publish (runtime variant)
 
-Local: `local-test/build-and-publish-<name>-image.py` / IntelliJ run config builds with buildx and pushes `<basever>-<slug>.<ts>` + `:local`.
-CI: workflow `build-and-publish-<name>-image.yml`; `master` push publishes `<basever>` + `:latest`; branch dispatch publishes `<basever>-<slug>.<ts>` + `<slug>`. See [Deployment View](07-deployment-view.md).
+Local builds (`local-test/build-and-publish-<name>-image.py` / run config) and CI publishing (`build-and-publish-<name>-image.yml`, tags, schedules): canonical [Images and Versions](../operations/images.md#workflows-and-schedules). See [Deployment View](07-deployment-view.md).
