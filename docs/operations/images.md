@@ -29,7 +29,7 @@ All kits are v3 workloads with their own image `<IMAGE_PREFIX>/sbx-<name>:<tag>`
 | Context | Trigger | Image tags / registry push |
 |---------|---------|----------------------------|
 | Local | run configuration `build-and-publish-<name>-image` | pushes `<basever>-<slug>.<ts>` + `:local` |
-| CI — master/main | push/merge to `master`, `workflow_dispatch` on master | pushes `<basever>` + `:latest` |
+| CI — master/main | push/merge to `master` (via `e2e.yml`), `workflow_dispatch` on master | pushes `<basever>` + `:latest` |
 | CI — feature branch (manual) | `workflow_dispatch` of `build-and-publish-<name>-image` (input `push`, default `true`) | pushes `<basever>-<slug>.<ts>` + `<slug>` (`push: false` = build only) |
 | CI — feature branch (automatic) | push to branch → `e2e.yml` | **no push** (build only, `push: false`; scenario builds/runs the local kit directory) |
 | CI — pull request | `pull_request` | **no image** — PRs only trigger `validate.yml` |
@@ -42,7 +42,7 @@ Properties:
 - **Not content-addressed:** the tag only depends on `<basever>`; tool/CLI bumps do not change it — a master publish **overwrites** `<basever>` and `:latest`.
 - Manually pushed feature-branch tags are unique via `<slug>.<ts>`; the moving `<slug>` tag points to the latest manual branch publish. `e2e` on branches (and `schedule`/`workflow_dispatch`) pushes nothing; `:latest` exists only on master.
 
-Images must be published before the first start: CI via `.github/workflows/build-and-publish-<name>-image.yml` (`workflow_dispatch`/push to `master`), locally via run configuration `build-and-publish-<name>-image`. Use `:local` for **local development** (see [development.md](development.md)), `:latest` for remote usage.
+Images must be published before the first start: CI via `.github/workflows/build-and-publish-<name>-image.yml` (`workflow_dispatch`, or called by `e2e.yml` on `master` push), locally via run configuration `build-and-publish-<name>-image`. Use `:local` for **local development** (see [development.md](development.md)), `:latest` for remote usage.
 
 ## Workflows and schedules
 
@@ -50,7 +50,7 @@ Images must be published before the first start: CI via `.github/workflows/build
 |----------|---------------------|---------|
 | `validate.yml` | `push`, `pull_request`, schedule every 2 days on even days at 18:00 UTC | Kit validation + offline drift checks (`--checks-only`) |
 | `e2e.yml` | `push`, `workflow_dispatch`, schedule weekly on Monday at 00:00 UTC | End-to-end sandbox scenarios for all six kits; calls the build-and-publish workflows as `publish-image` jobs before the matrix |
-| `build-and-publish-<name>-image.yml` | `master` push / `workflow_dispatch`, or called by `e2e.yml` | Multi-arch image builds (linux/amd64 + linux/arm64 via native runners; Vibe builds per-arch repos and merges with `docker buildx imagetools create`); tags per the table above |
+| `build-and-publish-<name>-image.yml` | `workflow_dispatch` (input `push`), or called by `e2e.yml` (`workflow_call`; master push publishes, branches/schedule build-only) | Multi-arch image builds (linux/amd64 + linux/arm64 via native runners; Vibe builds per-arch repos and merges with `docker buildx imagetools create`); tags per the table above |
 
 Image builds disable `provenance`/`sbom` (no attestation manifests, less package bloat). With `push: false` (branches, `schedule`), the build loads the image and verifies the baked-in tool version against the Dockerfile `ARG` (`docker run --entrypoint <tool> <img> --version`).
 

@@ -11,7 +11,7 @@ Related docs: [prerequisites.md](prerequisites.md), [auth-secrets.md](auth-secre
 | **Docker Desktop** (Windows) | Running Docker daemon — natively **or** Ubuntu WSL setup (runtime environment: **Ubuntu 26.04**) | Sandbox execution |
 | **`sbx` CLI** | Docker Sandbox CLI, `sbx` in PATH — installation: <https://docs.docker.com/sandboxes-cli/install/> | Create / manage sandboxes |
 | **KVM access (WSL2)** | Access to `/dev/kvm` for the microVM (nerdbox) | Start sandbox VM |
-| **IntelliJ IDEA** | MCP server (integrated since 2025.2) on the dynamic host port + firewall allowance for that port; current port and details: [intellij-mcp-port.md](mcp/intellij-mcp-port.md) | IntelliJ MCP (optional) |
+| **IntelliJ IDEA** | MCP server (integrated since 2025.2) on the dynamic host port; current port and details: [intellij-mcp-port.md](mcp/intellij-mcp-port.md) | IntelliJ MCP (optional) |
 | **API keys / secrets** | Global secrets managed by the proxy — never stored in the sandbox filesystem | Depending on the agent (see section 5) |
 
 > **WSL as an alternative:** The default is Windows PowerShell + Docker Desktop. However, the kit also runs from an
@@ -90,7 +90,7 @@ MCP server on the Windows host:
    ```
    Expected: the port shown under **Settings → Tools → MCP Server**, with `OwningProcess` = PID of the running `idea64`. If a different port appears after restarting
    IDEA/machine, adjust `<port>` below accordingly.
-4. **Allow port `<port>` in the Windows firewall** (required for access from the host gateway).
+4. **Firewall:** normally no Windows firewall allowance is needed — the gateway connects host-side via `localhost` (Issue #163); add an exception only if your host setup blocks loopback.
 5. **Disable Router-only mode for non-ACP clients** (Issue #95): The IntelliJ MCP server can mark tools
     as *router-only* under **Settings → Tools → MCP Server**. If **Router-only mode** is set to
     **"All agents"**, the server hides all marked tools from the sbx MCP Gateway — the agent
@@ -133,7 +133,7 @@ sbx run ./opencode-v3-agent/ `
 > **dynamically** at start (JetBrains statement in YouTrack IJPL-248682). This means after an update **or a
 > restart of IDEA/machine** a different port may be active — the connection then breaks (again). Before every
 > use, therefore: **run step 3** (verify the port in *Settings → Tools → MCP Server*), then
-> adjust the registration (`<port>`) and, if necessary, the sandbox allow list. Observed values and history:
+> adjust the registration (`<port>`) — no sandbox allowlist adjustment or sandbox re-creation is needed (Issue #163). Observed values and history:
 > [intellij-mcp-port.md](mcp/intellij-mcp-port.md). Permanent solution = open feature request **IJPL-207839** (configurable port) — monitor it.
 > Details + analysis: `docs/operations/mcp/intellij-mcp-port.md`.
 

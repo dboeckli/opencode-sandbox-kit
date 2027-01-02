@@ -17,7 +17,7 @@ The multi-line start commands are in the [Quickstart](../../README.md#quickstart
 
 > **Host MCP servers via sbx MCP Gateway:** register IntelliJ MCP once with `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check` (current port: [intellij-mcp-port.md](mcp/intellij-mcp-port.md))
 > (host loopback, bypasses the SSRF guard); Kubernetes, host Docker, and Browser via `sbx mcp add k8s …`/`sbx mcp add docker …`/`sbx mcp add browser …`
-> (`docs/operations/mcp/kubernetes-mcp-server.md`, `docs/operations/mcp/docker-mcp-server.md`, `docs/operations/mcp/browser-mcp-server.md`). Then `--static-mcp idea,k8s,docker,browser` when creating
+> ([Kubernetes MCP server](mcp/kubernetes-mcp-server.md), [Docker MCP server](mcp/docker-mcp-server.md), [Browser MCP server](mcp/browser-mcp-server.md)). Then `--static-mcp idea,k8s,docker,browser` when creating
 > or `sbx mcp load <name> --sandbox <sandbox-name>`.
 > The direct IntelliJ host port is deliberately **not** in the sandbox allowlist — access only
 > via the gateway (otherwise the `mcp-gateway_*` whitelist would be bypassable via `curl`, issue #163).

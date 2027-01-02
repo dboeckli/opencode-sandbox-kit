@@ -9,6 +9,8 @@ report as `[startup-checks] ...`. MCP/curator status is shown live in the **MCP 
 [startup-checks] ctx7:OK gh:OK java/maven:OK docker:OK kubectl:OK helm:OK kafka:OK bruno:OK mcp-inspector:OK skills:OK sonar:OK
 ```
 
+Kit-specific extra checks: Mammouth additionally reports `mammouth`, Mistral Vibe `vibe`, and Pi `pi`.
+
 - **OpenCode**: A server plugin runs the checks immediately on startup, injects the report into the
   system prompt, and writes it to `~/.config/sandbox-kit/startup-checks.report`. A TUI plugin
   (auto session) starts directly in the session view so that the sidebar with the blocks **Startup checks**,

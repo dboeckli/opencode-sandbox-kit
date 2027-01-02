@@ -39,7 +39,7 @@ network allowlist of every kit descriptor (`docs.repsy.io`). Look them up with `
 | Bruno CLI (`bru`) | npm (`@usebruno/cli`, pinned; Renovate custom manager) | npm global |
 | MCP Inspector CLI (`mcp-inspector`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) | npm global |
 | MCP connection CLI (`mcpdo`, same npm package; subcommands `connect`/`tools/list`/`tools/call`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) | npm global |
-| jq, python3, pip, python3-yaml | apt (`install-apt-packages.sh`) | system packages |
+| jq, python3, pip, python3-yaml, libatomic1 | apt (`install-apt-packages.sh`) | system packages |
 
 ### Agent user tooling (`install-tooling-user.sh`, user 1000)
 

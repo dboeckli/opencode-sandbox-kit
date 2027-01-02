@@ -52,7 +52,7 @@ Details: [startup-checks.md](startup-checks.md) (Pi: manual, analogous to Mistra
 
 The image shares the kit tooling documented in [tooling.md](tooling.md) (same scripts/versions SSOT). Pi-specific additions/deltas:
 
-- apt adds `libatomic1`; `fd` + `ripgrep` (Pi otherwise fetches them on first start into `~/.pi/agent/bin`)
+- `fd` + `ripgrep` (Pi otherwise fetches them on first start into `~/.pi/agent/bin`)
 - npm adds `@earendil-works/pi-coding-agent`
 - Agent user: git `commit-msg` hook, skills bundle (`~/.agents/skills`, Pi recognizes them natively)
 - Fail-closed verify in the build (all tools + `pi --version` == pin)

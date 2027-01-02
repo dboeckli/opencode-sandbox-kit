@@ -156,8 +156,9 @@ The tests additionally run automatically in GitHub Actions (`.github/workflows/`
 > `CLAUDE_VERSION` (npm `@anthropic-ai/claude-code`) directly on the respective Dockerfile `ARG` (single source of truth, Issue #184; no constants/workflow variables anymore); the common base of the
 > custom workload kits (`docker.io/sbx/shell-docker-image`) is checked against the expected Docker-managed base
 > (constant `SHELL_BASE_IMAGE_EXPECTED` and the doc digests are pulled along via Renovate custom manager in the same
-> grouped PR as the Dockerfiles), the **Mammouth CLI pin** (`ARG MAMMOUTH_VERSION` in the Dockerfile) against the latest GitHub release (`mammouth-ai/code`)
-> and the **Mistral Vibe pin** (`ARG VIBE_VERSION` in the Dockerfile, image tag in the spec, common custom workload base)
-> against the latest PyPI version (`mistral-vibe`) — all **warn** (yellow) as soon as a newer version
+> grouped PR as the Dockerfiles), the **Mammouth CLI pin** (`ARG MAMMOUTH_VERSION` in the Dockerfile) against the latest GitHub release (`mammouth-ai/code`),
+> the **Mistral Vibe pin** (`ARG VIBE_VERSION` in the Dockerfile, image tag in the spec, common custom workload base)
+> against the latest PyPI version (`mistral-vibe`), and the **Pi CLI pin** (`ARG PI_VERSION` in the Dockerfile + descriptor `args.version.default`)
+> against the latest npm version (`@earendil-works/pi-coding-agent`) — all **warn** (yellow) as soon as a newer version
 > exists (Renovate tracking, see above). The **Bruno CLI pin** (`@usebruno/cli@<v>` in all six tooling Dockerfiles) is checked for drift (fail) and compared against the latest npm version (warn).
 > The same applies to the **MCP Inspector pin** (`@modelcontextprotocol/inspector@<v>`, Issue #231).
