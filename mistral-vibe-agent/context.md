@@ -309,10 +309,10 @@ Before **every API call**, the AI explicitly asks the user for permission (SO-2)
 
 The call happens only after consent, e.g.
 `curl "https://api.stackexchange.com/2.3/search?site=stackoverflow" -H "Authorization: Bearer $STACKOVERFLOW_API_KEY"`.
-API docs: **locally in `~/stackexchange-api.md`** (compact endpoint table, generic
-parameters, API version `api_revision`) — offline, saves context. Read detailed docs (all parameters per
-method) in `~/stackexchange-api-detail.md` only when needed; fetch the website
-https://api.stackexchange.com/docs only when anything is unclear.
+API docs: use the Context7 library `/websites/api_stackexchange`
+(`npx ctx7 docs /websites/api_stackexchange "<endpoint or topic>"`) for endpoints,
+parameters and API version; the official docs at https://api.stackexchange.com/docs
+are the fallback when anything is unclear.
 Without a registered secret (`sbx secret set stackoverflow`) or without consent, the call
 is not executed.
 

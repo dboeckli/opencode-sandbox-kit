@@ -71,18 +71,6 @@ TARGET = os.path.join(ROOT, "target")
 passed = []
 failed = []
 
-# Stack Exchange API: Update-Check über den offiziellen Change-Log.
-# Er listet Versionen neueste-zuerst ("Version 2.3" zuerst). Die dokumentierte
-# Version steht in den offline-Doku-Dateien des Kits (Basis-URL api.stackexchange.com/<v>).
-SO_CHANGE_LOG_URL = "https://api.stackexchange.com/docs/change-log"
-SO_CHANGE_LOG_RE = re.compile(r"<h[12][^>]*>\s*Version\s+(\d+\.\d+)\s*</h[12]>")
-SO_DOC_FILES = ("mammouth-agent/files/home/stackexchange-api.md",
-                "mistral-vibe-agent/files/home/stackexchange-api.md",
-                "pi-agent/files/home/stackexchange-api.md",
-                "opencode-v3-agent/files/home/stackexchange-api.md",
-                "opencode2-v3-agent/files/home/stackexchange-api.md",
-                "claude-v3-agent/files/home/stackexchange-api.md")
-
 # sbx CLI: die Offline-Referenz (sbx-cli.md) wird aus der Release-Binary generiert
 # (local-test/regenerate-sbx-doc.py). Die dokumentierte Version steht im Header der Datei;
 # Update-Check vergleicht sie mit dem gepinnten SBX_VERSION aus .github/workflows/validate.yml
@@ -676,56 +664,6 @@ def dump_policy_log(name):
         return
     for line in out.splitlines():
         print("         " + line)
-
-
-def _so_doc_version():
-    for rel in SO_DOC_FILES:
-        path = os.path.join(ROOT, rel)
-        if not os.path.isfile(path):
-            continue
-        with open(path, encoding="utf-8") as f:
-            m = re.search(r"api\.stackexchange\.com/(\d+\.\d+)", f.read())
-        if m:
-            return m.group(1), path
-    return None, None
-
-
-def check_stackoverflow_api_update():
-    """Vergleicht die im Kit dokumentierte Stack Exchange API-Version mit dem
-    offiziellen Change-Log. Schlaegt fehl, wenn der Change-Log eine neuere
-    Version ausweist (Doku-Dateien muessen aktualisiert werden)."""
-    documented, doc_path = _so_doc_version()
-    if not documented:
-        fail("stackoverflow API version (nicht in Doku-Datei gefunden)")
-        return
-    try:
-        try:
-            ctx = ssl.create_default_context()
-            with urllib.request.urlopen(SO_CHANGE_LOG_URL, timeout=30, context=ctx) as resp:
-                html = resp.read().decode("utf-8", "replace")
-        except Exception:
-            ctx = ssl._create_unverified_context()
-            with urllib.request.urlopen(SO_CHANGE_LOG_URL, timeout=30, context=ctx) as resp:
-                html = resp.read().decode("utf-8", "replace")
-    except Exception as e:
-        fail("stackoverflow API version (Change-Log nicht abrufbar)", str(e))
-        return
-    versions = SO_CHANGE_LOG_RE.findall(html)
-    if not versions:
-        fail("stackoverflow API version (keine Versionen im Change-Log)", html[:200])
-        return
-    newest = versions[0]
-
-    def key(v):
-        return tuple(int(x) for x in v.split("."))
-
-    if key(newest) > key(documented):
-        fail(
-            f"stackoverflow API update available (dokumentiert {documented}, Change-Log {newest})",
-            f"Aktualisiere {os.path.relpath(doc_path, ROOT)} (Endpoint-Referenz + api_revision)",
-        )
-    else:
-        pass_(f"stackoverflow API version up-to-date (v{documented})")
 
 
 def _sbx_doc_version(rel=None):
@@ -2138,9 +2076,6 @@ def main():
 
     if args.validate_only:
         print()
-        info("==> Stack Exchange API Update-Check")
-        check_stackoverflow_api_update()
-        print()
         info("==> sbx CLI Update-Check (Offline-Referenz)")
         info(f"  installierte sbx-CLI: {sbx_ver or 'UNBEKANNT'}")
         check_sbx_doc_update(sbx_ver)
@@ -2688,15 +2623,6 @@ def main():
             pass_("stackoverflow proxy env wiring (STACKOVERFLOW_API_KEY=proxy-managed)")
         else:
             sfail("stackoverflow proxy env wiring (STACKOVERFLOW_API_KEY=proxy-managed)", out)
-
-        # Offline API-Doku aus files/home/ → ~/stackexchange-api.md + -detail.md
-        stackoverflow_doc_cmd = 'test -f ~/stackexchange-api.md -a -f ~/stackexchange-api-detail.md && echo "stackexchange api docs present"'
-        c2, out = exec_sandbox(s["name"], stackoverflow_doc_cmd)
-        if c2 == 0 and "stackexchange api docs present" in out:
-            pass_("stackoverflow offline docs (~/stackexchange-api.md + -detail.md)")
-        else:
-            sfail("stackoverflow offline docs (~/stackexchange-api.md + -detail.md)", out)
-
 
         # Kit-deklarierter sonarcloud-Service (alle 3 Kits) → Platzhalter in allen Szenarien
         sonar_env_cmd = 'echo "SONAR_TOKEN=${SONAR_TOKEN:-<unset>}"'
