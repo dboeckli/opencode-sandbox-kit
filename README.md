@@ -20,9 +20,11 @@ Six agent kits: OpenCode v3, OpenCode 2, Claude Code v3, Mammouth Code, Mistral 
 ```mermaid
 flowchart LR
     subgraph HOST["Host (Windows — Docker Desktop)"]
+        direction LR
         Src["📜 permissions.yaml\n(Single Source of Truth)"]
 
         subgraph SB["Sandbox (MicroVM)"]
+            direction LR
             Agent["🤖 Agent\nOpenCode · OpenCode 2 · Claude\nMammouth · Vibe · Pi"]
             Curator["🧭 MCP Curation Proxy\n127.0.0.1:7337\n• default / lazy / never\n• allow / ask / deny"]
             Policy["📜 mcp-policy.json"]
@@ -36,11 +38,11 @@ flowchart LR
         DOCK["🐳 Docker MCP"]
         BROWSER["🌐 Browser MCP\n(Playwright · Firefox)"]
 
+        Curator -->|"tools/list · tools/call"| GW
         GW --> IDEA
         GW --> K8S
         GW --> DOCK
         GW --> BROWSER
-        Curator -->|"tools/list · tools/call"| GW
 
         Src -->|"gen-mcp-permissions.py"| Policy
         Src -->|"generates"| Agent
