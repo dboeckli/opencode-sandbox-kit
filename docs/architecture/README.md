@@ -23,16 +23,52 @@ Entry points: [README](../../README.md) · [INSTALL](../../INSTALL.md) · [AGENT
 
 ## Overview
 
+Der Agent spricht **nicht** direkt mit dem sbx MCP Gateway, sondern mit dem
+**Curation-Proxy** in der Sandbox. Der Proxy bewirbt nur die kuratierten
+Tool-Schemas, lädt Gruppen on demand (`curator_enable_group`) bzw. gibt sie wieder
+frei (`curator_disable_group`) und erzwingt `permissions.yaml` (allow/ask/deny).
+Introspektion (`curator_status`, `curator_list_groups`), Nachvollziehbarkeit
+(`curator_explain_tool`), Katalog-Refresh (`curator_refresh`) und Suche
+(`curator_search_tools`) sind Meta-Tools. 
+
 ```mermaid
 flowchart LR
-    Dev["Developer (Windows host)"] -->|sbx run / create| VM["Sandbox MicroVM"]
-    subgraph VM
-        Agent["Agent (6 kits)"] -->|"MCP"| Curator["MCP curation proxy"]
-        Agent -->|"all outbound traffic"| Proxy["Sandbox proxy"]
+    subgraph SB["Sandbox (MicroVM)"]
+        Agent["🤖 Agent\nOpenCode · OpenCode 2 · Claude\nMammouth · Vibe · Pi"]
+        Curator["🧭 MCP Curation Proxy\n127.0.0.1:7337\n• default / lazy / never\n• allow / ask / deny"]
+        Policy["📜 mcp-policy.json"]
+        Agent -->|"MCP (Streamable HTTP)"| Curator
+        Policy -.->|"Katalog + Policy"| Curator
     end
-    Curator -->|"sbx MCP Gateway"| HostMCP["Host MCP servers (IntelliJ, K8s, Docker, Browser)"]
-    Proxy -->|"deny-by-default allowlist"| Ext["LLM APIs, GitHub, package registries"]
-    Proxy -->|"credential injection"| Ext
+
+    subgraph HW["Host (Windows, via sbx MCP Gateway)"]
+        GW["🚪 sbx MCP Gateway\nmcp-gateway.docker.internal/mcp"]
+        IDEA["🧠 IntelliJ MCP"]
+        K8S["☸️ Kubernetes MCP"]
+        DOCK["🐳 Docker MCP"]
+        BROWSER["🌐 Browser MCP\n(Playwright · Firefox)"]
+        GW --> IDEA
+        GW --> K8S
+        GW --> DOCK
+        GW --> BROWSER
+    end
+
+    Curator -->|"tools/list · tools/call"| GW
+
+    Src["📜 permissions.yaml\n(Single Source of Truth)"] -->|"gen-mcp-permissions.py"| Policy
+    Src -->|"generiert"| Agent
 ```
+
+| Profile | Tools | Verhalten |
+|--------|------:|-----------|
+| **default** (always on) | core/nav ≈ 22, curator | directly in the agent's tool menu |
+| **lazy** | debugger, db, inspections, k8s, docker (Kern/read-only), docker-compose, docker-buildx, docker-write, browser | only after `curator_enable_group(name)` (via `notifications/tools/list_changed`), released again with `curator_disable_group(name)` |
+| **never** | notebook, coverage, chrome, profiler, observability, gateway-meta | never offered |
+
+`permissions.yaml` ist die einzige Quelle: `tools/gen-mcp-permissions.py` erzeugt
+daraus die Agent-Configs **und** `tools/mcp-policy.json` (Proxy-Katalog/Policy) —
+ein Choke-Point, drift-geprüft mit `--check`. Der Proxy ist eine
+**Agent-Guardrail, keine Netz-/Sandbox-Grenze** (Issue #229): das Gateway bleibt
+direkt erreichbar.
 
 Canonical terminology: [GLOSSARY.md](../../GLOSSARY.md).

@@ -20,6 +20,8 @@ Enthält zusätzlich dedizierte Agent-Kits:
 
 > **Setup-Anleitung:** [`INSTALL.md`](INSTALL.md) — Voraussetzungen, Docker-Desktop-Setup, IntelliJ MCP, Secrets (`sbx secret set`), Verifikation.
 
+> **Architektur-Überblick (Diagramme, Curation-Proxy-Profile, Policy-Flow):** [`docs/architecture/README.md`](docs/architecture/README.md#overview).
+
 > **Troubleshooting & Caveats:** [`docs/operations/troubleshooting.md`](docs/operations/troubleshooting.md) — KVM/WSL2, IntelliJ-MCP, Mistral-Rate-Limits, Kit-Spec v3, Skills.
 
 
