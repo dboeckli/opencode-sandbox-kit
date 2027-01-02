@@ -5,7 +5,7 @@
 | Risk | Impact | Mitigation / status |
 |------|--------|---------------------|
 | MCP permission whitelist is an agent guardrail, not a sandbox boundary (Issues #150, #229) | A sandbox process can bypass agent tool policy via direct JSON-RPC to the gateway or `mcp-inspector --cli` | Documented; relies on network policy and host-side server configuration |
-| Kubernetes MCP runs with `read_only = false` and `denied_resources` for `Secret` disabled (required by Helm toolset) | `resources_get`/`resources_list` can read cluster Secrets (`base64 .data`) | Development clusters only — production is a no-go; see [kubernetes-mcp-server.md](../operations/mcp/kubernetes-mcp-server.md#sicherheit-kurz) |
+| Kubernetes MCP runs with `read_only = false` and `denied_resources` for `Secret` disabled (required by Helm toolset) | `resources_get`/`resources_list` can read cluster Secrets (`base64 .data`) | Development clusters only — production is a no-go; see [kubernetes-mcp-server.md](../operations/mcp/kubernetes-mcp-server.md#security-in-brief) |
 | Host MCP servers (Docker MCP is host-root-equivalent, K8s read-write/exec) | Broad host capabilities reachable from the sandbox | Permission policy (`ask` for writes), curated tool groups, explicit user approval per call |
 | Proxy-managed secrets | Misconfigured `inject` rules or allowlisted domains could leak credentials | Allowlist is explicit per descriptor; bindings required per service |
 | Mutable image tags (`<basever>`, `:latest`, `:local`) | Re-publishing silently changes what a tag points to | Documented; use dated tag/digest for base image, `<slug>.<ts>` for feature builds |

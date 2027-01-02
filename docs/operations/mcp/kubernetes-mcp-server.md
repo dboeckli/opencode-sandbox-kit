@@ -1,62 +1,62 @@
-# Kubernetes-MCP-Server auf dem Windows-Host (PowerShell)
+# Kubernetes MCP Server on the Windows Host (PowerShell)
 
-Issue: #40 — Kubernetes-Zugriff
-aus der Sandbox **ohne Credentials in der Sandbox**.
+Issue: #40 — Kubernetes access
+from the sandbox **without credentials in the sandbox**.
 
-**Entscheid:** Der Kubernetes-Zugriff läuft über einen **Host-seitigen MCP-Server**
+**Decision:** Kubernetes access runs via a **host-side MCP server**
 ([`containers/kubernetes-mcp-server`](https://github.com/containers/kubernetes-mcp-server),
-Go, aktive Pflege) im **stdio-Modus**, den der **sbx MCP-Gateway** auf dem Host startet
-(`sbx mcp add --command`). Die Sandbox spricht ausschließlich MCP mit dem Gateway; die
-Host-`kubeconfig` (Client-Zertifikat/-Key) verlässt den Host-Prozess nie. Read-only wird zentral
-im MCP-Server erzwungen.
+Go, actively maintained) in **stdio mode**, which the **sbx MCP Gateway** starts on the host
+(`sbx mcp add --command`). The sandbox communicates exclusively via MCP with the gateway; the
+host `kubeconfig` (client certificate/key) never leaves the host process. Read-only is enforced centrally
+in the MCP server.
 
 ```
-Sandbox ── MCP ──▶ sbx MCP-Gateway (Host) ── stdio ──▶ kubernetes-mcp-server (Host, sbx-gestartet)
+Sandbox ── MCP ──▶ sbx MCP Gateway (Host) ── stdio ──▶ kubernetes-mcp-server (Host, sbx-gestartet)
                                                               │ kubeconfig (Host)
                                                               ▼
                                                       kube-apiserver (Docker Desktop)
 ```
 
-> Alle Befehle laufen in **PowerShell auf dem Windows-Host** (nicht in der Sandbox).
-> Es gibt **keinen** offenen Port und **keinen** manuellen Start — sbx startet/stoppt den
-> stdio-Prozess selbst.
+> All commands run in **PowerShell on the Windows host** (not in the sandbox).
+> There is **no** open port and **no** manual start — sbx starts/stops the
+> stdio process itself.
 
 > [!WARNING]
-> **Betrieb gegen Produktions-Cluster ist ein No-Go.** Die Standard-Config verzichtet auf
-> `denied_resources` für `Secret` — sonst funktioniert das `helm`-Toolset nicht (Helm legt
-> Releases als Secrets ab). Dadurch können die generischen Tools (`resources_get`/`resources_list`)
-> **Kubernetes-Secrets vollständig lesen** (`.`-`data`, base64). Für Produktion entweder diesen
-> MCP-Server nicht einsetzen oder das unten dokumentierte `denied_resources`-Block aktivieren
-> (dann fallen `helm_list`/`helm_get`/`helm_status` weg). Details: Abschnitt **Sicherheit**.
+> **Operating against production clusters is a no-go.** The default config omits
+> `denied_resources` for `Secret` — otherwise the `helm` toolset does not work (Helm stores
+> releases as Secrets). As a result, the generic tools (`resources_get`/`resources_list`)
+> **can read Kubernetes Secrets in full** (`.`-`data`, base64). For production, either do not use this
+> MCP server or enable the `denied_resources` block documented below
+> (then `helm_list`/`helm_get`/`helm_status` are gone). Details: **Security** section.
 
-## Voraussetzungen
+## Prerequisites
 
-- Docker Desktop mit aktiviertem **Kubernetes**; kubeconfig unter `%USERPROFILE%\.kube\config`.
-- `sbx` CLI auf dem Host verfügbar (Sandbox-Kit).
-- Der Kubernetes-Context wird aus der Host-kubeconfig gelesen (Docker Desktop nutzt Client-Cert-Auth).
+- Docker Desktop with **Kubernetes** enabled; kubeconfig at `%USERPROFILE%\.kube\config`.
+- `sbx` CLI available on the host (sandbox kit).
+- The Kubernetes context is read from the host kubeconfig (Docker Desktop uses client cert auth).
 
-## 1. Server installieren (native Windows-Binary)
+## 1. Install server (native Windows binary)
 
-Empfohlen über das Host-Skript im Repo (idempotent, erkennt die Architektur, prüft die Version):
+Recommended via the host script in the repo (idempotent, detects the architecture, checks the version):
 
 ```powershell
-# aus dem Repo-Root
-.\local-scripts\install-kubernetes-mcp-server.ps1                    # gepinnte Version (Renovate-tracked; PATH wird gesetzt)
-# oder explizit:
+# from the repo root
+.\local-scripts\install-kubernetes-mcp-server.ps1                    # pinned version (Renovate-tracked; PATH is set)
+# or explicitly:
 .\local-scripts\install-kubernetes-mcp-server.ps1 -Version vX.Y.Z
-# immer die aktuelle Release-Version:
+# always the current release version:
 .\local-scripts\install-kubernetes-mcp-server.ps1 -Version latest
-# ohne PATH-Eintrag:
+# without PATH entry:
 .\local-scripts\install-kubernetes-mcp-server.ps1 -AddToPath:$false
 ```
 
-<details><summary>Manuell (ohne Skript)</summary>
+<details><summary>Manual (without script)</summary>
 
 ```powershell
 $dir = "$env:USERPROFILE\.local\bin"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-# Aktuelle Release-Version ermitteln (oder fest pinnen)
+# Determine current release version (or pin explicitly)
 $ver = (Invoke-RestMethod "https://api.github.com/repos/containers/kubernetes-mcp-server/releases/latest").tag_name
 
 $url = "https://github.com/containers/kubernetes-mcp-server/releases/download/$ver/kubernetes-mcp-server-windows-amd64.exe"
@@ -65,7 +65,7 @@ Unblock-File "$dir\kubernetes-mcp-server.exe"
 & "$dir\kubernetes-mcp-server.exe" --version
 ```
 
-Optional dauerhaft in den PATH (neue Shells):
+Optionally permanently add to PATH (new shells):
 
 ```powershell
 [Environment]::SetEnvironmentVariable(
@@ -76,38 +76,38 @@ Optional dauerhaft in den PATH (neue Shells):
 
 </details>
 
-## 2. Konfiguration anlegen (`config.toml`, stdio)
+## 2. Create configuration (`config.toml`, stdio)
 
-Empfohlen über das Host-Skript (schreibt die TOML UTF-8 ohne BOM; **scheitert, wenn keine Installation vorhanden ist**):
+Recommended via the host script (writes the TOML as UTF-8 without BOM; **fails if no installation is present**):
 
 ```powershell
 .\local-scripts\configure-kubernetes-mcp-server.ps1
-# Default: voller Umfang (read-write, Toolsets core,config,helm)
-# Weitere Toolsets (nur mit installiertem Backend): -Toolsets core,config,helm,kubevirt bzw. ...,kiali
-# Einschränken: -ReadOnly:$true -Toolsets core,config -Force
+# Default: full scope (read-write, toolsets core,config,helm)
+# Additional toolsets (only with installed backend): -Toolsets core,config,helm,kubevirt or ...,kiali
+# Restrict: -ReadOnly:$true -Toolsets core,config -Force
 ```
 
-<details><summary>Manuell (ohne Skript)</summary>
+<details><summary>Manual (without script)</summary>
 
 ```powershell
 $cfgDir = "$env:USERPROFILE\.config\kubernetes-mcp-server"
 New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
 
-# Windows-Pfad mit Forward-Slashes (Go akzeptiert das)
+# Windows path with forward slashes (Go accepts this)
 $kubeconfig = (Resolve-Path "$env:USERPROFILE\.kube\config").Path -replace '\\', '/'
 
 $toml = @"
-# --- Scope: read_only = false = voller Umfang (read-write/exec) ---
+# --- Scope: read_only = false = full scope (read-write/exec) ---
 read_only = false
 
-# --- Toolsets (Standard: nur Backends, die auf dem Dev-Cluster laufen) ---
+# --- Toolsets (default: only backends running on the dev cluster) ---
 toolsets = ["core", "config", "helm"]
 
-# --- Cluster-Zugriff aus der Host-kubeconfig ---
+# --- Cluster access from the host kubeconfig ---
 kubeconfig = "$kubeconfig"
 cluster_provider_strategy = "kubeconfig"
 
-# --- Logging: stdout ist im stdio-Modus für das MCP-Protokoll reserviert ---
+# --- Logging: stdout is reserved for the MCP protocol in stdio mode ---
 log_file = "stderr"
 log_level = 2
 
@@ -125,20 +125,20 @@ log_level = 2
 # kind = "Secret"
 "@
 
-# UTF-8 OHNE BOM schreiben (TOML-Parser mag kein BOM)
+# Write UTF-8 WITHOUT BOM (TOML parser does not like BOM)
 [System.IO.File]::WriteAllText("$cfgDir\config.toml", $toml)
 Get-Content "$cfgDir\config.toml"
 ```
 
-> **Wichtig:** Im stdio-Modus **kein** `port`/`bind_address`/`metrics_port` setzen — sonst läuft
-> der Server als HTTP und spricht kein stdio.
+> **Important:** In stdio mode, do **not** set `port`/`bind_address`/`metrics_port` — otherwise
+> the server runs as HTTP and does not speak stdio.
 
 </details>
 
-## 3. Beim sbx MCP-Gateway registrieren (startet den Server)
+## 3. Register with the sbx MCP Gateway (starts the server)
 
-`--command` + `--args` registrieren den Server als **host-lokalen stdio-Server**; sbx startet den
-Prozess selbst und proxied ihn in die Sandbox.
+`--command` + `--args` register the server as a **host-local stdio server**; sbx starts the
+process itself and proxies it into the sandbox.
 
 ```powershell
 sbx mcp add k8s `
@@ -148,36 +148,36 @@ sbx mcp add k8s `
 sbx mcp ls
 ```
 
-> `--args` ist eine **kommaseparierte** Liste (hier: `--config` + Pfad). `$env:USERPROFILE` löst
-> PowerShell automatisch zum Benutzerprofil auf — kein `<user>`-Platzhalter nötig. Das
-> Configure-Skript gibt den fertigen Befehl (mit aufgelöstem Pfad) am Ende aus.
+> `--args` is a **comma-separated** list (here: `--config` + path). PowerShell automatically
+> resolves `$env:USERPROFILE` to the user profile — no `<user>` placeholder needed. The
+> configure script outputs the ready-made command (with resolved path) at the end.
 
-### Bestehende Registrierung umstellen
+### Converting an existing registration
 
-Gilt z. B. beim Wechsel auf eine neue Version oder wenn der Command/Pfad nicht mehr stimmt (ohne
-absoluten `.exe`-Pfad, alter `MCP_CONFIG_PATH`-Shim, umgezogene Binary/`config.toml`).
+Applies e.g. when switching to a new version or when the command/path is no longer correct (without
+absolute `.exe` path, old `MCP_CONFIG_PATH` shim, moved binary/`config.toml`).
 
-Alte Registrierung entfernen (verhindert, dass das Gateway den Prozess neu startet):
+Remove the old registration (prevents the gateway from restarting the process):
 
 ```powershell
 sbx mcp rm k8s
 ```
 
-Laufenden Server stoppen — Windows lockt die `.exe`, sonst schlägt das Ersetzen beim Install fehl:
+Stop the running server — Windows locks the `.exe`, otherwise replacing it during install fails:
 
 ```powershell
 Get-Process kubernetes-mcp-server -ErrorAction SilentlyContinue | Stop-Process -Force
 ```
 
-Gepinnte/aktuelle Binary installieren und Version prüfen (Update auf den Renovate-Pin; ohne
-Prozess-Stop bricht das Skript mit „binary cannot be replaced while in use“ ab):
+Install the pinned/current binary and check the version (update to the Renovate pin; without
+stopping the process, the script aborts with "binary cannot be replaced while in use"):
 
 ```powershell
 .\local-scripts\install-kubernetes-mcp-server.ps1
 & "$env:USERPROFILE\.local\bin\kubernetes-mcp-server.exe" --version
 ```
 
-Mit dem aktuellen Command neu registrieren (absoluter `.exe`-Pfad + `--config`):
+Re-register with the current command (absolute `.exe` path + `--config`):
 
 ```powershell
 sbx mcp add k8s `
@@ -185,8 +185,8 @@ sbx mcp add k8s `
   --args "--config,$env:USERPROFILE\.config\kubernetes-mcp-server\config.toml"
 ```
 
-Registrierung prüfen und in die laufende Sandbox nachladen (die `--static-mcp`-Menge ist beim
-Erstellen fixiert) bzw. Sandbox neu erstellen:
+Verify the registration and load it into the running sandbox (the `--static-mcp` set is fixed at
+creation) or recreate the sandbox:
 
 ```powershell
 sbx mcp ls
@@ -194,9 +194,9 @@ sbx mcp inspect k8s
 sbx mcp load k8s --sandbox <name>
 ```
 
-## 4. In der Sandbox verwenden
+## 4. Use in the sandbox
 
-Beim Erstellen der Sandbox als statischen MCP-Server mitgeben (neben dem IntelliJ-MCP):
+Pass it as a static MCP server when creating the sandbox (alongside the IntelliJ MCP):
 
 ```powershell
 sbx run ./opencode-v3-agent/ `
@@ -204,12 +204,12 @@ sbx run ./opencode-v3-agent/ `
     --static-mcp idea,k8s
 ```
 
-`--static-mcp` nimmt eine **kommaseparierte Liste** (`idea,k8s`); alternativ wiederholt
-(`--static-mcp idea --static-mcp k8s`) oder gemischt — alle Formen akkumulieren. In eine
-**laufende** Sandbox laden: `sbx mcp load k8s --sandbox <name>`.
+`--static-mcp` takes a **comma-separated list** (`idea,k8s`); alternatively repeated
+(`--static-mcp idea --static-mcp k8s`) or mixed — all forms accumulate. To load into a
+**running** sandbox: `sbx mcp load k8s --sandbox <name>`.
 
-Vollständiges Startbeispiel mit Host-Maven-Cache (Issue #87) — der `.kube:ro`-Mount entfällt,
-der MCP-Server liest die Host-kubeconfig:
+Complete start example with host Maven cache (issue #87) — the `.kube:ro` mount is omitted;
+the MCP server reads the host kubeconfig:
 
 ```powershell
 sbx run ./opencode-v3-agent/ `
@@ -219,156 +219,156 @@ sbx run ./opencode-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-In der Sandbox erscheinen die Tools als `mcp-gateway_*` (z. B. `mcp-gateway_pods_list`,
-`mcp-gateway_resources_get`, `mcp-gateway_helm_list`). Beispiel-Prompts: „Liste alle Pods in
-Namespace default", „Zeig die Logs von Pod X", „Welche Helm-Releases laufen?".
+In the sandbox the tools appear as `mcp-gateway_*` (e.g. `mcp-gateway_pods_list`,
+`mcp-gateway_resources_get`, `mcp-gateway_helm_list`). Example prompts: "List all pods in
+the default namespace", "Show the logs of pod X", "Which Helm releases are running?".
 
-> **Health-Check:** `~/.local/bin/mcp-check.sh` macht einen MCP-Handshake gegen den sbx-Gateway
-> (`initialize` → `notifications/initialized` → `tools/list`) und meldet `mcp-gateway:OK`
-> (Gateway erreichbar), `mcp-idea:OK` (IntelliJ-Tools vorhanden) und `mcp-k8s:OK`
-> (Read-only-k8s-Tools vorhanden, erkannt an `pods_list`). Er läuft im Startup-Check
-> (`run-checks.sh`) und im TUI-Sidebar-Block „MCP & Host Systems" (`check-infra.sh`, alle 10s),
-> zusammen mit `mcp-docker` (lokaler Docker-MCP-Server, erkannt an `docker_list_containers`; Issue #165).
-> Er ersetzt den früheren `kubectl get nodes`-Check, der ohne kubeconfig in der Sandbox nicht mehr funktioniert.
+> **Health check:** `~/.local/bin/mcp-check.sh` performs an MCP handshake against the sbx gateway
+> (`initialize` → `notifications/initialized` → `tools/list`) and reports `mcp-gateway:OK`
+> (gateway reachable), `mcp-idea:OK` (IntelliJ tools present) and `mcp-k8s:OK`
+> (read-only k8s tools present, detected by `pods_list`). It runs in the startup check
+> (`run-checks.sh`) and in the TUI sidebar block "MCP & Host Systems" (`check-infra.sh`, every 10s),
+> together with `mcp-docker` (local Docker MCP server, detected by `docker_list_containers`; issue #165).
+> It replaces the earlier `kubectl get nodes` check, which no longer works without a kubeconfig in the sandbox.
 
-> **Voller Umfang (Server):** `read_only = false` + Standard-Toolsets (`core`, `config`, `helm`)
-> — der Server bietet auch schreibende/ausführende Tools an (`pods_delete`, `helm_install`, `pods_run`, …). Die
-> **Sandbox-Whitelist** (Abschnitt 5) regelt, was der Agent davon aufrufen darf: die dokumentierten
-> Read-only-Tools sind `allow`, die übrigen K8s-Tools bei OpenCode/Mammouth/Claude **`ask`** (On-the-fly-Freigabe
-> pro Aufruf), bei Vibe hart `deny` (kein `ask`-Prompt). Volle Schreibrechte ohne Rückfrage hätte
-> nur ein Client, der den Server direkt (ohne Sandbox-Whitelist) nutzt.
+> **Full scope (server):** `read_only = false` + default toolsets (`core`, `config`, `helm`)
+> — the server also offers write/exec tools (`pods_delete`, `helm_install`, `pods_run`, …). The
+> **sandbox whitelist** (section 5) governs what the agent may call of these: the documented
+> read-only tools are `allow`, the remaining K8s tools are **`ask`** in OpenCode/Mammouth/Claude (on-the-fly approval
+> per call), and hard `deny` in Vibe (no `ask` prompt). Full write rights without confirmation would
+> only be available to a client that uses the server directly (without the sandbox whitelist).
 >
 > [!WARNING]
-> **Secrets sind NICHT ausgesperrt.** Das ist für `helm_list`/`helm_get`/`helm_status` nötig
-> (Helm legt Releases als Secrets ab: `sh.helm.release.v1.*`), bedeutet aber, dass
-> `resources_get` mit `kind=Secret` **jedes Secret inkl. `.data` (base64) lesen** kann.
-> **Gegen Produktions-Cluster ein No-Go** — erst recht, weil die Sandbox keine Credentials
-> halten soll und der Agent die Werte in seinen Kontext aufnimmt. Für Produktion das
-> `denied_resources`-Block in der Config aktivieren und auf das `helm`-Toolset verzichten.
+> **Secrets are NOT locked out.** This is necessary for `helm_list`/`helm_get`/`helm_status`
+> (Helm stores releases as Secrets: `sh.helm.release.v1.*`), but means that
+> `resources_get` with `kind=Secret` **can read every Secret incl. `.data` (base64)**.
+> **A no-go against production clusters** — especially because the sandbox is not supposed to
+> hold credentials and the agent ingests the values into its context. For production, enable the
+> `denied_resources` block in the config and do without the `helm` toolset.
 
-## 5. Sandbox-Permission-Whitelist (Kit)
+## 5. Sandbox permission whitelist (Kit)
 
-Die Kit-Whitelist ist **deny-by-default**. **Kanonisch ist `permissions.yaml`** (generiert via
-`tools/mcp-curator/gen-mcp-permissions.py`; effektive `deny`-Liste in `docs/operations/mcp/permissions-report.md`) — die
-Tool-Listen sind hier bewusst **nicht** dupliziert. Kurz: K8s-Read-only-Tools = `allow`, die übrigen
-K8s-Tools = `ask` (OpenCode/Mammouth/OpenCode 2/Claude; Vibe/Pi: `deny`, kein Prompt). Voraussetzung ist
-der volle Server-Umfang (`read_only = false`) — sonst existieren die Tools gar nicht. Der TUI-Block
-„MCP & Host Systems" zeigt zusätzlich je Server `allow/ask/Total` (`mcp-tool-counts.py`).
+The kit whitelist is **deny-by-default**. **`permissions.yaml` is canonical** (generated via
+`tools/mcp-curator/gen-mcp-permissions.py`; effective `deny` list in `docs/operations/mcp/permissions-report.md`) — the
+tool lists are deliberately **not** duplicated here. In short: K8s read-only tools = `allow`, the remaining
+K8s tools = `ask` (OpenCode/Mammouth/OpenCode 2/Claude; Vibe/Pi: `deny`, no prompt). Prerequisite is
+the full server scope (`read_only = false`) — otherwise the tools do not exist at all. The TUI block
+"MCP & Host Systems" additionally shows per server `allow/ask/Total` (`mcp-tool-counts.py`).
 
-> **Mistral Vibe / Pi:** kein `ask` möglich (Vibe: `--agent auto-approve`, `pre_tool`-Hook nur
-> `allow`/`deny`; Pi: `tool_call`-Guard). Dort bleiben die K8s-Schreib-/Exec-Tools hart `deny`;
-> effektiv sind nur die `allow`-Tools nutzbar. `configuration_view` bleibt in allen Agenten gesperrt.
+> **Mistral Vibe / Pi:** no `ask` possible (Vibe: `--agent auto-approve`, `pre_tool` hook only
+> `allow`/`deny`; Pi: `tool_call` guard). There the K8s write/exec tools remain hard `deny`;
+> effectively only the `allow` tools are usable. `configuration_view` remains blocked in all agents.
 
-> Die Whitelist regelt nur, **welche Tools** der Sandbox-Agent aufrufen darf — sie sagt nichts
-> über die gelesenen Ressourcen. `resources_get`/`resources_list` sind Teil der Whitelist und
-> können daher (da `Secret` serverseitig nicht mehr denied ist) Secrets lesen. Siehe Warning oben.
+> The whitelist only governs **which tools** the sandbox agent may call — it says nothing
+> about the resources read. `resources_get`/`resources_list` are part of the whitelist and
+> can therefore read Secrets (since `Secret` is no longer denied server-side). See warning above.
 
-> **`configuration_view` bewusst gesperrt:** Das `config`-Toolset liefert die Host-kubeconfig
-> inkl. Client-Zertifikat/-Key als YAML in die Sandbox und würde das Sicherheitsziel von #40
-> (keine Credentials in der Sandbox) unterlaufen.
+> **`configuration_view` deliberately blocked:** The `config` toolset delivers the host kubeconfig
+> incl. client certificate/key as YAML into the sandbox and would undermine the security goal of #40
+> (no credentials in the sandbox).
 
-## Upgrade-Hinweise (ab v0.0.68)
+## Upgrade notes (from v0.0.68)
 
-> Geprüft: bestehende `config.toml` bleibt kompatibel (`read_only`, `toolsets`,
+> Verified: existing `config.toml` remains compatible (`read_only`, `toolsets`,
 > `kubeconfig`, `cluster_provider_strategy`, `log_file`/`log_level`, `denied_resources`).
 
-- **Config-Rework (breaking):** Runtime-CLI-Flags (`--port`, `--bind-address`, `--read-only`,
-  `--toolsets`, `--kubeconfig`, `--list-output`, `--stateless`, `--log-level`, …) sind entfernt —
-  es gelten nur noch `--config` und `--config-dir`. Der Bootstrap-Env `K8S_MCP_CONFIG_PATH` heißt
-  jetzt `MCP_CONFIG_PATH` (kein Shim). Unsere Registrierung (`--args "--config,…"`) ist nicht betroffen.
-  **Unbekannte TOML-Keys lassen den Start fehlschlagen** (auch bei SIGHUP).
+- **Config rework (breaking):** Runtime CLI flags (`--port`, `--bind-address`, `--read-only`,
+  `--toolsets`, `--kubeconfig`, `--list-output`, `--stateless`, `--log-level`, …) are removed —
+  only `--config` and `--config-dir` apply now. The bootstrap env `K8S_MCP_CONFIG_PATH` is now
+  called `MCP_CONFIG_PATH` (no shim). Our registration (`--args "--config,…"`) is unaffected.
+  **Unknown TOML keys make startup fail** (also on SIGHUP).
 - **Pagination:** `resources_list`, `pods_list`, `pods_list_in_namespace`, `pods_top`, `nodes_top`,
-  `namespaces_list`, `projects_list`, `events_list` nehmen `limit` + `continue`; `helm_list` nimmt
-  `limit` + `offset`. Ohne `limit` bleibt das Verhalten wie bisher (alles listen).
-- **Memory-Bounds (Default an, reloadbar):** `max_backend_response_bytes` 4 MiB,
-  `max_result_bytes` 16 MiB, `max_in_flight` 64. Sehr große Objekte/Logs werden jetzt abgeschnitten
-  bzw. abgelehnt; bei Bedarf in der `config.toml` hochsetzen (`0` = aus).
-- **MCP Apps:** `apps_enabled = true` liefert interaktive `ui://`-Views; OpenCode/Claude Code rendern
-  sie nicht (Text-Fallback bleibt) — Default `false` beibehalten.
-- **Neue Tools:** `vm_console_screenshot` (KubeVirt, read-only; nur mit `kubevirt`-Toolset sichtbar).
+  `namespaces_list`, `projects_list`, `events_list` accept `limit` + `continue`; `helm_list` accepts
+  `limit` + `offset`. Without `limit`, behavior remains as before (list everything).
+- **Memory bounds (default on, reloadable):** `max_backend_response_bytes` 4 MiB,
+  `max_result_bytes` 16 MiB, `max_in_flight` 64. Very large objects/logs are now truncated
+  or rejected; raise in `config.toml` if needed (`0` = off).
+- **MCP Apps:** `apps_enabled = true` provides interactive `ui://` views; OpenCode/Claude Code do not render
+  them (text fallback remains) — keep default `false`.
+- **New tools:** `vm_console_screenshot` (KubeVirt, read-only; only visible with the `kubevirt` toolset).
 
-### Ab v0.2.0
+### From v0.2.0
 
-> Geprüft: `config.toml` bleibt kompatibel — es wurden nur Toolset-Defaults/Filter angepasst,
-> keine Pflicht-Keys umbenannt. Unser Skript schreibt weiterhin `toolsets = ["core", "config", "helm"]`.
+> Verified: `config.toml` remains compatible — only toolset defaults/filters were adjusted,
+> no required keys renamed. Our script still writes `toolsets = ["core", "config", "helm"]`.
 
-- **Target-Compatibility-Filter standardmäßig an (Default-Flip):** `experimental_enable_target_compatibility_tool_filters`
-  heißt jetzt `enable_target_compatibility_tool_filters` und ist **per Default `true`**. Tools, deren
-  benötigte API fehlt (z. B. `projects_list` außerhalb OpenShift, `pods_top`/`nodes_top` ohne
-  metrics-server), werden jetzt standardmäßig **ausgeblendet** statt beim Aufruf zu scheitern. Opt-out:
-  `enable_target_compatibility_tool_filters = false`. Der alte `experimental_…`-Key wird noch gelesen
-  (Deprecation-Warnung) — in der eigenen `config.toml` auf den neuen Key umstellen.
-- **Kiali-Erreichbarkeit:** Das Kiali-Toolset prüft die Erreichbarkeit jetzt selbst und registriert
-  seine Tools nur dann (kein separates `experimental_…`-Flag mehr nötig, `[toolset_configs.kiali].url`
-  bleibt optional).
-- **Observability-Toolsets (opt-in, brauchen Backend):** Neue Toolsets `observability/alert-management`
-  (OpenShift-Alerts, Alert-Rules), `observability/korrel8r` (Korrelation von K8s-Ressourcen mit
-  Logs/Metrics/Alerts/Traces), `observability/logs` (Loki), `observability/metrics` (Prometheus/Alertmanager
-  inkl. Silences), `observability/traces` (Tempo), `observability/otelcol`. Wie Kiali/NetObserv/Tekton/KCP
-  ohne installiertes Backend nutzlos → **nicht** im Default-Toolset.
-- **Kit-Permission für die neuen Toolsets:** eigene Curation-Gruppe **`observability`** (`visibility: never`) statt
-  in `k8s` einsortiert, und per Regel **`deny`** (wir brauchen die Toolsets nicht). Muster in Gruppe und Regeln
-  identisch: `korrel8r_*`, `loki_*`, `tempo_*`, `otelcol_*`, `*alert*`, `*silence*`, `get_label_*`, `get_series`,
-  `list_metrics`, `show_timeseries`, `execute_instant_query`, `execute_range_query` (Inventar-kollisionsfrei;
-  `execute_sql_query`/`execute_cross_db_query` bleiben unberührt). Deny-Regeln stehen **am Ende** der Regel-Liste
-  (last match wins), damit die breiten IDE-`get_*`/`list_*`-Allows die unprefixten Namen nicht durchlassen.
-  Effektives `deny` ⇒ Curation **`never`** (nie beworben); die `K8S_PREFIXES` im Generator ordnen sie im Report
-  trotzdem dem Kubernetes-Server zu. In der aktuellen Gateway-Inventur (`tools/mcp-curator/mcp-tools.json`) sind sie noch
-  nicht enthalten, weil die Toolsets serverseitig nicht aktiviert sind.
-- **Nur mit Backend sinnvoll:** Kiali/NetObserv/Tekton/KCP und die neuen `observability/*`-Toolsets sind
-  ohne installiertes Backend registriert/nicht erreichbar und blähen die Tool-Liste auf — daher nicht im
-  Default-Toolset. `kubevirt` ist aus demselben Grund nicht Default (kein KubeVirt auf dem Dev-Cluster):
-  es fügt 7 `vm_*`-Tools hinzu; bei Bedarf `-Toolsets core,config,helm,kubevirt`.
-- **Tool-Anzahl:** Durch den Default-Filter (siehe oben) und die neuen opt-in-Toolsets verschieben sich
-  die Zählungen; die genaue Zahl hängt vom Cluster ab (`mcp-tool-counts.py` zeigt sie zur Laufzeit).
+- **Target compatibility filter on by default (default flip):** `experimental_enable_target_compatibility_tool_filters`
+  is now called `enable_target_compatibility_tool_filters` and is **`true` by default**. Tools whose
+  required API is missing (e.g. `projects_list` outside OpenShift, `pods_top`/`nodes_top` without
+  metrics-server) are now **hidden** by default instead of failing on call. Opt-out:
+  `enable_target_compatibility_tool_filters = false`. The old `experimental_…` key is still read
+  (deprecation warning) — switch to the new key in your own `config.toml`.
+- **Kiali reachability:** The Kiali toolset now checks reachability itself and registers
+  its tools only then (no separate `experimental_…` flag needed anymore, `[toolset_configs.kiali].url`
+  remains optional).
+- **Observability toolsets (opt-in, need backend):** New toolsets `observability/alert-management`
+  (OpenShift alerts, alert rules), `observability/korrel8r` (correlation of K8s resources with
+  logs/metrics/alerts/traces), `observability/logs` (Loki), `observability/metrics` (Prometheus/Alertmanager
+  incl. silences), `observability/traces` (Tempo), `observability/otelcol`. Like Kiali/NetObserv/Tekton/KCP,
+  useless without an installed backend → **not** in the default toolset.
+- **Kit permission for the new toolsets:** Dedicated curation group **`observability`** (`visibility: never`) instead of
+  sorted into `k8s`, and set to **`deny`** by rule (we do not need the toolsets). Pattern in group and rules
+  identical: `korrel8r_*`, `loki_*`, `tempo_*`, `otelcol_*`, `*alert*`, `*silence*`, `get_label_*`, `get_series`,
+  `list_metrics`, `show_timeseries`, `execute_instant_query`, `execute_range_query` (inventory-collision-free;
+  `execute_sql_query`/`execute_cross_db_query` remain untouched). Deny rules are **at the end** of the rule list
+  (last match wins), so the broad IDE `get_*`/`list_*` allows do not pass through the unprefixed names.
+  Effective `deny` ⇒ curation **`never`** (never advertised); the `K8S_PREFIXES` in the generator still assign them
+  to the Kubernetes server in the report. They are not yet included in the current gateway inventory
+  (`tools/mcp-curator/mcp-tools.json`) because the toolsets are not enabled server-side.
+- **Only useful with a backend:** Kiali/NetObserv/Tekton/KCP and the new `observability/*` toolsets are
+  registered/unreachable without an installed backend and bloat the tool list — therefore not in the
+  default toolset. `kubevirt` is not default for the same reason (no KubeVirt on the dev cluster):
+  it adds 7 `vm_*` tools; if needed `-Toolsets core,config,helm,kubevirt`.
+- **Tool count:** Due to the default filter (see above) and the new opt-in toolsets, the
+  counts shift; the exact number depends on the cluster (`mcp-tool-counts.py` shows it at runtime).
 
-## Betrieb
+## Operations
 
-| Aktion | Befehl |
+| Action | Command |
 |--------|--------|
-| Update (neue Version) | Renovate PR für den `-Version`-Pin in `local-scripts/install-kubernetes-mcp-server.ps1` mergen. Dann laufende Sandboxes/den sbx-gestarteten Prozess beenden (Windows sperrt die `.exe`) und `.\local-scripts\install-kubernetes-mcp-server.ps1` ausführen (installiert die gepinnte Version). Ad-hoc: `-Version latest` |
-| Version prüfen | `& "$env:USERPROFILE\.local\bin\kubernetes-mcp-server.exe" --version` |
-| Config ändern | `.\local-scripts\configure-kubernetes-mcp-server.ps1 -Force`, dann Sandbox neu starten (sbx startet den Prozess neu) |
-| Laufenden Prozess stoppen | `Get-Process kubernetes-mcp-server -ErrorAction SilentlyContinue \| Stop-Process` |
-| kubeconfig-Rotation | Docker Desktop rotiert Zertifikate → Prozess neu starten (Sandbox neu erstellen oder `sbx mcp load k8s --sandbox <name>`) |
-| Registrierung entfernen | `sbx mcp rm k8s` |
+| Update (new version) | Merge Renovate PR for the `-Version` pin in `local-scripts/install-kubernetes-mcp-server.ps1`. Then stop running sandboxes/the sbx-started process (Windows locks the `.exe`) and run `.\local-scripts\install-kubernetes-mcp-server.ps1` (installs the pinned version). Ad hoc: `-Version latest` |
+| Check version | `& "$env:USERPROFILE\.local\bin\kubernetes-mcp-server.exe" --version` |
+| Change config | `.\local-scripts\configure-kubernetes-mcp-server.ps1 -Force`, then restart the sandbox (sbx restarts the process) |
+| Stop running process | `Get-Process kubernetes-mcp-server -ErrorAction SilentlyContinue \| Stop-Process` |
+| kubeconfig rotation | Docker Desktop rotates certificates → restart the process (recreate sandbox or `sbx mcp load k8s --sandbox <name>`) |
+| Remove registration | `sbx mcp rm k8s` |
 
-### Cluster-Abhängigkeiten der Read-only-Tools
+### Cluster dependencies of the read-only tools
 
-- `nodes_top`/`pods_top` brauchen den **metrics-server**; auf einem Docker-Desktop-Cluster ohne
-  metrics-server antworten beide mit `failed to get … top: metrics API is not available`
-  (Config-Fehler ist das nicht). `nodes_stats_summary` (kubelet-Summary-API) funktioniert ohne
+- `nodes_top`/`pods_top` need the **metrics-server**; on a Docker Desktop cluster without
+  metrics-server both respond with `failed to get … top: metrics API is not available`
+  (this is not a config error). `nodes_stats_summary` (kubelet summary API) works without
   metrics-server.
-- `projects_list` ist **OpenShift-only** und schlägt auf plain Kubernetes mit
-  `no matches for kind "Project"` fehl — auf K8s stattdessen `namespaces_list` nutzen.
-- `nodes_log` mit `query=kubelet` liefert auf Docker Desktop nur den Kubelet-Verzeichnisindex
-  (der Kubelet läuft dort als Host-Prozess, kein Container-Log) — konkrete Log-Dateien per
-  Pfad-Query (z. B. `/var/log/...`) oder `pods_log` für Container verwenden.
+- `projects_list` is **OpenShift-only** and fails on plain Kubernetes with
+  `no matches for kind "Project"` — use `namespaces_list` on K8s instead.
+- `nodes_log` with `query=kubelet` returns only the kubelet directory index on Docker Desktop
+  (the kubelet runs there as a host process, no container log) — use concrete log files via
+  path query (e.g. `/var/log/...`) or `pods_log` for containers.
 
-## Sicherheit (Kurz)
+## Security (in brief)
 
-- **stdio, kein Listen-Port** → der Server ist von außen nicht erreichbar; nur der sbx-Gateway spricht mit ihm.
-- `read_only = false` + Standard-Toolsets (`core`, `config`, `helm`) → der Server bietet auch
-  Schreib-/Exec-Tools (`pods_delete`, `helm_install`, `resources_delete`, …). Die **Sandbox-Whitelist**
-  (Abschnitt 5) beschränkt nur **Tool-Aufrufe des Agenten** (Read-only = `allow`, übrige K8s-Tools bei
-  OpenCode/Mammouth/Claude `ask`, bei Vibe `deny`) — sie ist **keine** Netz-/Sandbox-Grenze: Der
-  `mcp-gateway` ist aus der Sandbox direkt per `curl` erreichbar und führt beliebige Tools aus (Issue #229).
-  Für Dev-Cluster ggf. `read_only = true` bzw. Toolsets auf `core,config` reduzieren.
-- kubeconfig/Credentials bleiben **ausschließlich** im Host-Prozess; die Sandbox sieht nur MCP.
-  `configuration_view` ist in der Kit-Whitelist gesperrt (würde die kubeconfig inkl. Client-Cert/Key liefern).
-- Trust-Boundary, Gateway-Bypass und lokale Mitigationen: [mcp-gateway-security.md](mcp-gateway-security.md)
-  (Issue #229).
+- **stdio, no listening port** → the server is not reachable from outside; only the sbx gateway talks to it.
+- `read_only = false` + default toolsets (`core`, `config`, `helm`) → the server also offers
+  write/exec tools (`pods_delete`, `helm_install`, `resources_delete`, …). The **sandbox whitelist**
+  (section 5) only restricts **tool calls by the agent** (read-only = `allow`, remaining K8s tools in
+  OpenCode/Mammouth/Claude `ask`, in Vibe `deny`) — it is **not** a network/sandbox boundary: The
+  `mcp-gateway` is directly reachable from the sandbox via `curl` and executes arbitrary tools (issue #229).
+  For dev clusters, use `read_only = true` or reduce toolsets to `core,config` as needed.
+- kubeconfig/credentials remain **exclusively** in the host process; the sandbox only sees MCP.
+  `configuration_view` is blocked in the kit whitelist (would deliver the kubeconfig incl. client cert/key).
+- Trust boundary, gateway bypass, and local mitigations: [mcp-gateway-security.md](mcp-gateway-security.md)
+  (issue #229).
 
 > [!CAUTION]
-> **Produktions-No-Go (Option A, Standard-Config):** `denied_resources` für `Secret` ist **deaktiviert**,
-> weil das `helm`-Toolset sonst nicht funktioniert (Helm = Releases als Secrets). Damit kann der
-> Sandbox-Agent über `resources_get`/`resources_list` **alle Cluster-Secrets inkl. `.data` lesen**
-> (z. B. Helm-Release-Values, DB-/LDAP-/Kafka-/Registry-Passwörter). Für Produktions-Cluster ist dieser
-> Betrieb nicht zulässig — dort entweder den MCP-Server weglassen oder `denied_resources` aktivieren
-> (Helm-Tools entfallen dann).
+> **Production no-go (option A, default config):** `denied_resources` for `Secret` is **disabled**,
+> because the `helm` toolset would otherwise not work (Helm = releases as Secrets). Thus the
+> sandbox agent can **read all cluster Secrets incl. `.data`** via `resources_get`/`resources_list`
+> (e.g. Helm release values, DB/LDAP/Kafka/registry passwords). For production clusters this
+> mode of operation is not permissible — either omit the MCP server there or enable `denied_resources`
+> (Helm tools are then gone).
 
-## Referenzen (via ctx7 / GitHub)
+## References (via ctx7 / GitHub)
 
-- Config-Referenz: `containers/kubernetes-mcp-server` → `docs/configuration.md`
-- Releases (Windows-Binary): https://github.com/containers/kubernetes-mcp-server/releases
-- sbx MCP-Gateway: `npx ctx7 docs /docker/docs "sbx mcp add register MCP server url"`
+- Config reference: `containers/kubernetes-mcp-server` → `docs/configuration.md`
+- Releases (Windows binary): https://github.com/containers/kubernetes-mcp-server/releases
+- sbx MCP gateway: `npx ctx7 docs /docker/docs "sbx mcp add register MCP server url"`

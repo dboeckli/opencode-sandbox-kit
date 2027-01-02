@@ -1,73 +1,73 @@
-# Pi Coding Agent Kit (Kit-Spec v3)
+# Pi Coding Agent Kit (Kit Spec v3)
 
-Pi (`@earendil-works/pi-coding-agent`) läuft als eigenständiger **v3-Sandbox-Workload** unter
-`pi-agent/`. Das Kit hat dasselbe Tooling wie die anderen Kits und verdrahtet den sbx MCP
-Gateway direkt über Pis eingebautes MCP (`~/.pi/agent/mcp.json`) — kein `pi-mcp-adapter` nötig.
+Pi (`@earendil-works/pi-coding-agent`) runs as a standalone **v3 sandbox workload** under
+`pi-agent/`. The kit has the same tooling as the other kits and wires the sbx MCP
+Gateway directly via Pi's built-in MCP (`~/.pi/agent/mcp.json`) — no `pi-mcp-adapter` needed.
 
-## Voraussetzungen
+## Prerequisites
 
-- `sbx` **≥ v0.45** — v3-Format.
-- Docker Desktop mit `docker login` (Publish) bzw. lokaler Docker-Daemon (Build).
-- Host-MCP registriert: `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
-  (optional `k8s`, `docker`, `browser`); Sandbox mit `--static-mcp idea,k8s,docker,browser` erzeugen.
-- Secrets: `sbx secret set deepseek` (Default-Modell), optional `zai`, `mistral`, `openrouter`,
+- `sbx` **≥ v0.45** — v3 format.
+- Docker Desktop with `docker login` (publish) or local Docker daemon (build).
+- Host MCP registered: `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
+  (optionally `k8s`, `docker`, `browser`); create sandbox with `--static-mcp idea,k8s,docker,browser`.
+- Secrets: `sbx secret set deepseek` (default model), optionally `zai`, `mistral`, `openrouter`,
 
-## Aufbau
+## Layout
 
 ```
 pi-agent/
 ├── pi-agent.yaml          # v3 descriptor (kind: workload, args.version, capabilities)
 ├── pi-agent.dockerfile    # Image: Kit-Tooling + Pi, ENTRYPOINT [pi]
-├── context.md             # Sandbox-Detailkontext (agent-context@1, contentFile; Pointer im Profil)
+├── context.md             # Sandbox detail context (agent-context@1, contentFile; pointer in profile)
 └── files/home/
-    ├── .local/bin/        # install-*.sh (Kopien), pi-startup-*.sh, mcp-check.sh
-    ├── .config/git/hooks/ # commit-msg (AI-Attribution entfernen)
-    ├── .pi/agent/         # AGENTS.md (immer geladene Harte Regeln), settings.json, mcp.json, extensions/mcp-guard.ts, lib/mcp-guard-policy.ts
+    ├── .local/bin/        # install-*.sh (copies), pi-startup-*.sh, mcp-check.sh
+    ├── .config/git/hooks/ # commit-msg (remove AI attribution)
+    ├── .pi/agent/         # AGENTS.md (always-loaded hard rules), settings.json, mcp.json, extensions/mcp-guard.ts, lib/mcp-guard-policy.ts
     ├── sbx-cli.md, stackexchange-api*.md
 ```
 
-v3-Besonderheiten gegenüber den v2-Kits:
+v3 specifics compared to the v2 kits:
 
-- Kein `sandbox:`-Block: Image, Entrypoint und ENV stehen im Dockerfile.
-- Kein `setup.install`: Tooling wird beim Image-Build gebacken; Runtime-Initialisierung
-  (Proxy-CA, Maven-Settings) läuft über `com.docker.sandbox/lifecycle@1` `startup`.
-- Kein `files/home`-Auto-Mount: alle Dateien werden per `COPY` ins Image gelegt.
-- Publish per `docker buildx build ./pi-agent -f ./pi-agent/pi-agent.yaml` (nicht `sbx kit push`,
-  das ist v1/v2).
-- Keine Komposition mit v1/v2-Kits; `--template`/`--kit-arg imageTag` entfallen.
+- No `sandbox:` block: image, entrypoint, and ENV are in the Dockerfile.
+- No `setup.install`: tooling is baked during the image build; runtime initialization
+  (proxy CA, Maven settings) runs via `com.docker.sandbox/lifecycle@1` `startup`.
+- No `files/home` auto-mount: all files are placed into the image via `COPY`.
+- Publish via `docker buildx build ./pi-agent -f ./pi-agent/pi-agent.yaml` (not `sbx kit push`,
+  that is v1/v2).
+- No composition with v1/v2 kits; `--template`/`--kit-arg imageTag` are gone.
 
-## Startup-Checks
+## Startup Checks
 
-Pi hat **keinen** Session-Hook, der einen Check-Report in den System-Prompt injiziert. Die Checks liegen
-daher als Skripte im Kit und werden **manuell** ausgeführt:
+Pi has **no** session hook that injects a check report into the system prompt. The checks are
+therefore stored as scripts in the kit and are run **manually**:
 
 ```bash
-bash ~/.config/sandbox-kit/run-checks.sh   # Tooling-Report (ctx7, gh, java/maven, docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar, pi)
-bash ~/.config/sandbox-kit/check-infra.sh  # MCP-/Gateway-Reachability (mcp-check.sh)
+bash ~/.config/sandbox-kit/run-checks.sh   # Tooling report (ctx7, gh, java/maven, docker, kubectl, helm, kafka, bruno, mcp-inspector, skills, sonar, pi)
+bash ~/.config/sandbox-kit/check-infra.sh  # MCP/gateway reachability (mcp-check.sh)
 ```
 
-Details: `~/.config/sandbox-kit/startup-checks.md` (analog Mistral Vibe, ohne Auto-Hook).
+Details: `~/.config/sandbox-kit/startup-checks.md` (analogous to Mistral Vibe, without auto hook).
 
-## Tooling-Parität
+## Tooling Parity
 
-Das Image nutzt dieselben Skripte und Versionen wie die anderen Kits:
+The image uses the same scripts and versions as the other kits:
 
-- Node, shfmt, Liberica JDK, Maven, uv inkl. `uvx` (`install-tooling.sh uv`, Issue #284), Docker CLI
-  (Base-Image), Compose (Base-Image), kubectl, Helm, Kafka — Versionen siehe `*_VER` in
-  `install-tooling.sh` / Dockerfile-`ARG` (SSOT)
+- Node, shfmt, Liberica JDK, Maven, uv incl. `uvx` (`install-tooling.sh uv`, issue #284), Docker CLI
+  (base image), Compose (base image), kubectl, Helm, Kafka — versions see `*_VER` in
+  `install-tooling.sh` / Dockerfile `ARG` (SSOT)
 - apt: `jq`, `python3`, `python3-pip`, `python3-yaml`, `libatomic1`
-- `fd` + `ripgrep` (Pi lädt sie sonst beim ersten Start nach `~/.pi/agent/bin`)
-- Node (via `install-tooling.sh node`; die shell-docker-image-Basis bringt eine ältere Node-Version mit)
+- `fd` + `ripgrep` (Pi otherwise fetches them on first start into `~/.pi/agent/bin`)
+- Node (via `install-tooling.sh node`; the shell-docker-image base ships an older Node version)
 - npm: `ctx7`, `skills`, `prettier`, `renovate`, `@usebruno/cli`, `@modelcontextprotocol/inspector`,
   `@earendil-works/pi-coding-agent`
-- Agent-User: git-`commit-msg`-Hook, Matt-Pocock + dboeckli-Skills (`~/.agents/skills`, Pi erkennt
-  das nativ), Repsy-Docs-Clone (`~/docs/repsy-docs`)
-- Fail-closed-Verify im Build (alle Tools + `pi --version` == Pin)
+- Agent user: git `commit-msg` hook, Matt-Pocock + dboeckli skills (`~/.agents/skills`, Pi recognizes
+  them natively), Repsy docs clone (`~/docs/repsy-docs`)
+- Fail-closed verify in the build (all tools + `pi --version` == pin)
 
-Die Skript-Kopien werden von `python local-test/local-test-kits.py --validate-only` auf Drift
-geprüft (`INSTALL_SCRIPT_PAIRS`).
+The script copies are checked for drift by `python local-test/local-test-kits.py --validate-only`
+(`INSTALL_SCRIPT_PAIRS`).
 
-## Agent-Konfiguration
+## Agent Configuration
 
 `~/.pi/agent/settings.json`:
 
@@ -79,7 +79,7 @@ geprüft (`INSTALL_SCRIPT_PAIRS`).
 }
 ```
 
-`~/.pi/agent/mcp.json` (eingebautes MCP):
+`~/.pi/agent/mcp.json` (built-in MCP):
 
 ```json
 {
@@ -92,18 +92,18 @@ geprüft (`INSTALL_SCRIPT_PAIRS`).
 }
 ```
 
-`~/.pi/agent/extensions/mcp-guard.ts` blockt im `tool_call`-Hook alle `mcp__mcp_gateway__*`-Tools außer
-der Read-only-Whitelist; `mcp__mcp_gateway__execute_run_configuration` ist nur
-für `local-test-kits-validate-only` erlaubt.
+`~/.pi/agent/extensions/mcp-guard.ts` blocks in the `tool_call` hook all `mcp__mcp_gateway__*` tools except
+the read-only allowlist; `mcp__mcp_gateway__execute_run_configuration` is only
+allowed for `local-test-kits-validate-only`.
 
 ## Credentials
 
-Alle Provider-Keys laufen über `proxyManaged`-Sentinel (`proxy-managed`); der sbx-Proxy ersetzt
-ihn bei Requests an die jeweilige API-Domain. Pi liest die Env-Namen:
+All provider keys go through the `proxyManaged` sentinel (`proxy-managed`); the sbx proxy replaces
+it on requests to the respective API domain. Pi reads the env names:
 
 | Provider | Env | Secret |
 |---|---|---|
-| DeepSeek (Default) | `DEEPSEEK_API_KEY` | `sbx secret set deepseek` |
+| DeepSeek (default) | `DEEPSEEK_API_KEY` | `sbx secret set deepseek` |
 | Z.AI (GLM) | `ZAI_API_KEY` | `sbx secret set zai` |
 | Mistral | `MISTRAL_API_KEY` | `sbx secret set mistral` |
 | OpenRouter | `OPENROUTER_API_KEY` | `sbx secret set openrouter` |
@@ -114,17 +114,17 @@ ihn bei Requests an die jeweilige API-Domain. Pi liest die Env-Namen:
 | SonarCloud | `SONAR_TOKEN` | `sbx secret set sonarcloud` |
 | Sonatype Central | `SONATYPE_TOKEN` | `sbx secret set sonatype` |
 
-## Starten
+## Start
 
 ```powershell
-# Lokal aus dem Verzeichnis (sbx baut das Kit)
+# Locally from the directory (sbx builds the kit)
 sbx run ./pi-agent/ `
     --skills=off `
     --static-mcp idea,k8s,docker `
     . `
     "C:\development\maven-repo:ro"
 
-# Publiziertes Image
+# Published image
 sbx run docker.io/domboeckli/sbx-pi-agent:local `
     --skills=off `
     --static-mcp idea,k8s,docker
@@ -133,37 +133,37 @@ sbx run docker.io/domboeckli/sbx-pi-agent:local `
 ## Build & Publish
 
 ```powershell
-# Lokal bauen/laden (Tag <pi-version>-<slug>.<ts> + local)
+# Build/load locally (tag <pi-version>-<slug>.<ts> + local)
 python local-test\build-and-publish-pi-image.py
 python local-test\build-and-publish-pi-image.py --build-only
 
 # CI: .github/workflows/build-and-publish-pi-image.yml (multi-arch, workflow_dispatch)
 ```
 
-Tags: master `<pi-version>` + `latest`; Branch (nur manueller `workflow_dispatch` mit `push: true`)
-`<pi-version>-<slug>.<ts>` + `<slug>`; lokal (Run-Config) semver + `local`. PRs bauen kein Image.
+Tags: master `<pi-version>` + `latest`; branch (manual `workflow_dispatch` with `push: true` only)
+`<pi-version>-<slug>.<ts>` + `<slug>`; local (run config) semver + `local`. PRs do not build an image.
 
 ## Tests
 
 ```powershell
-python local-test\local-test-kits.py --validate-only   # Kit + Pins + Drift
-python local-test\local-test-kits.py pi                # Sandbox-Szenario
+python local-test\local-test-kits.py --validate-only   # Kit + pins + drift
+python local-test\local-test-kits.py pi                # Sandbox scenario
 ```
 
-Der Validate-Lauf prüft den Pi-Pin (Descriptor == Dockerfile-ARG), die gemeinsame
-Custom-Workload-Basis, die MCP-Guard-Unit-Tests und warnt bei neuerer npm-Version. **v3-Quellkits** validiert `--validate-only`
-über den Kit-Builder: `sbx kit validate ./pi-agent/` **ohne** `--offline` (Builder-Sandbox
-`sbx-kit-builder`, Docker/KVM nötig). Mit `--offline` meldet sbx `no kit builder configured`; in
-diesem Fall fällt der Lauf auf den Offline-Probe zurück und warnt (kein FAIL). Die
-Descriptor-/Dockerfile-Validierung im Publish-Workflow bzw. e2e-Szenario (`sbx run ./pi-agent/`)
-bleibt zusätzlich bestehen.
-Das e2e-Szenario prüft zudem Config, Credential-Wiring und MCP-Gateway (den Guard deckt der Unit-Test ab).
+The validate run checks the Pi pin (descriptor == Dockerfile ARG), the shared
+custom workload base, the MCP guard unit tests, and warns about a newer npm version. **v3 source kits** are validated by `--validate-only`
+via the kit builder: `sbx kit validate ./pi-agent/` **without** `--offline` (builder sandbox
+`sbx-kit-builder`, Docker/KVM required). With `--offline`, sbx reports `no kit builder configured`; in
+this case the run falls back to the offline probe and warns (no FAIL). The
+descriptor/Dockerfile validation in the publish workflow or e2e scenario (`sbx run ./pi-agent/`)
+additionally remains in place.
+The e2e scenario also checks config, credential wiring, and the MCP gateway (the guard is covered by the unit test).
 
 ## Troubleshooting
 
-- **`sbx` < v0.45**: v3-Workload wird nicht unterstützt — sbx aktualisieren.
-- **Kein `mcp-*` in Pi**: Sandbox ohne `--static-mcp` erzeugt (Gateway nicht registriert);
-  Sandbox neu erstellen.
-- **`/mcp` zeigt keine Tools**: Host-Server registrieren (`sbx mcp add idea …`) und
-  `--static-mcp idea,k8s,docker` setzen.
-- **Tool fehlt im Image**: Build-Log prüfen; der Fail-closed-Verify bricht den Build ab.
+- **`sbx` < v0.45**: v3 workload is not supported — update sbx.
+- **No `mcp-*` in Pi**: sandbox created without `--static-mcp` (gateway not registered);
+  recreate the sandbox.
+- **`/mcp` shows no tools**: register host server (`sbx mcp add idea …`) and
+  set `--static-mcp idea,k8s,docker`.
+- **Tool missing in the image**: check build log; the fail-closed verify aborts the build.

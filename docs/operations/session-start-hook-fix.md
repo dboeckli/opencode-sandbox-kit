@@ -1,33 +1,33 @@
-# SessionStart-Hook / statusLine: Warum `managed-settings.json`?
+# SessionStart hook / statusLine: Why `managed-settings.json`?
 
-> **Hinweis Issue #254:** Seit der Migration auf `docker.io/sbx/shell-docker-image` überschreibt
-> die Basis `~/.claude/settings.json` nicht mehr beim Start. Die `managed-settings.json` bleiben trotzdem
-> der richtige Ort für Hooks/`statusLine` (höchste Precedence, unabhängig vom User-Settings-Merge) — der
-> historische Template-Overwrite unten ist nur noch Hintergrund.
+> **Note issue #254:** Since the migration to `docker.io/sbx/shell-docker-image`, the base no longer
+> overwrites `~/.claude/settings.json` at startup. The `managed-settings.json` files remain the right
+> place for hooks/`statusLine` anyway (highest precedence, independent of user settings merging) — the
+> historical template overwrite below is only background now.
 
 ## Problem
 
-Das `claude-code-docker`-Template überschreibt `~/.claude/settings.json` beim Start jeder
-Session — u.a. mit `apiKeyHelper`, `defaultMode: bypassPermissions` und einem Default-Modell
-(Opus 5). Eigene Settings (Modell, MCP-Server, Permissions) müssen daher nach jedem
-Template-Overwrite erneut angewendet werden. Der Merge setzt u.a. `defaultMode: default` — das Kit
-nutzt nicht mehr `bypassPermissions`, damit `permissions.ask` (K8s-Schreib-/Exec-Tools) greift.
+The `claude-code-docker` template overwrites `~/.claude/settings.json` at the start of every
+session — among other things with `apiKeyHelper`, `defaultMode: bypassPermissions` and a default model
+(Opus 5). Custom settings (model, MCP servers, permissions) must therefore be re-applied after every
+template overwrite. The merge sets, among other things, `defaultMode: default` — the kit no longer
+uses `bypassPermissions` so that `permissions.ask` (K8s write/exec tools) takes effect.
 
-## Race Condition
+## Race condition
 
-Für die meisten Kit-Felder reicht der Settings-Merge (`settings.kit.json`
-in `~/.claude/settings.json` mergen; im claude-v3-Agent-Kit macht das der `claude-entrypoint`
-**vor** dem CLI-Start, im v2-Mixin war es ein `setup.startup`-Hook). **Hooks und `statusLine`
-reichen damit nicht**: Der Merge ist asynchron zum Session-Start, die Hooks würden erst ab der
-nächsten Session greifen bzw. teils gar nicht — unzuverlässig und nicht Template-sicher.
+For most kit fields, the settings merge is sufficient (merge `settings.kit.json`
+into `~/.claude/settings.json`; in the claude-v3 agent kit the `claude-entrypoint` does this
+**before** the CLI start, in the v2 mixin it was a `setup.startup` hook). **Hooks and `statusLine`
+are not sufficient with this**: the merge is asynchronous to session start, the hooks would only take
+effect from the next session or sometimes not at all — unreliable and not template-safe.
 
-## Lösung
+## Solution
 
-Hooks + `statusLine` gehören in die **`managed-settings.json`** unter `/etc/claude-code/`:
+Hooks + `statusLine` belong in **`managed-settings.json`** under `/etc/claude-code/`:
 
-- Höchste Precedence — wird vom Template nicht überschrieben.
-- Wird beim Image-Build geschrieben (`write-managed-settings.sh` im claude-v3-Agent-Kit) und existiert bereits beim ersten
-  Session-Start, bevor der Template-Overwrite stattfinden kann.
+- Highest precedence — is not overwritten by the template.
+- Is written during the image build (`write-managed-settings.sh` in the claude-v3 agent kit) and exists
+  already at the first session start, before the template overwrite can take place.
 
 ```json
 {
@@ -51,17 +51,16 @@ Hooks + `statusLine` gehören in die **`managed-settings.json`** unter `/etc/cla
 }
 ```
 
-## Konsequenzen
+## Consequences
 
-- `claude-v3-agent/files/home/.claude/settings.json` und `settings.kit.json` tragen bewusst **keine**
-  `hooks`/`statusLine` mehr — sie liegen ausschließlich in der `/etc/claude-code/managed-settings.json`.
-- **SessionStart-Hook**: `~/.config/sandbox-kit/run-checks-hook.sh` — führt die
-  Sandbox-Checks aus und übergibt den Report als System-Message.
-- **Kein PreToolUse-Guard mehr**: Der frühere Run-Config-Guard ist entfallen; `execute_run_configuration` ist
-  kanonisch `ask` (siehe `permissions.yaml`).
-- **statusLine**: `bash ~/.claude/statusline.sh` — zeigt Modell, Kontext-Tokens, Kosten,
-  geänderte Zeilen und Session-Dauer.
+- `claude-v3-agent/files/home/.claude/settings.json` and `settings.kit.json` deliberately carry **no**
+  `hooks`/`statusLine` anymore — they live exclusively in the `/etc/claude-code/managed-settings.json`.
+- **SessionStart hook**: `~/.config/sandbox-kit/run-checks-hook.sh` — runs the
+  sandbox checks and passes the report as a system message.
+- **No PreToolUse guard anymore**: The former run-config guard has been removed; `execute_run_configuration` is
+  canonically `ask` (see `permissions.yaml`).
+- **statusLine**: `bash ~/.claude/statusline.sh` — shows model, context tokens, cost,
+  changed lines and session duration.
 
-Damit wird doppeltes Feuern vermieden: Weil user-`settings.json` und `settings.kit.json`
-keine `hooks`/`statusLine` enthalten, gibt es nur die eine Definition in
-`managed-settings.json`.
+This avoids double firing: Because user `settings.json` and `settings.kit.json` contain
+no `hooks`/`statusLine`, there is only the one definition in `managed-settings.json`.

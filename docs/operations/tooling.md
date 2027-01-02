@@ -2,78 +2,78 @@
 
 ## Offline documentation (Repsy)
 
-Die Repsy-Doku (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker auf `repo.repsy.io`) ist
-**nicht in Context7** verfügbar. Das Kit checked den Hugo-Markdown-Source beim `setup.install`
-(als User 1000) offline nach `~/docs/repsy-docs/` aus — Shallow-Clone (ohne Theme-Submodule,
-nur `content/`), idempotent (`git pull --ff-only` bei erneutem Install):
+The Repsy docs (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) are
+**not available in Context7**. During `setup.install`, the kit checks out the Hugo Markdown source
+(as user 1000) offline to `~/docs/repsy-docs/` — shallow clone (without theme submodules,
+only `content/`), idempotent (`git pull --ff-only` on reinstall):
 
 ```bash
 git clone --depth 1 --single-branch https://github.com/repsyio/repsy-docs.git ~/docs/repsy-docs
 ```
 
-Der Agent liest bei Bedarf **direkt den Markdown-Source** (token-effizienter als HTML-Parsing
-der gerenderten Site) und kann per `git -C ~/docs/repsy-docs pull --ff-only` aktualisieren. Der
-Clone läuft über `opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh` (alle Kit-Kopien, Drift-Check
-greift automatisch) — `github.com` ist bereits in der Network-Allowlist, keine spec.yaml-Änderung
-nötig.
+When needed, the agent reads the **Markdown source directly** (more token-efficient than HTML parsing
+of the rendered site) and can update it via `git -C ~/docs/repsy-docs pull --ff-only`. The
+clone runs via `opencode-v3-agent/files/home/.local/bin/install-tooling-user.sh` (all kit copies, drift check
+applies automatically) — `github.com` is already in the network allowlist, no spec.yaml change
+needed.
 
 
 ## Tools installed by the kit
 
-> Die Tooling-Installation ist in allen Kit-Specs dedupliziert: `setup.install` nutzt für die
-> **schweren Tools** `bash /home/agent/.local/bin/install-tooling.sh <tool>` — **einen Command pro Tool**
-> (`node|shfmt|uv|jdk|maven|docker|compose|kubectl|helm|kafka`, Default `all`), damit die `sbx run`-Konsole
-> jedes Tool als eigene Zeile (Spinner → ✓) zeigt. npm/apt-Pakete sind als Inline-Commands direkt in
-> den Specs (`npm_config_bin_links=true npm install -g ctx7` usw., `apt-get update && …`). Die Skripte
-> liegen als identische Kopien in den `files/home/.local/bin/`-Bundles der Kits (kein separates
-> Kanonik-Verzeichnis). **Versionsänderungen**
-> (Node.js, JDK, Maven, Docker, Compose, Helm, Kafka, shfmt, uv) in einer Kit-Kopie machen, dann die anderen identisch halten
-> (`opencode-v3-agent/files/home/.local/bin/`, `mammouth-agent/files/home/.local/bin/`, `mistral-vibe-agent/files/home/.local/bin/`) → der Validate-only-Lauf
-> (`local-test-kits-validate-only`) schlägt bei Drift fehl.
+> The tooling installation is deduplicated across all kit specs: for the
+> **heavy tools**, `setup.install` uses `bash /home/agent/.local/bin/install-tooling.sh <tool>` — **one command per tool**
+> (`node|shfmt|uv|jdk|maven|docker|compose|kubectl|helm|kafka`, default `all`), so that the `sbx run` console
+> shows each tool as its own line (spinner → ✓). npm/apt packages are inline commands directly in
+> the specs (`npm_config_bin_links=true npm install -g ctx7` etc., `apt-get update && …`). The scripts
+> exist as identical copies in the kits' `files/home/.local/bin/` bundles (no separate
+> canonical directory). Make **version changes**
+> (Node.js, JDK, Maven, Docker, Compose, Helm, Kafka, shfmt, uv) in one kit copy, then keep the others identical
+> (`opencode-v3-agent/files/home/.local/bin/`, `mammouth-agent/files/home/.local/bin/`, `mistral-vibe-agent/files/home/.local/bin/`) → the validate-only run
+> (`local-test-kits-validate-only`) fails on drift.
 
 | Tool | Source |
 |------|--------|
-| Node.js | nodejs.org (`/opt/node` → Symlinks in `/usr/local/bin`; npm-CLIs wie renovate ≥43) |
-| Liberica JDK | GitHub Releases (bell-sw) — alle Kits; alle JDK-Binaries (`java`, `javac`, `jar`, `javadoc`, `jshell`, `keytool`, …) via Symlink in `/usr/local/bin` |
-| Apache Maven | dlcdn.apache.org (Fallback archive.apache.org) |
-| uv (inkl. `uvx`) | GitHub Releases (astral-sh/uv) — Kit-Install, ersetzt das Base-uv (Issue #284) |
-| Docker CLI | aus dem Base-Image (`docker.io/sbx/shell-docker-image`, alle Kits; Issue #254) |
-| Docker Compose (Plugin, Renovate) | `install-tooling.sh` (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
+| Node.js | nodejs.org (`/opt/node` → symlinks in `/usr/local/bin`; npm CLIs such as renovate ≥43) |
+| Liberica JDK | GitHub Releases (bell-sw) — all kits; all JDK binaries (`java`, `javac`, `jar`, `javadoc`, `jshell`, `keytool`, …) via symlink in `/usr/local/bin` |
+| Apache Maven | dlcdn.apache.org (fallback archive.apache.org) |
+| uv (incl. `uvx`) | GitHub Releases (astral-sh/uv) — kit install, replaces the base uv (Issue #284) |
+| Docker CLI | from the base image (`docker.io/sbx/shell-docker-image`, all kits; Issue #254) |
+| Docker Compose (plugin, Renovate) | `install-tooling.sh` (`/usr/local/lib/docker/cli-plugins/docker-compose`) |
 | kubectl | dl.k8s.io |
 | Helm | get.helm.sh |
-| Apache Kafka CLI (Scala 2.13) | dlcdn.apache.org (Fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh`-Wrapper in `/usr/local/bin`) |
+| Apache Kafka CLI (Scala 2.13) | dlcdn.apache.org (fallback archive.apache.org) (`/opt/kafka` + `kafka-*.sh` wrappers in `/usr/local/bin`) |
 | ctx7 | npm |
 | skills | npm (vercel-labs) |
 | prettier | npm |
 | renovate | npm |
-| Bruno CLI (`bru`) | npm (`@usebruno/cli`, gepinnt; Renovate-Custom-Manager) |
-| MCP Inspector CLI (`mcp-inspector`) | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
-| MCP-Verbindungs-CLI (`mcpdo`, gleiches npm-Paket; Subcommands `connect`/`tools/list`/`tools/call`) | npm (`@modelcontextprotocol/inspector`, gepinnt; Renovate-Custom-Manager) |
+| Bruno CLI (`bru`) | npm (`@usebruno/cli`, pinned; Renovate custom manager) |
+| MCP Inspector CLI (`mcp-inspector`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) |
+| MCP connection CLI (`mcpdo`, same npm package; subcommands `connect`/`tools/list`/`tools/call`) | npm (`@modelcontextprotocol/inspector`, pinned; Renovate custom manager) |
 
-> Versionen sind hier bewusst nicht dupliziert — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` bzw. Dockerfile-`ARG` (Renovate-gepflegt).
+> Versions are deliberately not duplicated here — SSOT: `*_VER` in `*/files/home/.local/bin/install-tooling.sh` or Dockerfile `ARG` (Renovate-maintained).
 
-> **Alle sechs v3-Kits (Issue #254):** Alle basieren auf `docker.io/sbx/shell-docker-image` —
-> Docker CLI, Compose, Buildx, Python und Go kommen aus dem Base-Image und werden **nicht** neu
-> installiert. Die Kit-Tooling-Schleife installiert `node shfmt uv jdk maven kubectl helm kafka` (Node via nodejs.org;
-> der Installer überspringt den Download, wenn das Base-Image schon Node >= 24 mitbringt; JDK = Liberica
-> wie in allen Kits; uv gepinnt >= 0.13.8 inkl. `uvx`, Issue #284 — das Base-uv 0.13.4 kennt CPython 3.12.16 noch nicht).
+> **All six v3 kits (Issue #254):** All are based on `docker.io/sbx/shell-docker-image` —
+> Docker CLI, Compose, Buildx, Python and Go come from the base image and are **not** newly
+> installed. The kit tooling loop installs `node shfmt uv jdk maven kubectl helm kafka` (Node via nodejs.org;
+> the installer skips the download if the base image already ships Node >= 24; JDK = Liberica
+> as in all kits; uv pinned >= 0.13.8 incl. `uvx`, Issue #284 — the base uv 0.13.4 does not yet know CPython 3.12.16).
 
-> **`npm_config_bin_links`:** Die npm-Install-Kommandos laufen mit explizitem Prefix
-> `npm_config_bin_links=true` (`install-tooling.sh`), damit die globalen CLIs als Symlinks nach
-> `/usr/local/share/npm-global/bin` landen. Zur Laufzeit setzt das Kit dagegen
-> `ENV npm_config_bin_links=false` (Dockerfile aller v3-Images), damit npm-Aufrufe des Agents keine
-> bin-link-Seiteneffekte erzeugen. **Die Variable ist damit bereits global gesetzt — kein
-> `export npm_config_bin_links=...` vor npm- oder Build-Kommandos nötig (redundant).**
+> **`npm_config_bin_links`:** The npm install commands run with an explicit prefix
+> `npm_config_bin_links=true` (`install-tooling.sh`) so that the global CLIs end up as symlinks in
+> `/usr/local/share/npm-global/bin`. At runtime, by contrast, the kit sets
+> `ENV npm_config_bin_links=false` (Dockerfile of all v3 images) so that npm calls by the agent do not create
+> bin-link side effects. **The variable is thus already set globally — no
+> `export npm_config_bin_links=...` is needed before npm or build commands (redundant).**
 
-> **Helm 4:** `helm` und `helm4` zeigen beide auf Helm 4 (`/usr/local/bin/helm`; `helm4` ist ein Symlink darauf). Renovate trackt die Version über `HELM_VER`.
+> **Helm 4:** `helm` and `helm4` both point to Helm 4 (`/usr/local/bin/helm`; `helm4` is a symlink to it). Renovate tracks the version via `HELM_VER`.
 
-> **Apache Kafka CLI:** Die Kafka-Distribution liegt unter `/opt/kafka`; `install-tooling.sh` legt für jedes
-> `bin/*.sh` einen Wrapper in `/usr/local/bin` an, der das Skript per absolutem Pfad ausführt (die Skripte
-> lösen ihr `base_dir` über `$(dirname $0)/..` auf — ein Symlink würde das brechen). `dlcdn.apache.org` +
-> `archive.apache.org` (Fallback für ältere, von dlcdn entfernte Releases) sind in der Network-Allowlist.
-> Der Tarball wird erst von dlcdn, bei Fehler von `archive.apache.org` geladen (`run_kafka`). Renovate trackt
-> `KAFKA_VER` NICHT gegen `org.apache.kafka:kafka_2.13` (Maven), sondern gegen die Binary-Distro auf dlcdn
-> (custom Datasource `custom.apache-kafka`, `format: html`) — Maven-Artifacts werden publiziert, bevor der
-> Tarball auf den Apache-Mirrors liegt; ein Maven-Bump auf eine noch nicht veröffentlichte Distro bricht den
-> Image-Build (`kafka-topics.sh` fehlt → fail-closed Verify, exit 127). Zusätzlich prüft
-> `local-test-kits.py --validate-only` die Tarball-Verfügbarkeit (dlcdn ODER archive).
+> **Apache Kafka CLI:** The Kafka distribution is located at `/opt/kafka`; `install-tooling.sh` creates for each
+> `bin/*.sh` a wrapper in `/usr/local/bin` that executes the script by absolute path (the scripts
+> resolve their `base_dir` via `$(dirname $0)/..` — a symlink would break that). `dlcdn.apache.org` +
+> `archive.apache.org` (fallback for older releases removed from dlcdn) are in the network allowlist.
+> The tarball is first downloaded from dlcdn, and on error from `archive.apache.org` (`run_kafka`). Renovate tracks
+> `KAFKA_VER` NOT against `org.apache.kafka:kafka_2.13` (Maven), but against the binary distro on dlcdn
+> (custom datasource `custom.apache-kafka`, `format: html`) — Maven artifacts are published before the
+> tarball is available on the Apache mirrors; a Maven bump to a not-yet-released distro breaks the
+> image build (`kafka-topics.sh` missing → fail-closed verify, exit 127). Additionally,
+> `local-test-kits.py --validate-only` checks tarball availability (dlcdn OR archive).

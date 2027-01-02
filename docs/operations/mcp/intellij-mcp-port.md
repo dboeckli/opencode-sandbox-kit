@@ -1,58 +1,57 @@
-# IntelliJ MCP Server: dynamischer Port (IDEA 2026.2.x)
+# IntelliJ MCP Server: dynamic port (IDEA 2026.2.x)
 
-**Stand:** 2026-09-07 · Recherche-Quelle: JetBrains YouTrack + JetBrains-Help-Doku
+**Status:** 2026-09-07 · Research source: JetBrains YouTrack + JetBrains help docs
 (`https://www.jetbrains.com/help/idea/mcp-server.html`) + JetBrains Marketplace
 (`/plugin/26071-mcp-server`, xmlId `com.intellij.mcpServer`).
 
-## Problem / Beobachtung
+## Problem / observation
 
-Nach dem Update auf **IntelliJ IDEA 2026.2.2** lauscht der MCP-Server nicht mehr auf dem
-bisherigen Port `64342`, sondern auf einem anderen Port (beobachtet: `64615`, zusätzlich
-`64616`). Ein Neustart von IDEA oder des Rechners kann den Port erneut ändern — damit geht
-die MCP-Verbindung (Gateway-Registrierung + Health-Check sind auf einen festen Port
-verdrahtet) jeweils verloren.
+After updating to **IntelliJ IDEA 2026.2.2**, the MCP server no longer listens on the
+previous port `64342`, but on a different port (observed: `64615`, additionally
+`64616`). Restarting IDEA or the computer can change the port again — this loses
+the MCP connection (gateway registration + health check are wired to a fixed port) each time.
 
-## Offizielle Bestätigung (YouTrack)
+## Official confirmation (YouTrack)
 
-**IJPL-248682** — „External MCP clients fail to connect to SSE endpoint (localhost:64342/sse)
-after updating WebStorm 2024.3.5 → 2026.1.3" (identisches Szenario). Antwort JetBrains-Support
+**IJPL-248682** — "External MCP clients fail to connect to SSE endpoint (localhost:64342/sse)
+after updating WebStorm 2024.3.5 → 2026.1.3" (identical scenario). Reply from JetBrains support
 (petar.milunovic):
 
-> „The MCP server is disabled by default and **selects its port dynamically**. After an update,
+> "The MCP server is disabled by default and **selects its port dynamically**. After an update,
 > it may end up disabled or bound to a different port than `64342`."
 
-→ Der Port ist also **dynamisch**; die IDE zeigt den aktuellen Port in
-**Settings → Tools → MCP Server** (Client-Config „Copy Config"). Er ist nirgends offiziell
-dokumentiert (Help-Doku und Plugin-Changelog nennen keinen Port).
+→ So the port is **dynamic**; the IDE shows the current port in
+**Settings → Tools → MCP Server** (client config "Copy Config"). It is not officially documented
+anywhere (help docs and plugin changelog mention no port).
 
-## Relevante YouTrack-Issues
+## Relevant YouTrack issues
 
-| Issue | Status | Bedeutung |
-|-------|--------|-----------|
-| **IJPL-207839** | Open (Feature) | **„Configurable MCP Server Port Per Project"** — würde unser Problem dauerhaft lösen (fester/konfigurierbarer Port). **Beobachten!** |
-| IJPL-242883 | Fixed (2026.2) | „Allow overriding MCP server availability and port via system property for eval purposes" — Override-Property existiert, Name aber nicht öffentlich dokumentiert |
-| IJPL-204081 | Open | „MCP Server: two IDE instances cannot expose MCP port" (Port-Kollision) |
-| IJPL-232015 | Open | „MCP Server: enabling from Settings doesn't persist resolved port" |
-| IJPL-242651 | Open | Hinweis auf dynamische Ports; mcp-proxy scannt einen Standardbereich |
+| Issue | Status | Meaning |
+|-------|--------|---------|
+| **IJPL-207839** | Open (feature) | **"Configurable MCP Server Port Per Project"** — would solve our problem permanently (fixed/configurable port). **Watch!** |
+| IJPL-242883 | Fixed (2026.2) | "Allow overriding MCP server availability and port via system property for eval purposes" — override property exists, but the name is not publicly documented |
+| IJPL-204081 | Open | "MCP Server: two IDE instances cannot expose MCP port" (port collision) |
+| IJPL-232015 | Open | "MCP Server: enabling from Settings doesn't persist resolved port" |
+| IJPL-242651 | Open | Reference to dynamic ports; mcp-proxy scans a default range |
 
-## Konsequenz für das Kit
+## Consequence for the kit
 
-- Der Port darf **nicht als feste Konstante** behandelt werden. Das Kit benötigt ihn nur noch
-  **host-seitig** (Gateway-Registrierung) und im Startup-Report (`mcp-idea`) — die früheren
-  Sandbox-Allowlist-Einträge für `64342`/`64615` sind entfallen (Issue #163), weil der
-  Gateway host-seitig über `localhost` verbindet.
-- **Nach jedem Neustart von IDEA / Rechner:** Port in *Settings → Tools → MCP Server* ablesen
-  und ggf. anpassen:
-  1. Host-Registrierung: `sbx mcp rm idea` + `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check`
-  2. Health-Check: Startup-Report/`mcp-check.sh` zeigt wieder `mcp-idea:OK`
-  - Keine Sandbox-Allowlist-Anpassung und kein Neu-Erzeugen der Sandbox mehr nötig (Bonus aus
-    Issue #163).
-- Sobald **IJPL-207839** (konfigurierbarer Port) verfügbar ist: festen Port setzen → Kit kann
-  dauerhaft darauf zeigen; die dynamische-Port-Arbeit entfällt.
+- The port must **not be treated as a fixed constant**. The kit only needs it **host-side**
+  (gateway registration) and in the startup report (`mcp-idea`) — the earlier
+  sandbox allowlist entries for `64342`/`64615` have been removed (issue #163), because the
+  gateway connects host-side via `localhost`.
+- **After every restart of IDEA / the computer:** read the port in *Settings → Tools → MCP Server*
+  and adjust if necessary:
+  1. Host registration: `sbx mcp rm idea` + `sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check`
+  2. Health check: startup report/`mcp-check.sh` shows `mcp-idea:OK` again
+  - No sandbox allowlist adjustment and no re-creation of the sandbox needed anymore (bonus from
+    issue #163).
+- As soon as **IJPL-207839** (configurable port) is available: set a fixed port → the kit can
+  point to it permanently; the dynamic-port work goes away.
 
-## Symptome (Erkennung)
+## Symptoms (detection)
 
-- Startup-Report/`mcp-check.sh` meldet `mcp-idea:FAIL` (Gateway-Handshake fehlgeschlagen).
-- `sbx mcp inspect idea` zeigt den falschen/alten Port; die Registration muss auf den aktuellen
-  Port aus *Settings → Tools → MCP Server* zeigen.
-- Auf dem Host ist der Listener vorhanden: `Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -ge 64000 }`
+- Startup report/`mcp-check.sh` reports `mcp-idea:FAIL` (gateway handshake failed).
+- `sbx mcp inspect idea` shows the wrong/old port; the registration must point to the current
+  port from *Settings → Tools → MCP Server*.
+- On the host the listener is present: `Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -ge 64000 }`

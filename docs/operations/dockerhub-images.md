@@ -1,28 +1,28 @@
-# Images von Docker Hub (Default)
+# Images from Docker Hub (default)
 
-Kurzreferenz: `sbx run`-Kommandos für die **6 Szenarien**, die die Images aus **Docker Hub**
-(`docker.io/domboeckli/sbx-…`) ziehen — dem Default-Registry. Hintergrund und Umschalter:
+Quick reference: `sbx run` commands for the **6 scenarios** that pull the images from **Docker Hub**
+(`docker.io/domboeckli/sbx-…`) — the default registry. Background and switch:
 
-Es gibt **lokale** Kommandos (Tag `:local`, zuvor lokal gebaut/gepusht) und **remote**
-Kommandos (publizierte Images, Tag `:latest`).
+There are **local** commands (tag `:local`, previously built/pushed locally) and **remote**
+commands (published images, tag `:latest`).
 
-## Voraussetzungen
+## Prerequisites
 
-- Registry-Default: `IMAGE_PREFIX=docker.io/domboeckli` (muss nicht gesetzt werden)
-  - CI: Repo-Variable `IMAGE_PREFIX` (`gh variable set IMAGE_PREFIX --body "docker.io/domboeckli" --repo dboeckli/opencode-sandbox-kit`)
-  - Lokal: nur nötig, um vom Default abzuweichen (`$env:IMAGE_PREFIX = "docker.io/domboeckli"`)
-- Images auf Docker Hub (öffentlich, anonym pullbar):
+- Registry default: `IMAGE_PREFIX=docker.io/domboeckli` (does not need to be set)
+  - CI: repo variable `IMAGE_PREFIX` (`gh variable set IMAGE_PREFIX --body "docker.io/domboeckli" --repo dboeckli/opencode-sandbox-kit`)
+  - Local: only needed to deviate from the default (`$env:IMAGE_PREFIX = "docker.io/domboeckli"`)
+- Images on Docker Hub (public, pullable anonymously):
   `domboeckli/sbx-opencode`, `domboeckli/sbx-opencode2`, `domboeckli/sbx-claude`, `domboeckli/sbx-mammouth`, `domboeckli/sbx-mistral-vibe`, `domboeckli/sbx-pi-agent`
-- `--skills=off` gehört in **jedes** Kommando (Trust Boundary).
-- `--static-mcp idea,k8s,docker` nur, wenn die Host-MCP-Server registriert sind
-  (`sbx mcp add idea …` / `k8s` / `docker`); sonst weglassen.
-- Workspace/Mounts wie gewohnt ergänzen (Projektpfad, `:ro`-Mounts, …).
+- `--skills=off` belongs in **every** command (trust boundary).
+- `--static-mcp idea,k8s,docker` only if the host MCP servers are registered
+  (`sbx mcp add idea …` / `k8s` / `docker`); otherwise omit.
+- Add workspace/mounts as usual (project path, `:ro` mounts, …).
 
-## Remote — publizierte Docker-Hub-Images (`:latest`)
+## Remote — published Docker Hub images (`:latest`)
 
-PowerShell; der bewegliche `latest`-Tag zeigt auf den letzten `master`-Publish.
+PowerShell; the moving `latest` tag points to the latest `master` publish.
 
-**1) OpenCode v3** (Kit-Spec v3, `kind: workload`, Release-Image)
+**1) OpenCode v3** (kit spec v3, `kind: workload`, release image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode:latest `
@@ -32,7 +32,7 @@ sbx run docker.io/domboeckli/sbx-opencode:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**2) OpenCode 2** (Kit-Spec v3, `kind: workload`, Release-Image)
+**2) OpenCode 2** (kit spec v3, `kind: workload`, release image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode2:latest `
@@ -42,7 +42,7 @@ sbx run docker.io/domboeckli/sbx-opencode2:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**3) Claude Code v3** (Kit-Spec v3, `kind: workload`, Release-Image)
+**3) Claude Code v3** (kit spec v3, `kind: workload`, release image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:latest `
@@ -52,7 +52,7 @@ sbx run docker.io/domboeckli/sbx-claude:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**4) Mammouth Code** (Kit-Spec v3, `kind: workload`, Release-Image)
+**4) Mammouth Code** (kit spec v3, `kind: workload`, release image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:latest `
@@ -62,7 +62,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:latest `
     "C:\development\maven-repo:ro"
 ```
 
-**5) Mistral Vibe** (Kit-Spec v3, `kind: workload`, Release-Image)
+**5) Mistral Vibe** (kit spec v3, `kind: workload`, release image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
@@ -73,7 +73,7 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:latest `
 ```
 
 
-**6) Pi Coding Agent** (Kit-Spec v3, `kind: workload`, Release-Image)
+**6) Pi Coding Agent** (kit spec v3, `kind: workload`, release image)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-pi-agent:latest `
@@ -83,9 +83,9 @@ sbx run docker.io/domboeckli/sbx-pi-agent:latest `
     "C:\development\maven-repo:ro"
 ```
 
-## Lokal — lokal gebaute/gepushte `:local`-Images
+## Local — locally built/pushed `:local` images
 
-Zuerst je Kit das Image lokal bauen und **nach Docker Hub pushen** (setzt den beweglichen `:local`-Tag):
+First build the image locally for each kit and **push it to Docker Hub** (sets the moving `:local` tag):
 
 ```powershell
 $env:IMAGE_PREFIX = "docker.io/domboeckli"
@@ -97,9 +97,9 @@ python local-test\build-and-publish-mistral-vibe-image.py   # sbx-mistral-vibe:l
 python local-test\build-and-publish-pi-image.py             # sbx-pi-agent:local
 ```
 
-Danach (der bewegliche `local`-Tag zeigt auf diesen lokalen Build):
+Then (the moving `local` tag points to this local build):
 
-**1) OpenCode v3** (v3-Workload)
+**1) OpenCode v3** (v3 workload)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode:local `
@@ -109,7 +109,7 @@ sbx run docker.io/domboeckli/sbx-opencode:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./opencode-v3-agent/ `
@@ -119,7 +119,7 @@ sbx run ./opencode-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**2) OpenCode 2** (v3-Workload, Issue #266)
+**2) OpenCode 2** (v3 workload, Issue #266)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode2:local `
@@ -129,9 +129,9 @@ sbx run docker.io/domboeckli/sbx-opencode2:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image: `sbx run ./opencode2-v3-agent/ ...` (gleiche Optionen).
+Without a published image: `sbx run ./opencode2-v3-agent/ ...` (same options).
 
-**3) Claude Code v3** (v3-Workload)
+**3) Claude Code v3** (v3 workload)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:local `
@@ -141,7 +141,7 @@ sbx run docker.io/domboeckli/sbx-claude:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./claude-v3-agent/ `
@@ -151,7 +151,7 @@ sbx run ./claude-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**4) Mammouth Code** (v3-Workload)
+**4) Mammouth Code** (v3 workload)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:local `
@@ -161,7 +161,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:local `
     "C:\development\maven-repo:ro"
 ```
 
-**5) Mistral Vibe** (v3-Workload)
+**5) Mistral Vibe** (v3 workload)
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
@@ -171,7 +171,7 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./mistral-vibe-agent/ `
@@ -182,7 +182,7 @@ sbx run ./mistral-vibe-agent/ `
 ```
 
 
-**6) Pi Coding Agent** (v3-Workload)
+**6) Pi Coding Agent** (v3 workload)
 
 ```powershell
 sbx run ./pi-agent/ `
@@ -192,7 +192,7 @@ sbx run ./pi-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-Alternativ das publizierte Image:
+Alternatively, the published image:
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-pi-agent:local `
@@ -202,12 +202,12 @@ sbx run docker.io/domboeckli/sbx-pi-agent:local `
     "C:\development\maven-repo:ro"
 ```
 
-## Hinweise
+## Notes
 
-- Die **Remote**-Kommandos nutzen die **publizierten Docker-Hub-Images** (`docker.io/domboeckli/sbx-…:<tag>`,
-  v3-Workloads) und laufen aus **jedem** Verzeichnis; der Maven-Cache-Mount
-  (`"C:\development\maven-repo:ro"`) ist optional/das Beispiel — Projektpfad bzw. Workspace wie gewohnt mitgeben.
-- Die Registry-Kurzform `domboeckli/sbx-…` ist gleichwertig zu `docker.io/domboeckli/sbx-…`
-  (Docker Hub = Default-Registry); hier bewusst mit `docker.io/`-Präfix (= Wert von `IMAGE_PREFIX`).
-- Kein Host-Registry-Login nötig (öffentliche Images); bei Docker-Hub-Rate-Limit ggf.
-  `docker login` / `sbx login` (Konto `domboeckli`, 200 Pulls/h).
+- The **remote** commands use the **published Docker Hub images** (`docker.io/domboeckli/sbx-…:<tag>`,
+  v3 workloads) and run from **any** directory; the Maven cache mount
+  (`"C:\development\maven-repo:ro"`) is optional/an example — pass the project path or workspace as usual.
+- The short registry form `domboeckli/sbx-…` is equivalent to `docker.io/domboeckli/sbx-…`
+  (Docker Hub = default registry); here deliberately with the `docker.io/` prefix (= value of `IMAGE_PREFIX`).
+- No host registry login needed (public images); with Docker Hub rate limits, use
+  `docker login` / `sbx login` if necessary (account `domboeckli`, 200 pulls/h).

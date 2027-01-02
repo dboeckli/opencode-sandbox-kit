@@ -1,29 +1,28 @@
 # Git Workflow and Branches
 
 
-- **Renovate/Dependabot-Branches** (`renovate/…`, `dependabot/…`) sind die Ausnahme von Regel 2: nicht umbenennen, nicht löschen, nicht direkt darauf pushen. Sollen Änderungen an einem solchen PR gemacht werden, einen eigenen `feature/…`-Branch anlegen und einen separaten PR erstellen.
-- **Push:** Jeder `git push` — auch auf einen Feature Branch — nur nach vorheriger, expliziter Zustimmung (pro Push, nicht pauschal). Auch wenn zuvor Commits/Pushes freigegeben wurden, niemals direkt auf `master`/`main` pushen; Ausnahme nur, wenn der User das **in derselben Anweisung explizit** verlangt. Force-Push und `git push --no-verify` ebenfalls nur nach ausdrücklicher Anweisung; vor dem Push den Diff präsentieren (Regel 1).
-- **Hooks (mechanisch erzwungen):** Aktiv via `core.hooksPath`; in der Sandbox als globaler Hook für den `agent`-User installiert (`install-tooling-user.sh`, ersetzt dort die repo-lokalen `.git/hooks`). `.githooks/pre-push` blockt direkte Pushes auf `master`/`main`, Branch-Namen außerhalb `feature/*`/`dependabot/*`/`renovate/*` (Ausnahme `development` nur `apifirst-sb`) und Co-Authoring-/AI-Attribution-Trailer in ausgehenden Commits; `.githooks/commit-msg` entfernt solche Trailer beim Committen. Pro Clone aktivieren mit `git config core.hooksPath .githooks`.
-- **Git-Identität:** Alle sechs Descriptors deklarieren `com.docker.sandbox/git-identity@1` (`optional: true`): sbx übernimmt `user.name`/`user.email` aus der Host-Git-Config als globale Git-Defaults (nur diese zwei Werte, die Quelle wird nicht in die Sandbox exponiert; repo-lokale Config behält Vorrang; Cloud übersprungen). Kein `~/.gitconfig`-Mount, keine Identität im Kit.
-- **Nicht per Hook erzwingbar:** User-Zustimmung (Regel 3) und Diff-Review (Regel 1) bleiben manuelle Pflichten.
+- **Renovate/Dependabot branches** (`renovate/…`, `dependabot/…`) are the exception to rule 2: do not rename, do not delete, do not push directly to them. If changes to such a PR are intended, create a separate `feature/…` branch and open a separate PR.
+- **Push:** Every `git push` — even to a feature branch — only after prior, explicit approval (per push, not blanket). Even if commits/pushes were approved previously, never push directly to `master`/`main`; the only exception is if the user explicitly requests it **in the same instruction**. Force-push and `git push --no-verify` likewise only on explicit instruction; present the diff before pushing (rule 1).
+- **Hooks (mechanically enforced):** Active via `core.hooksPath`; installed in the sandbox as a global hook for the `agent` user (`install-tooling-user.sh`, replaces the repo-local `.git/hooks` there). `.githooks/pre-push` blocks direct pushes to `master`/`main`, branch names outside `feature/*`/`dependabot/*`/`renovate/*` (exception `development` only for `apifirst-sb`) and co-authoring/AI attribution trailers in outgoing commits; `.githooks/commit-msg` removes such trailers when committing. Enable per clone with `git config core.hooksPath .githooks`.
+- **Git identity:** All six descriptors declare `com.docker.sandbox/git-identity@1` (`optional: true`): sbx adopts `user.name`/`user.email` from the host Git config as global Git defaults (only these two values, the source is not exposed into the sandbox; repo-local config takes precedence; cloud skipped). No `~/.gitconfig` mount, no identity in the kit.
+- **Not enforceable via hook:** User approval (rule 3) and diff review (rule 1) remain manual obligations.
 
-### Feature Branch mit GitHub-Issue (Zusatzregel)
+### Feature branch with GitHub issue (additional rule)
 
-Gehört zu einem Feature Branch ein GitHub-Issue, gilt zusätzlich:
+If a GitHub issue belongs to a feature branch, the following additionally applies:
 
-- **Namenskonvention:** `feature/<issue-nummer>-<kurzer-text>` — Issue-Nummer direkt nach `feature/`, danach ein
-  Dash, danach ein kurzer Text mit **maximal 4 Wörtern** (z. B. `feature/66-github-packages-maven`).
-- **Verdrahtung:** Der Branch wird im Issue verlinkt (Feld „Development"/Linked Branches). Am saubersten legt man
-  den Branch **direkt über die GitHub-GraphQL-Mutation `createLinkedBranch`** an (`issueId` + `oid` = Base-SHA +
-  `name`) — sie erstellt und verlinkt den Branch in einem Schritt. Alternativ `gh issue develop <nummer> --name <branch>`.
-  **Nicht** vorher per REST/Git anlegen: `createLinkedBranch` verknüpft nur frisch angelegte Branches, sonst
-  schlägt die Verknüpfung fehl (`linkedBranch: null`).
+- **Naming convention:** `feature/<issue-number>-<short-text>` — issue number directly after `feature/`, then a
+  dash, then a short text with **at most 4 words** (e.g. `feature/66-github-packages-maven`).
+- **Wiring:** The branch is linked in the issue (field "Development"/Linked Branches). The cleanest way is to create
+  the branch **directly via the GitHub GraphQL mutation `createLinkedBranch`** (`issueId` + `oid` = base SHA +
+  `name`) — it creates and links the branch in one step. Alternatively `gh issue develop <number> --name <branch>`.
+  **Do not** create it beforehand via REST/Git: `createLinkedBranch` only links freshly created branches, otherwise
+  linking fails (`linkedBranch: null`).
 
-## GitHub Actions: `action_required` — Build manuell freigeben (Pflicht)
+## GitHub Actions: `action_required` — manually approve the build (mandatory)
 
-Endet ein CI-Lauf nach Push/PR mit **`action_required`** (typisch: kein Job gestartet, PR-Status
-„Expected — Waiting" bzw. `BLOCKED`), liegt das in der Regel an der **manuellen Freigabepflicht für
-geänderte Pipelines** (`.github/workflows/*.yml` wurde im Branch/PR geändert). Den **Entwickler
-darauf hinweisen, den Build im GitHub-UI manuell freizugeben** (Actions-Tab → Run → „Review" /
-Approve) und die Freigabe abwarten. **Keine Workarounds** zur Umgehung der Freigabe: kein
-Close/Reopen des PRs, kein Rerun über die API, kein Force-Push/Empty-Commit.
+If a CI run ends after a push/PR with **`action_required`** (typically: no job started, PR status
+"Expected — Waiting" or `BLOCKED`), this is usually due to the **manual approval requirement for changed pipelines**
+(`.github/workflows/*.yml` was changed in the branch/PR). **Point the developer to manually approve the build in the GitHub UI**
+(Actions tab → Run → "Review" / Approve) and wait for approval. **No workarounds** to bypass approval: no
+close/reopen of the PR, no rerun via the API, no force-push/empty commit.

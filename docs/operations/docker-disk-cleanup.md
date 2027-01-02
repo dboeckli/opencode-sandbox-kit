@@ -1,102 +1,102 @@
-# Docker Desktop: Platz freigeben (WSL2-VHDX kompaktieren)
+# Docker Desktop: Free up space (compact WSL2 VHDX)
 
-> Windows-Host, Docker Desktop mit WSL2-Backend. `docker image rm` allein gibt auf `C:` oft
-> nichts frei: geteilte Layer bleiben, der BuildKit-Cache wird nicht angefasst, und die
-> WSL2-VHDX (`docker_data.vhdx`/`ext4.vhdx`) schrumpft nicht automatisch.
+> Windows host, Docker Desktop with WSL2 backend. `docker image rm` alone often frees
+> nothing on `C:`: shared layers remain, the BuildKit cache is not touched, and the
+> WSL2 VHDX (`docker_data.vhdx`/`ext4.vhdx`) does not shrink automatically.
 
-## 1. Im Docker-VM aufräumen (PowerShell)
+## 1. Clean up in the Docker VM (PowerShell)
 
-Für die Kit-Images gibt es ein fertiges Script, das die Alt-Builder entfernt und den Cache
-**je aktivem Builder** prunt:
+For the kit images there is a ready-made script that removes the old builders and prunes the cache
+**per active builder**:
 
-Nur anzeigen, was passieren würde (Dry-Run):
+Only show what would happen (dry run):
 
 ```powershell
 .\local-test\docker-buildx-cleanup.cmd --dry-run
 ```
 
-Ausführen:
+Run:
 
 ```powershell
 .\local-test\docker-buildx-cleanup.cmd
 ```
 
-Alternativ direkt mit Python (läuft im aktuellen Fenster):
+Alternatively directly with Python (runs in the current window):
 
 ```powershell
 python .\local-test\docker-buildx-cleanup.py
 ```
 
-Es entfernt die alten pre-v3-Builder `sbx-opencode`/`sbx-claude` sowie die früheren
-per-Kit-Builder (`sbx-opencode-v3`, `sbx-claude-v3`, `sbx-mammouth`, `sbx-pi`, `sbx-vibe`)
-inkl. Cache-Volume und prunt den gemeinsamen Builder `sbx-kits`. Die Ausgabe wird zusätzlich
-nach `target/docker-buildx-cleanup.log` geschrieben.
+It removes the old pre-v3 builders `sbx-opencode`/`sbx-claude` as well as the earlier
+per-kit builders (`sbx-opencode-v3`, `sbx-claude-v3`, `sbx-mammouth`, `sbx-pi`, `sbx-vibe`)
+incl. cache volume and prunes the shared builder `sbx-kits`. The output is additionally
+written to `target/docker-buildx-cleanup.log`.
 
-> Manueller Weg (ohne Script): siehe [Manueller Weg (Alternative)](#manueller-weg-alternative) am Ende.
+> Manual route (without script): see [Manual route (Alternative)](#manual-route-alternative) at the end.
 
-## 1a. RAM freigeben (Builder idle stoppen/entfernen)
+## 1a. Free up RAM (stop/remove idle builder)
 
-Der gemeinsame `docker-container`-Builder `sbx-kits` hält einen laufenden BuildKit-Container in
-der Docker-Desktop-VM und belegt auch dann RAM, wenn gerade nicht gebaut wird. Verbrauch messen:
+The shared `docker-container` builder `sbx-kits` keeps a running BuildKit container in
+the Docker Desktop VM and consumes RAM even when nothing is being built. Measure usage:
 
 ```powershell
 docker stats --no-stream
 ```
 
-Builder stoppen (Cache/Config bleibt, startet beim nächsten Build wieder):
+Stop the builder (cache/config remains, starts again on the next build):
 
 ```powershell
 .\local-test\docker-buildx-cleanup.cmd --stop-active
 ```
 
-Builder entfernen (gibt zusätzlich das Cache-Volume frei; die Build-Skripte legen sie beim
-nächsten `build-and-publish-*`-Lauf neu an):
+Remove the builder (also frees the cache volume; the build scripts recreate it on the
+next `build-and-publish-*` run):
 
 ```powershell
 .\local-test\docker-buildx-cleanup.cmd --remove-active
 ```
 
-> Nach `--remove-active` ist **kein** `docker-container`-Builder mehr ausgewählt; ein direktes
-> `sbx run ./<kit>/` scheitert dann mit „OCI exporter is not supported for the docker driver".
-> Gemeinsamen Builder neu anlegen und selektieren:
+> After `--remove-active`, **no** `docker-container` builder is selected anymore; a direct
+> `sbx run ./<kit>/` then fails with "OCI exporter is not supported for the docker driver".
+> Recreate and select the shared builder:
 >
 > ```powershell
 > docker buildx create --name sbx-kits --driver docker-container --use --bootstrap
 > docker buildx ls
 > ```
 >
-> Erwartet: `sbx-kits*` mit Driver `docker-container` und Status `running`.
+> Expected: `sbx-kits*` with driver `docker-container` and status `running`.
 
-`--stop-active` und `--remove-active` schließen sich gegenseitig aus. `--remove-active`
-überspringt das Prunen, da der Cache ohnehin gelöscht wird. Die gebauten Images (z. B.
-`:local`) bleiben in beiden Fällen erhalten.
+`--stop-active` and `--remove-active` are mutually exclusive. `--remove-active`
+skips pruning since the cache is deleted anyway. The built images (e.g.
+`:local`) are preserved in both cases.
 
-> Wichtig für die Sandbox-Größe: `sbx` setzt `--memory` ohne eigene Angabe auf **50 % des
-> Host-RAM pro Sandbox** — beim `sbx run` explizit `-m <z. B. 6g>` setzen.
+> Important for sandbox size: `sbx` sets `--memory` to **50 % of
+> host RAM per sandbox** unless specified — pass `-m <e.g. 6g>` explicitly on `sbx run`.
 
-## 2. VHDX-Dateien finden
+## 2. Find VHDX files
 
-Per `cmd`:
+Via `cmd`:
 
 ```powershell
 cmd /c "dir /s /b %LOCALAPPDATA%\Docker\*.vhdx"
 ```
 
-Oder per PowerShell (inkl. Größe):
+Or via PowerShell (including size):
 
 ```powershell
 Get-ChildItem "$env:LOCALAPPDATA\Docker" -Recurse -Filter *.vhdx |
   Select-Object FullName, @{n='GB';e={[math]::Round($_.Length/1GB,2)}}
 ```
 
-Auf diesem Host gefunden (`C:\Users\dboec`):
+Found on this host (`C:\Users\dboec`):
 
-| Datei | Inhalt |
-|-------|--------|
-| `...\Docker\wsl\disk\docker_data.vhdx` | **Images / Container / Volumes** (der große Brocken) |
-| `...\Docker\wsl\main\ext4.vhdx` | Docker-Desktop-Systemdisk (kleiner) |
+| File | Content |
+|------|---------|
+| `...\Docker\wsl\disk\docker_data.vhdx` | **Images / containers / volumes** (the big chunk) |
+| `...\Docker\wsl\main\ext4.vhdx` | Docker Desktop system disk (smaller) |
 
-Registry-Variante (falls die Pfade mal anders liegen):
+Registry variant (in case the paths are different):
 
 ```powershell
 Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss | ForEach-Object {
@@ -109,38 +109,38 @@ Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss | ForEach-Obj
 }
 ```
 
-- Neuere Docker-Desktop-Versionen: `...\Docker\wsl\disk\docker_data.vhdx`
-- Ältere (`docker-desktop-data`): `...\Docker\wsl\data\ext4.vhdx`
+- Newer Docker Desktop versions: `...\Docker\wsl\disk\docker_data.vhdx`
+- Older (`docker-desktop-data`): `...\Docker\wsl\data\ext4.vhdx`
 
-## 3. TRIM ausführen, Docker Desktop beenden, WSL stoppen
+## 3. Run TRIM, quit Docker Desktop, stop WSL
 
-Vor dem Compacten müssen die freigegebenen Blöcke im Gast-Dateisystem **getrimmt** werden.
-Sonst erkennt `compact vdisk` sie nicht als frei an und das VHDX schrumpft nur teilweise
-(beobachtet nach dem Cache-Pruning: 132 GB → 106 GB statt → 15 GB):
+Before compacting, the freed blocks in the guest filesystem must be **trimmed**.
+Otherwise `compact vdisk` does not recognize them as free and the VHDX only shrinks partially
+(observed after cache pruning: 132 GB → 106 GB instead of → 15 GB):
 
 ```powershell
 wsl -d docker-desktop -e sh -c "fstrim -av"
 ```
 
-Danach **Docker Desktop vollständig beenden** (Tray-Icon → "Quit Docker Desktop"; nicht nur
-das Fenster schließen) und die WSL2-Distros stoppen:
+Then **completely quit Docker Desktop** (tray icon → "Quit Docker Desktop"; not just
+close the window) and stop the WSL2 distros:
 
 ```powershell
 wsl --shutdown
 ```
 
-> `wsl --shutdown` beendet nur die WSL2-Distros (`docker-desktop`, `Ubuntu`, …). Die
-> Agent-Sandbox läuft als eigene MicroVM (sbx/`sandboxd`) und wird davon **nicht** beendet —
-> dafür `sbx stop <name>` bzw. `sbx rm <name>` verwenden.
+> `wsl --shutdown` only stops the WSL2 distros (`docker-desktop`, `Ubuntu`, …). The
+> agent sandbox runs as its own microVM (sbx/`sandboxd`) and is **not** stopped by it —
+> use `sbx stop <name>` or `sbx rm <name>` for that.
 >
-> **Wichtig:** Docker Desktop **muss** für das Compact vollständig beendet sein. `wsl --shutdown`
-> allein reicht nicht, solange der Docker-Desktop-Dienst die Distro wieder startet; sonst ist die
-> VHDX gesperrt und `compact vdisk` bringt nichts (oder schlägt fehl).
+> **Important:** Docker Desktop **must** be fully quit for the compaction. `wsl --shutdown`
+> alone is not enough as long as the Docker Desktop service restarts the distro; otherwise the
+> VHDX is locked and `compact vdisk` does nothing (or fails).
 
-## 4. VHDX kompaktieren (diskpart, als Administrator)
+## 4. Compact VHDX (diskpart, as administrator)
 
-Voraussetzungen aus Schritt 3 müssen erfüllt sein (TRIM gelaufen, Docker Desktop vollständig
-beendet, `wsl --shutdown`). Dann den **Daten-Disk** (Images/Container/Volumes) kompaktieren:
+Prerequisites from step 3 must be met (TRIM run, Docker Desktop completely
+quit, `wsl --shutdown`). Then compact the **data disk** (images/containers/volumes):
 
 ```text
 diskpart
@@ -151,95 +151,95 @@ DISKPART> detach vdisk
 DISKPART> exit
 ```
 
-`compact vdisk` dauert je nach Größe einige Minuten.
+`compact vdisk` takes a few minutes depending on size.
 
-Optional auch die Systemdisk (`...\Docker\wsl\main\ext4.vhdx`) — gleiche Sequenz mit dem jeweiligen Pfad.
+Optionally also the system disk (`...\Docker\wsl\main\ext4.vhdx`) — same sequence with the respective path.
 
-## 5. Prüfen / Docker starten
+## 5. Verify / start Docker
 
 ```powershell
 (Get-Item "<vhd-pfad>").Length / 1GB
 Get-PSDrive C | Select-Object @{n='C_FreeGB';e={[math]::Round($_.Free/1GB,2)}}
 ```
 
-Danach Docker Desktop wieder starten. Nach korrektem TRIM + Compact fällt das VHDX auf die
-tatsächliche Docker-Belegung (hier ~15 GB statt 132 GB); ohne TRIM bleibt es bei einem Großteil
-der alten Größe stehen.
+Then start Docker Desktop again. After correct TRIM + compact, the VHDX drops to the
+actual Docker usage (here ~15 GB instead of 132 GB); without TRIM it stays at a large part
+of the old size.
 
-## Alternativen
+## Alternatives
 
-- `Optimize-VHD -Path "<vhd>" -Mode Full` — nur mit aktivem Hyper-V-Feature; VHDX darf vorher nicht attached sein.
-- `wsl --manage docker-desktop --set-sparse true` — aktiviert ein Sparse-VHD, sodass künftige
-  Freigaben automatisch an `C:` zurückgegeben werden (kein manuelles Compact mehr). Für bereits
-  belegten, nicht getrimmten Platz ist trotzdem einmalig TRIM + Compact (Schritt 3/4) nötig.
-- Docker Desktop → Troubleshoot → „Clean / Purge data" (destruktiv: löscht Images/Container/Volumes).
+- `Optimize-VHD -Path "<vhd>" -Mode Full` — only with active Hyper-V feature; the VHDX must not be attached beforehand.
+- `wsl --manage docker-desktop --set-sparse true` — enables a sparse VHD so that future
+  frees are returned to `C:` automatically (no manual compact anymore). For already
+  occupied, untrimmed space, a one-time TRIM + compact (step 3/4) is still needed.
+- Docker Desktop → Troubleshoot → "Clean / Purge data" (destructive: deletes images/containers/volumes).
 
-## Manueller Weg (Alternative)
+## Manual route (Alternative)
 
-Verbrauch und freigegebenen Platz anzeigen:
+Show usage and freed space:
 
 ```powershell
 docker system df -v
 ```
 
-Gestoppte Container entfernen:
+Remove stopped containers:
 
 ```powershell
 docker container prune
 ```
 
-Ungenutzte Volumes entfernen:
+Remove unused volumes:
 
 ```powershell
 docker volume prune
 ```
 
-BuildKit-Cache je Builder messen (ohne `--builder` = aktueller Builder):
+Measure BuildKit cache per builder (without `--builder` = current builder):
 
 ```powershell
 docker buildx du
 ```
 
-Cache des Builders leeren:
+Clear the builder's cache:
 
 ```powershell
 docker buildx prune --builder sbx-kits -af
 ```
 
-Ungenutzten Alt-Builder `sbx-opencode` inkl. Cache-Volume entfernen (pre-v3):
+Remove unused old builder `sbx-opencode` incl. cache volume (pre-v3):
 
 ```powershell
 docker buildx rm sbx-opencode
 ```
 
-Ungenutzten Alt-Builder `sbx-claude` inkl. Cache-Volume entfernen (pre-v3):
+Remove unused old builder `sbx-claude` incl. cache volume (pre-v3):
 
 ```powershell
 docker buildx rm sbx-claude
 ```
 
-> **Wichtig:** `docker buildx prune -af` ohne `--builder` prunt nur den **aktuellen** Builder,
-> `docker builder prune -af` nur den `default`-Builder. Alle Kits bauen mit dem gemeinsamen
-> Builder `sbx-kits` (`BUILDER` in `local-test/build-and-publish-*-image.py`), daher diesen
-> explizit prunen:
+> **Important:** `docker buildx prune -af` without `--builder` only prunes the **current** builder,
+> `docker builder prune -af` only the `default` builder. All kits build with the shared
+> builder `sbx-kits` (`BUILDER` in `local-test/build-and-publish-*-image.py`), so prune this one
+> explicitly:
 >
 > ```powershell
 > docker buildx prune --builder sbx-kits -af
 > ```
 >
-> `buildx prune` löscht nur Cache/Layer — **keine** Images und **keine** Builder. `buildx rm`
-> entfernt Builder + Cache-Volume, die gebauten Images (z. B. `:local`) bleiben erhalten.
+> `buildx prune` only deletes cache/layers — **no** images and **no** builders. `buildx rm`
+> removes builder + cache volume, the built images (e.g. `:local`) are preserved.
 
-Alte Timestamp-Tags der Kit-Images (nur Images **ohne** `:local` geben dabei Platz frei; ein
-zusätzlicher Tag auf einem `:local`-Image wird nur entfernt).
+Old timestamp tags of the kit images (only images **without** `:local` free up space; an
+additional tag on a `:local` image is only removed).
 
-Alte Timestamp-Tags auflisten:
+List old timestamp tags:
 
 ```powershell
 docker images --format "{{.Repository}}:{{.Tag}}" | Select-String 'sbx-.*\.\d{14}$'
 ```
 
-Dann gezielt entfernen (`<repo>`/`<tag>` ersetzen):
+Then remove specifically (replace `<repo>`/`<tag>`):
 
 ```powershell
 docker rmi <repo>:<tag>

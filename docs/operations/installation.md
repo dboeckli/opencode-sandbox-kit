@@ -1,196 +1,195 @@
 # Installation
 
 
-Setup für das opencode-sandbox-kit (OpenCode / OpenCode 2 / Claude Code / Mammouth Code / Mistral Vibe / Pi in Docker-Sandboxes).
+Setup for the opencode-sandbox-kit (OpenCode / OpenCode 2 / Claude Code / Mammouth Code / Mistral Vibe / Pi in Docker sandboxes).
 Related docs: [prerequisites.md](prerequisites.md), [auth-secrets.md](auth-secrets.md), [development.md](development.md), [testing.md](testing.md).
 
-## 1. Voraussetzungen (Windows-Host)
+## 1. Prerequisites (Windows host)
 
-| Voraussetzung | Beschreibung | Benötigt für |
+| Prerequisite | Description | Required for |
 |---------------|--------------|--------------|
-| **Docker Desktop** (Windows) | Laufender Docker Daemon — nativ **oder** Ubuntu-WSL-Setup (Laufzeitumgebung: **Ubuntu 26.04**) | Sandbox-Ausführung |
-| **`sbx` CLI** | Docker Sandbox CLI, `sbx` im PATH — Installation: <https://docs.docker.com/sandboxes-cli/install/> | Sandbox erstellen / verwalten |
-| **KVM-Zugriff (WSL2)** | Zugriff auf `/dev/kvm` für die MicroVM (nerdbox) | Sandbox-VM starten |
-| **IntelliJ IDEA** | MCP-Server (2025.2+ integriert) auf `127.0.0.1:64615` (Port 64615 seit IDEA 2026.2.2, davor 64342) + Firewall-Freigabe Port 64615 | IntelliJ MCP (optional) |
-| **API-Keys / Secrets** | globale Secrets, vom Proxy verwaltet — liegen nie im Sandbox-Filesystem | je nach Agent (siehe Abschnitt 5) |
+| **Docker Desktop** (Windows) | Running Docker daemon — natively **or** Ubuntu WSL setup (runtime environment: **Ubuntu 26.04**) | Sandbox execution |
+| **`sbx` CLI** | Docker Sandbox CLI, `sbx` in PATH — installation: <https://docs.docker.com/sandboxes-cli/install/> | Create / manage sandboxes |
+| **KVM access (WSL2)** | Access to `/dev/kvm` for the microVM (nerdbox) | Start sandbox VM |
+| **IntelliJ IDEA** | MCP server (integrated since 2025.2) on `127.0.0.1:64615` (port 64615 since IDEA 2026.2.2, previously 64342) + firewall allowance for port 64615 | IntelliJ MCP (optional) |
+| **API keys / secrets** | Global secrets managed by the proxy — never stored in the sandbox filesystem | Depending on the agent (see section 5) |
 
-> **WSL als Alternative:** Standard ist Windows PowerShell + Docker Desktop. Das Kit läuft aber auch aus einem
-> **Ubuntu-WSL-Setup** heraus (Laufzeitumgebung dort: **Ubuntu 26.04**). `sbx run` / `sbx exec`
-> und die IntelliJ-MCP-Anbindung über den sbx MCP Gateway funktionieren dort genauso — inkl.
-> Secret-Injection (gh/ctx7) und Network-Allow-List.
+> **WSL as an alternative:** The default is Windows PowerShell + Docker Desktop. However, the kit also runs from an
+> **Ubuntu WSL setup** (runtime environment there: **Ubuntu 26.04**). `sbx run` / `sbx exec`
+> and the IntelliJ MCP integration via the sbx MCP Gateway work there the same way — including
+> secret injection (gh/ctx7) and network allow list.
 
-### `sbx` CLI aktualisieren (winget)
+### Updating the `sbx` CLI (winget)
 
-Die sbx-Version ist im Repo gepinnt (`.github/workflows/validate.yml` → `SBX_VERSION`, via Renovate).
-Auf dem Windows-Host aktualisieren:
+The sbx version is pinned in the repo (`.github/workflows/validate.yml` → `SBX_VERSION`, via Renovate).
+To update on the Windows host:
 
 ```powershell
-winget list Docker.sbx            # installierte Version prüfen
-winget upgrade Docker.sbx         # Upgrade auf die neueste Version
-winget upgrade -h Docker.sbx      # silent (ohne UI)
+winget list Docker.sbx            # check installed version
+winget upgrade Docker.sbx         # upgrade to the latest version
+winget upgrade -h Docker.sbx      # silent (no UI)
 ```
 
-Falls `winget upgrade` nichts findet (Paket nicht als updatebar gelistet):
+If `winget upgrade` finds nothing (package not listed as updatable):
 
 ```powershell
 winget install --id Docker.sbx -e --accept-source-agreements
 ```
 
-Danach eine neue Shell öffnen und `sbx version` prüfen. `local-test-kits.py --validate-only` warnt, wenn die
-installierte sbx älter als der Repo-Pin ist; bei einem Versionssprung zusätzlich `sbx-cli.md` neu erzeugen:
+Then open a new shell and check `sbx version`. `local-test-kits.py --validate-only` warns if the
+installed sbx is older than the repo pin; after a version jump also regenerate `sbx-cli.md`:
 `python local-test/regenerate-sbx-doc.py v<version>`.
 
-### Clipboard (Kopieren/Einfügen)
+### Clipboard (copy/paste)
 
-Sandbox → Host-**Textkopie** ist seit sbx **v0.51** opt-in (`clipboard.textCopy`, Default `false`). Ohne Opt-in
-liefert der von `sbx` injizierte `wl-copy`-Shim HTTP 403 — Pi meldet dann irreführend
-`Clipboard unavailable: install 'wl-clipboard' ('wl-copy') or check Wayland access`, OpenCode kopiert (ohne
-OSC-52-fähiges Terminal) ebenfalls nicht. Text-**Paste** (Host → Sandbox) braucht keine Einstellung.
+Sandbox → host **text copy** is opt-in since sbx **v0.51** (`clipboard.textCopy`, default `false`). Without opt-in,
+the `wl-copy` shim injected by `sbx` returns HTTP 403 — Pi then misleadingly reports
+`Clipboard unavailable: install 'wl-clipboard' ('wl-copy') or check Wayland access`, and OpenCode also does not copy (without an OSC-52-capable terminal). Text **paste** (host → sandbox) needs no setting.
 
 ```powershell
-sbx settings set clipboard.textCopy true      # Sandbox → Host-Clipboard
-sbx settings set clipboard.imagePaste true    # optional: Bilder/Screenshots per Ctrl+V
+sbx settings set clipboard.textCopy true      # Sandbox → host clipboard
+sbx settings set clipboard.imagePaste true    # optional: images/screenshots via Ctrl+V
 ```
 
-Gilt sofort für laufende Sandboxes (kein Recreate). Verifikation: `sbx settings get clipboard.textCopy` → `true`,
-in der Sandbox `printf test | wl-copy` → Exit 0. Details: [`docs/operations/troubleshooting.md`](troubleshooting.md).
+Applies immediately to running sandboxes (no recreate). Verification: `sbx settings get clipboard.textCopy` → `true`,
+in the sandbox `printf test | wl-copy` → exit 0. Details: [`docs/operations/troubleshooting.md`](troubleshooting.md).
 
-## 2. Docker Desktop konfigurieren
+## 2. Configure Docker Desktop
 
-> **Docker CLI in der Sandbox:** Das Kit installiert die Docker CLI (statisches Binary). Jede Sandbox hat einen
-> **isolierten Docker Daemon** im eigenen MicroVM (nerdbox) — kein Host-Socket-Mount nötig, Docker-Befehle
-> funktionieren direkt. Der Docker Socket kann nur beim **Erstellen** der Sandbox gemountet werden, nicht nachträglich.
+> **Docker CLI in the sandbox:** The kit installs the Docker CLI (static binary). Every sandbox has an
+> **isolated Docker daemon** in its own microVM (nerdbox) — no host socket mount needed, Docker commands
+> work directly. The Docker socket can only be mounted when **creating** the sandbox, not afterwards.
 
-1. **Host-Docker-Zugriff** (optional) über einen **lokalen Docker-MCP-Server** — kein offener `2375`-Port:
-   `uvx` installieren und den Server host-seitig registrieren
-   (`sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==<pin>,mcp-server-docker"`), dann Sandbox mit `--static-mcp idea,k8s,docker`.
+1. **Host Docker access** (optional) via a **local Docker MCP server** — no open `2375` port:
+   install `uvx` and register the server on the host
+   (`sbx mcp add docker --command (Get-Command uvx).Source --args "--from,mcp-server-docker-dboeckli==<pin>,mcp-server-docker"`), then start the sandbox with `--static-mcp idea,k8s,docker`.
    Details: [`docs/operations/mcp/docker-mcp-server.md`](mcp/docker-mcp-server.md) (Issue
-   #165). Ohne diesen Schritt hat die Sandbox nur
-   ihren **isolierten Docker-Daemon** (eigene MicroVM) — Host-Container sind dann nicht sichtbar.
-2. **Kubernetes** (optional): Docker Desktop → **Settings → Kubernetes → "Enable Kubernetes"**. Zugriff aus der
-   Sandbox über den host-seitigen Kubernetes-MCP-Server (`docs/operations/mcp/kubernetes-mcp-server.md`, Issue
-   #40) — `sbx mcp add k8s …`, dann
-   `--static-mcp idea,k8s,docker`. **Kein** kubeconfig-Mount und **kein** offener `2375`-Port mehr nötig.
+   #165). Without this step, the sandbox only has
+   its **isolated Docker daemon** (own microVM) — host containers are then not visible.
+2. **Kubernetes** (optional): Docker Desktop → **Settings → Kubernetes → "Enable Kubernetes"**. Access from the
+   sandbox via the host-side Kubernetes MCP server (`docs/operations/mcp/kubernetes-mcp-server.md`, Issue
+   #40) — `sbx mcp add k8s …`, then
+   `--static-mcp idea,k8s,docker`. **No** kubeconfig mount and **no** open `2375` port needed anymore.
 
-## 3. IntelliJ MCP Server aktivieren und Gateway-Registrierung
+## 3. Enable the IntelliJ MCP server and register the gateway
 
-Damit der Agent die IntelliJ-MCP-Tools nutzen kann, muss auf dem Windows-Host die IDE als
-MCP-Server laufen:
+For the agent to use the IntelliJ MCP tools, the IDE must run as an
+MCP server on the Windows host:
 
-1. **IntelliJ IDEA 2025.2 oder neuer** installieren — seit 2025.2 ist ein MCP-Server in der IDE integriert
-   (Version 2026.2.1 bietet Streamable HTTP unter `/stream` und klassisches SSE unter `/sse`).
-2. **MCP Server Plugin aktivieren**: Das Plugin ist gebündelt und standardmäßig aktiviert. Falls
-   die IntelliJ-MCP-Tools nicht verfügbar sind, den Plugin-Status unter **Settings → Plugins** prüfen
-   (`MCP Server` muss aktiviert sein).
-3. **Aktuellen MCP-Port ermitteln** — der Port ist **nicht fest** und kann sich bei jedem Start/Update
-   ändern (jetzt beobachtet: `64615`, davor `64342`). Den tatsächlich verwendeten Port zeigt die IDE unter
-   **Settings → Tools → MCP Server** → Client-Config „Copy Config" (Stream-URL
-   `http://127.0.0.1:<port>/stream`). Optional auf dem Host gegenprüfen, welcher Port wirklich lauscht:
+1. Install **IntelliJ IDEA 2025.2 or newer** — since 2025.2, an MCP server is integrated in the IDE
+   (version 2026.2.1 offers Streamable HTTP under `/stream` and classic SSE under `/sse`).
+2. **Enable the MCP Server plugin**: The plugin is bundled and enabled by default. If
+   the IntelliJ MCP tools are unavailable, check the plugin status under **Settings → Plugins**
+   (`MCP Server` must be enabled).
+3. **Determine the current MCP port** — the port is **not fixed** and can change on every start/update
+   (observed so far: `64615`, previously `64342`). The IDE shows the port actually in use under
+   **Settings → Tools → MCP Server** → client config "Copy Config" (stream URL
+   `http://127.0.0.1:<port>/stream`). Optionally verify on the host which port is actually listening:
    ```powershell
    Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -ge 64000 } | Select-Object LocalPort,OwningProcess | Sort-Object LocalPort
    ```
-   Erwartet: `64615` mit `OwningProcess` = PID der laufenden `idea64`. Kommt nach einem Neustart von
-   IDEA/Rechner ein anderer Port, `<port>` unten entsprechend anpassen.
-4. **Port `<port>` (aktuell 64615) in der Windows-Firewall freigeben** (nötig für den Zugriff vom Host-Gateway aus).
-5. **Router-only Mode für nicht-ACP-Clients deaktivieren** (Issue #95): Der IntelliJ-MCP-Server kann Tools
-    unter **Settings → Tools → MCP Server** als *Router-only* markieren. Ist der **Router-only Mode** auf
-    **„All agents"** gestellt, versteckt der Server alle markierten Tools vor dem sbx MCP Gateway — der Agent
-    sieht dann **keine** `mcp-gateway_*`-Tools (nur die Gateway-Meta-Tools `code-mode`/`execute_tool`/`mcp-exec`).
-    Fix: Die Auswahl auf **„ACP agents only"** stellen (Router-only gilt dann nur für ACP-native Agenten, der
-    sbx-Gateway-Client erhält die Tools direkt). Nach der Umstellung die Sandbox **neu erzeugen**, damit der
-    Gateway eine frische Verbindung aufbaut (siehe Schritt 3 unten). Verifikation: `tools/list` in der Sandbox
-    enthält dann `git_status`, `search_symbol`, `get_symbol_info`, … direkt.
+   Expected: `64615` with `OwningProcess` = PID of the running `idea64`. If a different port appears after restarting
+   IDEA/machine, adjust `<port>` below accordingly.
+4. **Allow port `<port>` (currently 64615) in the Windows firewall** (required for access from the host gateway).
+5. **Disable Router-only mode for non-ACP clients** (Issue #95): The IntelliJ MCP server can mark tools
+    as *router-only* under **Settings → Tools → MCP Server**. If **Router-only mode** is set to
+    **"All agents"**, the server hides all marked tools from the sbx MCP Gateway — the agent
+    then sees **no** `mcp-gateway_*` tools (only the gateway meta tools `code-mode`/`execute_tool`/`mcp-exec`).
+    Fix: set the selection to **"ACP agents only"** (router-only then applies only to ACP-native agents; the
+    sbx gateway client receives the tools directly). After changing this, **recreate** the sandbox so the
+    gateway establishes a fresh connection (see step 3 below). Verification: `tools/list` in the sandbox
+    then directly contains `git_status`, `search_symbol`, `get_symbol_info`, ….
 
-**Gateway-Registrierung (Issue #57, dokumentierter Weg):** Das Kit konfiguriert IntelliJ MCP **nicht** mehr
-direkt in den Agent-Configs. Stattdessen wird der Server einmalig auf dem Host registriert und über den
-**sbx MCP Gateway** in die Sandbox geliefert:
+**Gateway registration (Issue #57, documented approach):** The kit no longer configures IntelliJ MCP **directly**
+in the agent configs. Instead, the server is registered once on the host and delivered into the sandbox via the
+**sbx MCP Gateway**:
 
 ```powershell
-# 0. Vorher Schritt 3 ausführen: aktuellen Port ermitteln (Settings → Tools → MCP Server).
-# 1. Registrieren (Endpoint /stream = Streamable HTTP; --skip-ssrf-check, da Loopback-Host; <port> = ermittelter Port)
-sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check   # aktuell: http://localhost:64615/stream
+# 0. Run step 3 first: determine the current port (Settings → Tools → MCP Server).
+# 1. Register (endpoint /stream = Streamable HTTP; --skip-ssrf-check because loopback host; <port> = determined port)
+sbx mcp add idea --url http://localhost:<port>/stream --skip-ssrf-check   # currently: http://localhost:64615/stream
 
-# 2. Verifikation (Port muss dem in Schritt 3 ermittelten entsprechen)
-sbx mcp ls          # erwartet: idea   remote   ✓ ready
-sbx mcp inspect idea # erwartet: URL http://localhost:<port>/stream, Transport: streamable-http
+# 2. Verification (port must match the one determined in step 3)
+sbx mcp ls          # expected: idea   remote   ✓ ready
+sbx mcp inspect idea # expected: URL http://localhost:<port>/stream, Transport: streamable-http
 
-# 3. Sandbox mit --static-mcp idea erzeugen (oder nachträglich sbx mcp load idea --sandbox <name>)
+# 3. Create sandbox with --static-mcp idea (or afterwards sbx mcp load idea --sandbox <name>)
 sbx run ./opencode-v3-agent/ `
     --skills=off `
     --static-mcp idea
 ```
 
-> Für **OpenCode 2** analog `sbx run ./opencode2-v3-agent/ ...` bzw.
-> `sbx run docker.io/domboeckli/sbx-opencode2:latest ...` (eigene Image-Linie, Issue #266).
+> For **OpenCode 2**, similarly `sbx run ./opencode2-v3-agent/ ...` or
+> `sbx run docker.io/domboeckli/sbx-opencode2:latest ...` (separate image line, Issue #266).
 
-> **Warum nicht `/sse`?** Der sbx MCP Gateway spricht bei Remote-Servern Streamable HTTP (POST `initialize`).
-> `/sse` ist klassisches SSE → `Method Not Allowed` (405). Der IntelliJ-Server bietet beide Transporte;
-> für den Gateway ist `/stream` der richtige Endpoint.
+> **Why not `/sse`?** For remote servers, the sbx MCP Gateway speaks Streamable HTTP (POST `initialize`).
+> `/sse` is classic SSE → `Method Not Allowed` (405). The IntelliJ server offers both transports;
+> for the gateway, `/stream` is the correct endpoint.
 
-> Optional (z. B. für weitere MCP-Server im Kit): unter **Settings → Tools → MCP Server** die SSE-URL
-> `http://127.0.0.1:64615/sse` als Server registrieren. Für die Kit-Nutzung ist das nicht nötig.
+> Optional (e.g. for additional MCP servers in the kit): under **Settings → Tools → MCP Server**, register the SSE URL
+> `http://127.0.0.1:64615/sse` as a server. This is not necessary for kit usage.
 
-> **Port ist dynamisch — kann sich bei JEDEM Start ändern (IDEA 2026.2.x):** Der MCP-Server wählt seinen Port
-> beim Start **dynamisch** (JetBrains-Statement in YouTrack IJPL-248682). D. h. nach einem Update **oder einem
-> Neustart von IDEA/Rechner** kann ein anderer Port aktiv sein — die Verbindung bricht dann (wieder) ab. Vor jeder
-> Nutzung gilt deshalb: **Schritt 3 ausführen** (Port in *Settings → Tools → MCP Server* verifizieren), dann
-> Registration (`<port>`) und ggf. Sandbox-Allowlist anpassen. `64342` (davor) und `64615` (2026.2.2) sind nur
-> beobachtete Werte. Dauerlösung = offener Feature-Request **IJPL-207839** (konfigurierbarer Port) — beobachten.
-> Details + Analyse: `docs/operations/mcp/intellij-mcp-port.md`.
+> **Port is dynamic — can change on EVERY start (IDEA 2026.2.x):** The MCP server chooses its port
+> **dynamically** at start (JetBrains statement in YouTrack IJPL-248682). This means after an update **or a
+> restart of IDEA/machine** a different port may be active — the connection then breaks (again). Before every
+> use, therefore: **run step 3** (verify the port in *Settings → Tools → MCP Server*), then
+> adjust the registration (`<port>`) and, if necessary, the sandbox allow list. `64342` (previously) and `64615` (2026.2.2) are only
+> observed values. Permanent solution = open feature request **IJPL-207839** (configurable port) — monitor it.
+> Details + analysis: `docs/operations/mcp/intellij-mcp-port.md`.
 
-### IntelliJ MCP Zugriff einschränken (kanonisch: `permissions.yaml`)
+### Restrict IntelliJ MCP access (canonical: `permissions.yaml`)
 
-Die Rechte **aller sechs Kits** werden aus der kanonischen **`permissions.yaml`** generiert
-(`tools/mcp-curator/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in `docs/operations/mcp/permissions-report.md`.
-**Keine** Duplizierung der Tool-Listen hier. Deny-by-default, letzte passende Regel gewinnt:
-Read-only-Tools = `allow`, K8s-/Docker-/IDE-Schreib-/Exec-Tools = `ask` (Vibe/Pi: `deny`, kein Prompt),
-`configuration_view` = `deny`. `execute_run_configuration` ist überall `ask` (keine Run-Config-Einschränkung).
-Die Agent-Configs werden daraus erzeugt: OpenCode/Mammouth `permission`, OpenCode 2 `permissions[]`,
-Claude `settings.json`/`settings.kit.json`, Vibe/Pi Guard-Hooks (fail-closed). Drift prüft
+The permissions of **all six kits** are generated from the canonical **`permissions.yaml`**
+(`tools/mcp-curator/gen-mcp-permissions.py`); the effective `deny` list is in `docs/operations/mcp/permissions-report.md`.
+**No** duplication of the tool lists here. Deny-by-default, last matching rule wins:
+read-only tools = `allow`, K8s/Docker/IDE write/exec tools = `ask` (Vibe/Pi: `deny`, no prompt),
+`configuration_view` = `deny`. `execute_run_configuration` is `ask` everywhere (no run-config restriction).
+The agent configs are generated from it: OpenCode/Mammouth `permission`, OpenCode 2 `permissions[]`,
+Claude `settings.json`/`settings.kit.json`, Vibe/Pi guard hooks (fail-closed). Drift is checked by
 `local-test-kits.py --validate-only`.
 
-> Config und Plugins/Hooks werden beim Start geladen (kein Hot-Reload) — nach Änderungen opencode/mammouth/claude/vibe neu starten.
+> Config and plugins/hooks are loaded at start (no hot reload) — restart opencode/mammouth/claude/vibe after changes.
 
-## 4. Kit-Quellen freigeben (Remote-Git-Kits)
+## 4. Allow kit sources (remote Git kits)
 
-Einmalig nötig, bevor Kits direkt aus GitHub (kanonisch) bezogen werden
-(z. B. `sbx run docker.io/domboeckli/sbx-opencode:latest` bzw. `…/sbx-opencode2:latest` — die v3-Workloads kommen aus der Registry):
+Required once before kits are fetched directly from GitHub (canonical)
+(e.g. `sbx run docker.io/domboeckli/sbx-opencode:latest` or `…/sbx-opencode2:latest` — the v3 workloads come from the registry):
 
 ```powershell
 sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"
 ```
 
-## 5. Secrets registrieren
+## 5. Register secrets
 
 See [Authentication and Secrets](auth-secrets.md) — secret registration, API key consoles, bindings and verification.
 
-## 6. Sandbox starten
+## 6. Start sandbox
 
 Sandbox start with published release images: [README Quickstart](../../README.md#quickstart).
 Local development builds (`:local` tag, directory builds, run configurations): [development.md](development.md).
 
 Host MCP servers must be registered once before starting (`idea`, `k8s`, `docker`, `browser`): [Host MCP Servers](mcp/README.md); pass them via `--static-mcp idea,k8s,docker,browser`.
 
-## 7. Verifikation
+## 7. Verification
 
 ```powershell
-python local-test\local-test-kits.py --validate-only   # Kit-Validierung (alle Kits) + Drift-Checks
-python local-test\local-test-kits.py                   # Volltest (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi)
+python local-test\local-test-kits.py --validate-only   # Kit validation (all kits) + drift checks
+python local-test\local-test-kits.py                   # Full test (OpenCode v3/OpenCode 2/Claude v3/Mammouth/Mistral Vibe/Pi)
 ```
 
-IntelliJ Run-Configs (alternativ): `local-test-kits-validate-only`, `local-test-kits-full` (siehe `.run/`).
+IntelliJ run configs (alternative): `local-test-kits-validate-only`, `local-test-kits-full` (see `.run/`).
 
-**IntelliJ-MCP-Tools prüfen** (nach Schritt 3.5 Router-only-Umstellung): Die Sandbox-Session muss die
-`mcp-gateway_*`-Tools exponiert haben. Schnelltest auf dem Host (frische Gateway-Session):
+**Check IntelliJ MCP tools** (after step 3.5 router-only change): The sandbox session must expose the
+`mcp-gateway_*` tools. Quick test on the host (fresh gateway session):
 
 ```powershell
 sbx exec <sandbox> bash -c "curl -s -m 10 http://mcp-gateway.docker.internal/mcp -X POST -H 'Content-Type: application/json' -H 'Authorization: Bearer proxy-managed' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}' | grep -c git_status"
-# erwartet: 1 (Tool ist exponiert) — bei 0 ist der Router-only Mode noch auf "All agents"
+# expected: 1 (tool is exposed) — if 0, Router-only mode is still set to "All agents"
 ```
 
-Alternativ in der Agent-Session prüfen, ob Tools wie `mcp-gateway_git_status` / `mcp-gateway_search_symbol`
-verfügbar sind. Sind nur `code-mode`/`execute_tool`/`mcp-exec` sichtbar → Router-only Mode wiederholen
-(Settings → Tools → MCP Server → **„ACP agents only"**) und Sandbox neu erzeugen.
+Alternatively, check in the agent session whether tools such as `mcp-gateway_git_status` / `mcp-gateway_search_symbol`
+are available. If only `code-mode`/`execute_tool`/`mcp-exec` are visible → repeat the router-only mode change
+(Settings → Tools → MCP Server → **"ACP agents only"**) and recreate the sandbox.
 
 ## Commands
 
@@ -209,7 +208,7 @@ verfügbar sind. Sind nur `code-mode`/`execute_tool`/`mcp-exec` sichtbar → Rou
 
 ### Ubuntu-WSL
 
-Windows-Pfade im WSL-Format (`/mnt/c/...`) verwenden; ins Projekt wechseln (wird als Workspace gemountet):
+Use Windows paths in WSL format (`/mnt/c/...`); change into the project (mounted as workspace):
 
 ```bash
 cd /mnt/c/development/projects/spring-6-reactive

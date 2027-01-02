@@ -1,27 +1,27 @@
 # Startup Checks
 
 
-Beim Start jeder Session prüft das Kit automatisch die Tooling-Verfügbarkeit
-(Context7, gh, Java/Maven, Docker, kubectl, Helm, Kafka, Bruno, MCP-Inspector, Skills, SonarCloud) und zeigt den
-Report als `[startup-checks] ...` an. MCP-/Curator-Status steht live in der **MCP & Host Systems**-Box (nicht im Report, Issue #234):
+At the start of every session, the kit automatically checks tooling availability
+(Context7, gh, Java/Maven, Docker, kubectl, Helm, Kafka, Bruno, MCP Inspector, skills, SonarCloud) and displays the
+report as `[startup-checks] ...`. MCP/curator status is shown live in the **MCP & Host Systems** box (not in the report, Issue #234):
 
 ```
 [startup-checks] ctx7:OK gh:OK java/maven:OK docker:OK kubectl:OK helm:OK kafka:OK bruno:OK mcp-inspector:OK skills:OK sonar:OK
 ```
 
-- **OpenCode**: Ein Server-Plugin führt die Checks sofort beim Start aus, injiziert den Report in den
-  System-Prompt und schreibt ihn nach `~/.config/sandbox-kit/startup-checks.report`. Ein TUI-Plugin
-  (Auto-Session) startet direkt im Session-View, sodass die Sidebar mit den Blöcken **Startup checks**,
-  **Skills** und **MCP & Host Systems** sofort sichtbar ist – ohne ersten Prompt. Der
-  **MCP & Host Systems**-Block zeigt live (alle 10s, via `~/.config/sandbox-kit/check-infra.sh`) die
-  **MCP-Server** über den sbx-Gateway (`~/.local/bin/mcp-check.sh`: ein MCP-Handshake → `mcp-gateway`, `mcp-idea`,
-  `mcp-k8s`, `mcp-docker` (Docker-MCP + Host-Daemon-Health via `docker_status`, 0.13.0+; ältere Host-Registrierungen: Tool-Presence), `mcp-browser` (Playwright-MCP-Tools vorhanden, erkannt über `browser_snapshot`; host-seitig, Firefox), `mcp-client` (Agent-Config deklariert Gateway/Curator), `mcp-curator` (lokaler Curation-Proxy `127.0.0.1:7337`; Live-Durchlass `mcp-curator: OK <advertised>` bzw. `OK 43 (+21 enabled)`, `OFF` ohne Curator) und `mcp-tools` (deep, nur e2e/manuell via `MCP_CHECK_DEEP=1`; nicht in der 10s-Box); die Sandbox hält **keine** kubeconfig (Issue #40) und **keinen** Host-Docker-Port
-  (Issue #165)). MCP-Server stehen in einer Zeile. Zusätzlich zeigt der Block je MCP-Server `allow/ask/Total` (z. B. `mcp-gateway: OK allow:<a>, ask:<b>, Total:<t>`), berechnet aus dem generierten Permission-Block + Gateway-`tools/list`; `ask` ist bei Vibe/Pi faktisch `deny`. Diese per-Server-Zähler sind statisch (Policy-Baseline aus `mcp-policy.json`); nur die `mcp-curator`-Zeile ist live. Gebounded per `timeout`.
-- **Claude Code**: Ein `SessionStart`-Hook übergibt den Report als System-Message (registriert in `managed-settings.json` unter `/etc/claude-code/`).
-- **Mammouth Code** (Agent-Kit): Da Fork von OpenCode, werden dieselben Server-/TUI-Plugins aus `~/.config/mammouth/plugins/` geladen.
-- **Mistral Vibe** (Agent-Kit): Kein Auto-Hook (Vibe hat keinen Session-Hook für den Report) — die Checks laufen manuell; `check-infra.sh` ist nur der Parity wegen enthalten.
-- **Pi** (Agent-Kit): Kein Auto-Hook (Pi hat keinen Session-Hook für den Report) — die Checks laufen manuell via `run-checks.sh`; `check-infra.sh` ist für Parität enthalten.
-- **Manuell**: `bash ~/.config/sandbox-kit/run-checks.sh`
-- **Referenz**: `~/.config/sandbox-kit/startup-checks.md`
+- **OpenCode**: A server plugin runs the checks immediately on startup, injects the report into the
+  system prompt, and writes it to `~/.config/sandbox-kit/startup-checks.report`. A TUI plugin
+  (auto session) starts directly in the session view so that the sidebar with the blocks **Startup checks**,
+  **Skills** and **MCP & Host Systems** is immediately visible — without a first prompt. The
+  **MCP & Host Systems** block shows live (every 10s, via `~/.config/sandbox-kit/check-infra.sh`) the
+  **MCP servers** via the sbx gateway (`~/.local/bin/mcp-check.sh`: one MCP handshake → `mcp-gateway`, `mcp-idea`,
+  `mcp-k8s`, `mcp-docker` (Docker MCP + host daemon health via `docker_status`, 0.13.0+; older host registrations: tool presence), `mcp-browser` (Playwright MCP tools present, detected via `browser_snapshot`; host-side, Firefox), `mcp-client` (agent config declares gateway/curator), `mcp-curator` (local curation proxy `127.0.0.1:7337`; live pass-through `mcp-curator: OK <advertised>` or `OK 43 (+21 enabled)`, `OFF` without curator) and `mcp-tools` (deep, only e2e/manual via `MCP_CHECK_DEEP=1`; not in the 10s box); the sandbox holds **no** kubeconfig (Issue #40) and **no** host Docker port
+  (Issue #165)). MCP servers are shown on one line. Additionally, the block shows per MCP server `allow/ask/Total` (e.g. `mcp-gateway: OK allow:<a>, ask:<b>, Total:<t>`), computed from the generated permission block + gateway `tools/list`; for Vibe/Pi, `ask` is effectively `deny`. These per-server counters are static (policy baseline from `mcp-policy.json`); only the `mcp-curator` line is live. Bounded via `timeout`.
+- **Claude Code**: A `SessionStart` hook passes the report as a system message (registered in `managed-settings.json` under `/etc/claude-code/`).
+- **Mammouth Code** (agent kit): Since it is a fork of OpenCode, the same server/TUI plugins are loaded from `~/.config/mammouth/plugins/`.
+- **Mistral Vibe** (agent kit): No auto hook (Vibe has no session hook for the report) — the checks run manually; `check-infra.sh` is included only for parity.
+- **Pi** (agent kit): No auto hook (Pi has no session hook for the report) — the checks run manually via `run-checks.sh`; `check-infra.sh` is included for parity.
+- **Manual**: `bash ~/.config/sandbox-kit/run-checks.sh`
+- **Reference**: `~/.config/sandbox-kit/startup-checks.md`
 
-Der Agent bestätigt den Status in der ersten Antwort und schlägt bei einem `FAIL` einen Fix vor.
+The agent confirms the status in its first response and suggests a fix on any `FAIL`.

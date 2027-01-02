@@ -1,96 +1,96 @@
 # IntelliJ MCP: Permission Whitelist
 
 
-Der IntelliJ-MCP-Server läuft auf dem Windows-Host und wird über den **sbx MCP Gateway** in die Sandbox geliefert
-(dokumentierter Weg, Issue #57): einmalig `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
-registrieren (SSRF-Guard blockt Loopback; `/stream` = Streamable HTTP, nicht `/sse`), dann beim Erzeugen
-`--static-mcp idea` setzen (oder `sbx mcp load idea --sandbox` in laufende Sandbox). Die Agent-Configs enthalten
-**keine** direkte `mcp.idea`-Konfiguration — die Gateway-Verbindung (`mcp-gateway`) legt `sbx` automatisch nur für
-seine **unterstützten Agenten** an (OpenCode: `~/.config/opencode/opencode.json`, Claude Code: `~/.claude.json`).
-**Mammouth** ist keine sbx-Integration und bringt den `mcp`-Block selbst mit
-(`mammouth-agent/files/home/.config/mammouth/opencode.jsonc`, Issue #139), **Mistral Vibe** analog in
-`~/.vibe/config.toml`. Tool-Präfixe:
-`mcp-gateway_<tool>` (OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe) bzw. `mcp__mcp-gateway__<tool>` (Claude Code)
-und `mcp__mcp_gateway__<tool>` (Pi) — der frühere direkte
-`idea_`/`mcp__idea__`-Prefix existiert nicht mehr.
+The IntelliJ MCP server runs on the Windows host and is delivered into the sandbox via the **sbx MCP Gateway**
+(documented path, Issue #57): register once with `sbx mcp add idea --url http://localhost:64615/stream --skip-ssrf-check`
+(SSRF guard blocks loopback; `/stream` = Streamable HTTP, not `/sse`), then set
+`--static-mcp idea` when creating (or `sbx mcp load idea --sandbox` into a running sandbox). The agent configs contain
+**no** direct `mcp.idea` configuration — the gateway connection (`mcp-gateway`) is created automatically by `sbx` only for
+its **supported agents** (OpenCode: `~/.config/opencode/opencode.json`, Claude Code: `~/.claude.json`).
+**Mammouth** is not an sbx integration and brings the `mcp` block along itself
+(`mammouth-agent/files/home/.config/mammouth/opencode.jsonc`, Issue #139), **Mistral Vibe** similarly in
+`~/.vibe/config.toml`. Tool prefixes:
+`mcp-gateway_<tool>` (OpenCode v3/OpenCode 2/Mammouth/Mistral Vibe) or `mcp__mcp-gateway__<tool>` (Claude Code)
+and `mcp__mcp_gateway__<tool>` (Pi) — the former direct
+`idea_`/`mcp__idea__` prefix no longer exists.
 
-**Pfad-Quirk:** `projectPath`/Projektparameter immer im **Windows-Format** übergeben
-(`C:/development/projects/<projekt>`) — der IntelliJ MCP lehnt Sandbox-Pfade wie `/c/development/...` ab
-(der Workspace heißt in der Sandbox `/c/...`, in der IDE aber `C:/...`). Der Fehlertext nennt die offenen Projekte;
-den Pfad von dort übernehmen. Gilt für alle Kits (identisch in den always-loaded Profilen und `context.md` verankert).
+**Path quirk:** Always pass `projectPath`/project parameters in **Windows format**
+(`C:/development/projects/<project>`) — the IntelliJ MCP rejects sandbox paths such as `/c/development/...`
+(the workspace is called `/c/...` in the sandbox, but `C:/...` in the IDE). The error text lists the open projects;
+take the path from there. Applies to all kits (anchored identically in the always-loaded profiles and `context.md`).
 
-**Kein direkter Host-Port in der Sandbox:** `host.docker.internal:64615`/`:64342` (und `localhost`/`127.0.0.1`)
-stehen bewusst **nicht** in `permissions.network.allow` — der Proxy blockt sie mit HTTP 403. Sonst könnte jeder
-Sandbox-Prozess per `curl` die `mcp-gateway_*`-Whitelist umgehen (Issue #163). Der
-Startup-Check prüft IntelliJ deshalb ausschließlich über den Gateway (`mcp-idea`), nicht per Direkt-Probe.
+**No direct host port in the sandbox:** `host.docker.internal:64615`/`:64342` (and `localhost`/`127.0.0.1`)
+are deliberately **not** in `permissions.network.allow` — the proxy blocks them with HTTP 403. Otherwise any
+sandbox process could bypass the `mcp-gateway_*` whitelist via `curl` (Issue #163). The
+startup check therefore checks IntelliJ exclusively via the gateway (`mcp-idea`), not via a direct probe.
 
-> **Restrisiko (Issue #229):** Der `mcp-gateway` selbst ist aus der Sandbox per `curl` erreichbar
-> (`Authorization: Bearer proxy-managed`) und aggregiert die Tools aller Server. Die Whitelist
-> wirkt nur bei **Agenten-Tool-Aufrufen**, nicht bei direktem JSON-RPC — sie ist
-> Guardrails, keine Sandbox-Grenze. K8s läuft mit `read_only=false`, Docker-MCP ist host-root-äquivalent.
-> Die mitgelieferte MCP-Inspector-CLI (`mcp-inspector --cli`, Issue #231) ist genau so ein direkter
-> JSON-RPC-Client — nützlich zum Debuggen, aber ebenfalls ein Weg an der Whitelist vorbei.
+> **Residual risk (Issue #229):** The `mcp-gateway` itself is reachable from the sandbox via `curl`
+> (`Authorization: Bearer proxy-managed`) and aggregates the tools of all servers. The whitelist
+> only takes effect on **agent tool calls**, not on direct JSON-RPC — it is
+> guardrails, not a sandbox boundary. K8s runs with `read_only=false`, Docker MCP is host-root-equivalent.
+> The bundled MCP Inspector CLI (`mcp-inspector --cli`, Issue #231) is exactly such a direct
+> JSON-RPC client — useful for debugging, but also a way around the whitelist.
 
-Der Zugriff auf die IntelliJ-MCP-Tools ist für **OpenCode v3, OpenCode 2, Claude Code v3,
-Mammouth Code, Mistral Vibe und Pi (Agent-Kits)** per **Whitelist** eingeschränkt — Deny-by-Default, standardmäßig
-nur lesende Operationen erlaubt (K8s-Schreib-/Exec-Tools bei OpenCode v3/OpenCode 2/Mammouth/Claude v3 per `ask` freigebbar, siehe unten).
-Die Config liegt je Agent-Location vor:
+Access to the IntelliJ MCP tools is restricted for **OpenCode v3, OpenCode 2, Claude Code v3,
+Mammouth Code, Mistral Vibe and Pi (agent kits)** via a **whitelist** — deny-by-default, by default
+only read-only operations allowed (K8s write/exec tools for OpenCode v3/OpenCode 2/Mammouth/Claude v3 can be approved via `ask`, see below).
+The config exists per agent location:
 
-- **OpenCode v3 / Mammouth** (OpenCode-Fork, nutzt dieselben `permission`-Regeln und Plugin-Hooks):
-  `permission`-Block in `opencode-v3-agent/files/home/.config/opencode/opencode.jsonc` und
-  `mammouth-agent/files/home/.config/mammouth/opencode.jsonc`: breites `"mcp-gateway_*": "deny"` zuerst, danach
-  **K8s-`ask`-Gruppen** (Toolset-Präfixe `pods_*`/`resources_*`/`helm_*`/`kiali_*`/`vm_*`/`tekton_*`/`netobserv_*`/`kcp_*`)
-  und schließlich gezielte `allow`-Regeln. **Reihenfolge zählt** — opencode wertet die letzte passende Rule aus
-  (`findLast`), deshalb Deny → Ask → Allow: ein nicht explizit erlaubtes K8s-Schreib-/Exec-Tool (z. B.
-  `pods_delete`, `helm_install`) löst einen interaktiven Prompt aus (On-the-fly-Freigabe pro Aufruf), die
-  dokumentierten Read-only-Tools bleiben `allow`.
-- **OpenCode 2**: `permissions`-**Array** in `opencode2-v3-agent/files/home/.config/opencode/opencode.jsonc`
-  (native V2-Form: `{ action, resource, effect }`, last match wins; Default bei keinem Treffer = `ask`). Der
-  `mcp.servers.mcp-gateway`-Block setzt `codemode: false`, damit die Gateway-Tools auf der nativen Tool-Liste
-  bleiben und die Per-Tool-Regeln greifen (Code Mode ist der V2-Default).
-- **Claude Code v3**: `permissions`-Block in `claude-v3-agent/files/home/.claude/settings.json` (+ `settings.kit.json`).
-  Kein Deny-by-Default wie bei OpenCode, sondern eine explizite `allow`-Whitelist (nur-lesende MCP-Tools als
-  `mcp__mcp-gateway__<tool>`), eine `ask`-Liste (K8s-Schreib-/Exec-Tools, On-the-fly-Freigabe) und eine
-  `deny`-Blocklist für die schreibenden/ausführenden IntelliJ-Tools. Das Profil ist auf
-  `defaultMode: default` gesetzt (in `settings.kit.json` verankert; der `claude-entrypoint`-Merge sichert es vor
-  dem CLI-Start) — **nicht** mehr `bypassPermissions`: nur so greift `permissions.ask`; dafür prompten
-  jetzt auch nicht-gelistete Built-in-Tools (`Bash`/`Edit`/`Write`).
-  Hooks + statusLine liegen **nicht** in der user-`settings.json`, sondern in der `managed-settings.json`
-  unter `/etc/claude-code/` (im Image gebacken): höchste Precedence, wird vom Template nicht überschrieben —
-  umgeht die Race Condition, bei der das Template die user-`settings.json` beim Start überschreibt (siehe
-  `session-start-hook-fix.md`). Doppeltes Feuern wird vermieden, weil `claude-v3-agent/files/home/.claude/settings.json` und
-  `settings.kit.json` bewusst **keine** `hooks`/`statusLine` mehr enthalten.
-- **Pi**: `~/.pi/agent/extensions/mcp-guard.ts` (Pi-Extension, `tool_call`-Hook) erzwingt dieselbe
-  Read-only-Whitelist (aus `permissions.yaml`); Pi hat kein `permission`-System, deshalb hart `deny` statt `ask`.
-- **Mistral Vibe**: `~/.vibe/config.toml` verdrahtet den Gateway (`[[mcp_servers]]`, `transport = "streamable-http"`,
-  `url = "http://mcp-gateway.docker.internal/mcp"`, static auth `Authorization: Bearer proxy-managed`) — Vibe ist
-  kein unterstützter Template-Agent, das Kit bringt die Config selbst mit. Die Whitelist läuft als
-  `pre_tool`-Hook (`~/.vibe/hooks.toml` → `~/.config/sandbox-kit/vibe-mcp-guard.py`), weil das Image Vibe mit
-  `--agent auto-approve` startet (approvt alle Tool-Calls, umgeht das Permission-System). Der Hook matcht
-  `mcp-gateway_*` und erlaubt dieselbe Read-only-Liste; `strict = true` (fail closed).
-- **Erlaubt / `ask` / `deny`**: die vollständige Tool-Liste ist **nicht** hier dupliziert. Kanonisch ist
-  `permissions.yaml` (generiert via `tools/mcp-curator/gen-mcp-permissions.py`); die effektive `deny`-Liste steht in
-  `docs/operations/mcp/permissions-report.md`. Kurz: Read-only-Tools = `allow`, K8s-/Docker-/IDE-Schreib-/Exec-Tools =
-  `ask` (Vibe/Pi: `deny`, weil sie nicht prompten können); `configuration_view` = `deny`. Der
-  K8s-/Docker-MCP-Server läuft im vollen Umfang (`read_only = false`) — die Policy begrenzt den Agenten.
-  > **Produktions-No-Go:** `denied_resources` für `Secret` ist in der Host-Config bewusst deaktiviert
-  > (sonst bricht das `helm`-Toolset). Dadurch können `resources_get`/`resources_list` Cluster-Secrets
-  > inkl. `.data` lesen — nur Entwicklungs-Cluster: `docs/operations/mcp/kubernetes-mcp-server.md#sicherheit-kurz`.
-**MCP-Permission-Policy (eine Quelle)**: Die Rechte aller sechs Kits werden aus der kanonischen
-`tools/mcp-curator/permissions.yaml` generiert — agent-neutrale Tool-Globs, `default: deny`, letzte passende Regel
-gewinnt. `tools/mcp-curator/gen-mcp-permissions.py --generate` schreibt daraus die sechs Agent-Configs; `--check`
-(ausgeführt in `local-test-kits.py --validate-only`) schlägt bei Drift fehl. Die effektiven `deny`-Tools
-stehen im generierten Report `docs/operations/mcp/permissions-report.md` — neue Gateway-Tools erscheinen dort
-(Drift-Anzeige). Es gibt **keine per-Agent-Abweichung** und **keine Run-Config-Einschränkung**:
-`execute_run_configuration` ist überall `ask` (Vibe/Pi: `deny`, weil sie nicht prompten können).
+- **OpenCode v3 / Mammouth** (OpenCode fork, uses the same `permission` rules and plugin hooks):
+  `permission` block in `opencode-v3-agent/files/home/.config/opencode/opencode.jsonc` and
+  `mammouth-agent/files/home/.config/mammouth/opencode.jsonc`: broad `"mcp-gateway_*": "deny"` first, then
+  **K8s `ask` groups** (toolset prefixes `pods_*`/`resources_*`/`helm_*`/`kiali_*`/`vm_*`/`tekton_*`/`netobserv_*`/`kcp_*`)
+  and finally targeted `allow` rules. **Order matters** — opencode evaluates the last matching rule
+  (`findLast`), hence Deny → Ask → Allow: a K8s write/exec tool not explicitly allowed (e.g.
+  `pods_delete`, `helm_install`) triggers an interactive prompt (on-the-fly approval per call), while the
+  documented read-only tools remain `allow`.
+- **OpenCode 2**: `permissions` **array** in `opencode2-v3-agent/files/home/.config/opencode/opencode.jsonc`
+  (native V2 form: `{ action, resource, effect }`, last match wins; default when no match = `ask`). The
+  `mcp.servers.mcp-gateway` block sets `codemode: false` so that the gateway tools remain on the native tool list
+  and the per-tool rules apply (code mode is the V2 default).
+- **Claude Code v3**: `permissions` block in `claude-v3-agent/files/home/.claude/settings.json` (+ `settings.kit.json`).
+  No deny-by-default as with OpenCode, but an explicit `allow` whitelist (read-only MCP tools as
+  `mcp__mcp-gateway__<tool>`), an `ask` list (K8s write/exec tools, on-the-fly approval) and a
+  `deny` blocklist for the writing/executing IntelliJ tools. The profile is set to
+  `defaultMode: default` (anchored in `settings.kit.json`; the `claude-entrypoint` merge secures it before
+  CLI start) — **no longer** `bypassPermissions`: only this way does `permissions.ask` take effect; as a result,
+  non-listed built-in tools (`Bash`/`Edit`/`Write`) now also prompt.
+  Hooks + statusLine are **not** in the user `settings.json`, but in `managed-settings.json`
+  under `/etc/claude-code/` (baked into the image): highest precedence, not overwritten by the template —
+  avoids the race condition where the template overwrites the user `settings.json` at startup (see
+  `session-start-hook-fix.md`). Double firing is avoided because `claude-v3-agent/files/home/.claude/settings.json` and
+  `settings.kit.json` deliberately **no longer** contain `hooks`/`statusLine`.
+- **Pi**: `~/.pi/agent/extensions/mcp-guard.ts` (Pi extension, `tool_call` hook) enforces the same
+  read-only whitelist (from `permissions.yaml`); Pi has no `permission` system, hence hard `deny` instead of `ask`.
+- **Mistral Vibe**: `~/.vibe/config.toml` wires up the gateway (`[[mcp_servers]]`, `transport = "streamable-http"`,
+  `url = "http://mcp-gateway.docker.internal/mcp"`, static auth `Authorization: Bearer proxy-managed`) — Vibe is
+  not a supported template agent; the kit brings the config along itself. The whitelist runs as a
+  `pre_tool` hook (`~/.vibe/hooks.toml` → `~/.config/sandbox-kit/vibe-mcp-guard.py`), because the image starts Vibe with
+  `--agent auto-approve` (approves all tool calls, bypasses the permission system). The hook matches
+  `mcp-gateway_*` and allows the same read-only list; `strict = true` (fail closed).
+- **Allowed / `ask` / `deny`**: the complete tool list is **not** duplicated here. The canonical source is
+  `permissions.yaml` (generated via `tools/mcp-curator/gen-mcp-permissions.py`); the effective `deny` list is in
+  `docs/operations/mcp/permissions-report.md`. In short: read-only tools = `allow`, K8s/Docker/IDE write/exec tools =
+  `ask` (Vibe/Pi: `deny`, because they cannot prompt); `configuration_view` = `deny`. The
+  K8s/Docker MCP server runs in full scope (`read_only = false`) — the policy limits the agent.
+  > **Production no-go:** `denied_resources` for `Secret` is deliberately disabled in the host config
+  > (otherwise the `helm` toolset breaks). As a result, `resources_get`/`resources_list` can read cluster secrets
+  > incl. `.data` — development clusters only: `docs/operations/mcp/kubernetes-mcp-server.md#sicherheit-kurz`.
+**MCP permission policy (one source)**: The permissions of all six kits are generated from the canonical
+`tools/mcp-curator/permissions.yaml` — agent-neutral tool globs, `default: deny`, last matching rule
+wins. `tools/mcp-curator/gen-mcp-permissions.py --generate` writes the six agent configs from it; `--check`
+(run in `local-test-kits.py --validate-only`) fails on drift. The effective `deny` tools
+are in the generated report `docs/operations/mcp/permissions-report.md` — new gateway tools appear there
+(drift display). There are **no per-agent deviations** and **no run-config restriction**:
+`execute_run_configuration` is `ask` everywhere (Vibe/Pi: `deny`, because they cannot prompt).
 
-> **Voraussetzung (Option A, self-contained-Bruch):** Ohne Host-Registrierung (`sbx mcp add idea …`) und ohne
-> `--static-mcp idea`/`sbx mcp load` sind keine IntelliJ-MCP-Tools verfügbar. Das ist der dokumentierte
-> Docker-Sandboxes-Weg (zentrale MCP-Registry am Host) und der Grund, warum das Kit keine direkte `mcp.idea`-
-> Konfiguration mehr mitbringt. Details/Verifikation: Issue #57.
+> **Prerequisite (option A, self-contained break):** Without host registration (`sbx mcp add idea …`) and without
+> `--static-mcp idea`/`sbx mcp load`, no IntelliJ MCP tools are available. This is the documented
+> Docker Sandboxes path (central MCP registry on the host) and the reason why the kit no longer ships a direct
+> `mcp.idea` configuration. Details/verification: Issue #57.
 
-> **Model-Picker-Favoriten:** OpenCode hat keine Config für Gruppen/Reihenfolge — die Sektionen sind fest (Favorites → Recent → Provider). Das Kit seedet `~/.local/state/opencode/model.json` (Entrypoint + Image-Build), damit die direkt angebundenen Modelle als **Favorites** oben stehen (`ctrl+f` toggelt; bestehende Favoriten/Reihenfolge werden nicht überschrieben, per `ctrl+f` entfernte Seed-Modelle werden beim nächsten Start wieder ergänzt). Gilt für das `opencode-v3-agent`-Kit (`~/.local/state/opencode/model.json`) und das `mammouth-agent`-Kit (`~/.local/state/mammouth/model.json`; Mammouth ist ein OpenCode-Fork mit demselben `{recent,favorite,variant}`-Schema).
-> **Reihenfolge (Mammouth):** `setup.startup` läuft **nach** dem Sandbox-Entrypoint — Mammouth liest `model.json` beim TUI-Start und schreibt den In-Memory-Stand (ohne die zu spät geseedeten Favoriten) beim ersten Model-/Variant-Wechsel zurück. Deshalb läuft der Seed beim Agent-Kit **im Entrypoint** (`mammouth-entrypoint` → `seed-mammouth-model-favorites.py`, idempotent, Fallback auf `mammouth` bei alten Images) und zusätzlich beim Image-Build; der `setup.startup`-Hook bleibt für bestehende Sandboxes. Ein nachträgliches Seeden bei laufendem TUI zeigt keine Favoriten — Mammouth neu starten.
+> **Model picker favorites:** OpenCode has no config for groups/order — the sections are fixed (Favorites → Recent → Provider). The kit seeds `~/.local/state/opencode/model.json` (entrypoint + image build) so that the directly connected models appear at the top as **Favorites** (`ctrl+f` toggles; existing favorites/order are not overwritten, seed models removed via `ctrl+f` are re-added on the next start). Applies to the `opencode-v3-agent` kit (`~/.local/state/opencode/model.json`) and the `mammouth-agent` kit (`~/.local/state/mammouth/model.json`; Mammouth is an OpenCode fork with the same `{recent,favorite,variant}` schema).
+> **Ordering (Mammouth):** `setup.startup` runs **after** the sandbox entrypoint — Mammouth reads `model.json` at TUI start and writes the in-memory state (without the too-late seeded favorites) back on the first model/variant switch. Therefore, in the agent kit, the seed runs **in the entrypoint** (`mammouth-entrypoint` → `seed-mammouth-model-favorites.py`, idempotent, fallback to `mammouth` for old images) and additionally at image build; the `setup.startup` hook remains for existing sandboxes. Seeding afterwards while the TUI is running shows no favorites — restart Mammouth.
 >
-> **Änderungen an `opencode.jsonc`/Plugins werden beim Start geladen (kein Hot-Reload)** — nach Anpassungen
-> opencode/mammouth neu starten.
+> **Changes to `opencode.jsonc`/plugins are loaded at startup (no hot reload)** — restart
+> opencode/mammouth after changes.

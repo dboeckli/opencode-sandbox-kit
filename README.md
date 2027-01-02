@@ -74,7 +74,7 @@ Details (curation proxy profiles, policy flow, building blocks): [docs/architect
 
 ### Start sandbox (release images)
 
-All six kits are v3 workloads and start directly via image reference (`docker.io/domboeckli/sbx-<name>:<tag>`) — the former `git+…` kit configs are gone. Allow registry images once via `kit.allowedSources` (see [Installation, step 4](docs/operations/installation.md#4-kit-quellen-freigeben-remote-git-kits)). `latest` is the moving master publish — use the pin tag for reproducible runs.
+All six kits are v3 workloads and start directly via image reference (`docker.io/domboeckli/sbx-<name>:<tag>`) — the former `git+…` kit configs are gone. Allow registry images once via `kit.allowedSources` (see [Installation, step 4](docs/operations/installation.md#4-allow-kit-sources-remote-git-kits)). `latest` is the moving master publish — use the pin tag for reproducible runs.
 
 Switch to your project (mounted as the workspace):
 

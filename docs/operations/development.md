@@ -5,20 +5,20 @@ Daily sandbox usage with published release images: [README Quickstart](../../REA
 
 ## Local development (opencode-sandbox-kit)
 
-Zuerst ins geklonte Repo wechseln — die Kit-Pfade (`./opencode-v3-agent/`, `./opencode2-v3-agent/`, `./claude-v3-agent/`, `./mammouth-agent/`, `./mistral-vibe-agent/`, `./pi-agent/`) sind relativ:
+First change into the cloned repo — the kit paths (`./opencode-v3-agent/`, `./opencode2-v3-agent/`, `./claude-v3-agent/`, `./mammouth-agent/`, `./mistral-vibe-agent/`, `./pi-agent/`) are relative:
 
 ```powershell
 cd C:\development\projects\opencode-sandbox-kit
 ```
 
-> **Hinweis (Ressourcen & Cache):** Ohne `-m`/`--cpus` bekommt jede Sandbox per Default **50 % des
-> Host-RAM** (bei 32 GB ≈ 15.8 GiB) und alle Host-Cores. Beim `sbx run` explizit begrenzen, z. B.
-> `-m 6g --cpus 4` (gilt nur bei der Erzeugung — bestehende Sandbox vorher `sbx rm`). Das erste
-> `sbx run ./<kit>/` baut das Kit kalt (mehrere Minuten); Folgeläufe sind schneller, solange der
-> gemeinsame Buildx-Builder `sbx-kits` erhalten bleibt (`--stop-active` statt `--remove-active`,
-> kein `buildx prune`). Details: [`docker-disk-cleanup.md`](docker-disk-cleanup.md).
+> **Note (resources & cache):** Without `-m`/`--cpus`, every sandbox gets by default **50 % of
+> host RAM** (with 32 GB ≈ 15.8 GiB) and all host cores. Explicitly limit this on `sbx run`, e.g.
+> `-m 6g --cpus 4` (only applies at creation — `sbx rm` the existing sandbox first). The first
+> `sbx run ./<kit>/` builds the kit cold (several minutes); subsequent runs are faster as long as the
+> shared Buildx builder `sbx-kits` is preserved (`--stop-active` instead of `--remove-active`,
+> no `buildx prune`). Details: [`docker-disk-cleanup.md`](docker-disk-cleanup.md).
 
-Beispiel lokal mit Ressourcen-Limits (empfohlen):
+Example locally with resource limits (recommended):
 
 ```powershell
 sbx run ./opencode-v3-agent/ `
@@ -29,7 +29,7 @@ sbx run ./opencode-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-Vor dem lokalen Start einmalig die Run-Config `build-and-publish-<agent>-image` ausführen — sie baut/pusht den Tag `:local`:
+Before starting locally, run the run config `build-and-publish-<agent>-image` once — it builds/pushes the `:local` tag:
 
 - [`build-and-publish-opencode-v3-image`](../../.run/build-and-publish-opencode-v3-image.run.xml)
 - [`build-and-publish-opencode2-image`](../../.run/build-and-publish-opencode2-image.run.xml)
@@ -38,7 +38,7 @@ Vor dem lokalen Start einmalig die Run-Config `build-and-publish-<agent>-image` 
 - [`build-and-publish-mistral-vibe-image`](../../.run/build-and-publish-mistral-vibe-image.run.xml)
 - [`build-and-publish-pi-image`](../../.run/build-and-publish-pi-image.run.xml)
 
-**OpenCode v3** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-opencode:<basever>`):
+**OpenCode v3** (v3 workload, own image `docker.io/domboeckli/sbx-opencode:<basever>`):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode:local `
@@ -48,7 +48,7 @@ sbx run docker.io/domboeckli/sbx-opencode:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./opencode-v3-agent/ `
@@ -58,7 +58,7 @@ sbx run ./opencode-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**OpenCode 2** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-opencode2:<basever>`, Issue #266):
+**OpenCode 2** (v3 workload, own image `docker.io/domboeckli/sbx-opencode2:<basever>`, Issue #266):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-opencode2:local `
@@ -68,7 +68,7 @@ sbx run docker.io/domboeckli/sbx-opencode2:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./opencode2-v3-agent/ `
@@ -78,7 +78,7 @@ sbx run ./opencode2-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**Claude Code v3** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-claude:<basever>`):
+**Claude Code v3** (v3 workload, own image `docker.io/domboeckli/sbx-claude:<basever>`):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-claude:local `
@@ -88,7 +88,7 @@ sbx run docker.io/domboeckli/sbx-claude:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./claude-v3-agent/ `
@@ -98,7 +98,7 @@ sbx run ./claude-v3-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**Mammouth Code** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-mammouth:<mammouth-version>`):
+**Mammouth Code** (v3 workload, own image `docker.io/domboeckli/sbx-mammouth:<mammouth-version>`):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mammouth:local `
@@ -108,7 +108,7 @@ sbx run docker.io/domboeckli/sbx-mammouth:local `
     "C:\development\maven-repo:ro"
 ```
 
-Alternativ baut `sbx` das Kit direkt aus dem Verzeichnis:
+Alternatively, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./mammouth-agent/ `
@@ -118,7 +118,7 @@ sbx run ./mammouth-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**Mistral Vibe** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>`):
+**Mistral Vibe** (v3 workload, own image `docker.io/domboeckli/sbx-mistral-vibe:<vibe-version>`):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
@@ -128,7 +128,7 @@ sbx run docker.io/domboeckli/sbx-mistral-vibe:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./mistral-vibe-agent/ `
@@ -138,7 +138,7 @@ sbx run ./mistral-vibe-agent/ `
     "C:\development\maven-repo:ro"
 ```
 
-**Pi Coding Agent** (v3-Workload, eigenes Image `docker.io/domboeckli/sbx-pi-agent:<pi-version>`):
+**Pi Coding Agent** (v3 workload, own image `docker.io/domboeckli/sbx-pi-agent:<pi-version>`):
 
 ```powershell
 sbx run docker.io/domboeckli/sbx-pi-agent:local `
@@ -148,7 +148,7 @@ sbx run docker.io/domboeckli/sbx-pi-agent:local `
     "C:\development\maven-repo:ro"
 ```
 
-Ohne publiziertes Image baut `sbx` das Kit direkt aus dem Verzeichnis:
+Without a published image, `sbx` builds the kit directly from the directory:
 
 ```powershell
 sbx run ./pi-agent/ `
