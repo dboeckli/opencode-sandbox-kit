@@ -98,6 +98,7 @@ Copy-paste commands for all six kits (published `:latest` and locally built `:lo
 
 ## Documentation
 
+- [Documentation map](docs/README.md) — all docs and how they relate
 - [Architecture (arc42)](docs/architecture/README.md)
 - [Installation](docs/operations/installation.md) · [Development](docs/operations/development.md) · [Prerequisites](docs/operations/prerequisites.md) · [Authentication & Secrets](docs/operations/auth-secrets.md)
 - [Images & Versions](docs/operations/images.md) · [Docker Hub images](docs/operations/dockerhub-images.md) · [Testing](docs/operations/testing.md) · [Tooling](docs/operations/tooling.md) · [Skills](docs/operations/skills.md)

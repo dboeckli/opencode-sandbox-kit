@@ -2,7 +2,7 @@
 
 Architecture documentation for `opencode-sandbox-kit` — a Docker Sandbox Kit (Kit-Spec v3) providing six agent workloads. Structure follows [arc42](https://arc42.org/). Kept compact and link-heavy: facts live in their canonical source, this directory explains how the pieces fit.
 
-Entry points: [README](../../README.md) · [Installation](../operations/installation.md) · [AGENTS](../../AGENTS.md) · [Glossary](../../GLOSSARY.md)
+Entry points: [README](../../README.md) · [Documentation map](../README.md) · [Installation](../operations/installation.md) · [AGENTS](../../AGENTS.md) · [Glossary](../../GLOSSARY.md)
 
 ## Chapters
 
