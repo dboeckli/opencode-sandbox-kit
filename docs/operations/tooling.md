@@ -4,11 +4,7 @@
 
 The Repsy docs (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) are
 **not available in Context7**. They are published at https://docs.repsy.io/; the host is in the
-network allowlist of every kit descriptor (`docs.repsy.io`). Read them with `webfetch` or `curl`:
-
-```bash
-curl -fsSL https://docs.repsy.io/maven/
-```
+network allowlist of every kit descriptor (`docs.repsy.io`). Look them up with `websearch`.
 
 
 ## Tools installed by the kit

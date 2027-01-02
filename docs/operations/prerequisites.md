@@ -32,21 +32,8 @@ The settings apply immediately to running sandboxes (no recreate). Verification:
 
 ### Register secrets (`sbx secret set <service>`)
 
-| Service | Agent | Key source |
-|---------|-------|-----------|
-| `github` | all | GitHub PAT (name `opencode-sandbox-kit-github-token`), scopes `read:org`, `read:packages`, `read:project`, `read:user` |
-| `github-maven` | all | Classic PAT (only scope `read:packages`) for GitHub Packages Maven — `https://github.com/settings/tokens` |
-| `anthropic` | Claude | https://console.anthropic.com — interactive, `-f` to overwrite |
-| `mammouth` | Mammouth | https://mammouth.ai/app/account/settings/api |
-| `deepseek` | Pi (default), OpenCode, Mammouth | DeepSeek (`DEEPSEEK_API_KEY`, `api.deepseek.com`) — https://platform.deepseek.com/api_keys |
-| `mistral` | Mistral Vibe, OpenCode, Mammouth, Pi | Built-in service (`MISTRAL_API_KEY`, `api.mistral.ai`) — https://console.mistral.ai/ |
-| `zai` | OpenCode, Mammouth, Mistral Vibe, Pi | Z.AI (GLM, OpenAI-compatible provider) — https://z.ai/manage-apikey/apikey-list |
-| `context7` | all | https://context7.com/dashboard |
-| `openrouter` | OpenCode, Pi | Kit-declared service (`OPENROUTER_API_KEY`, `openrouter.ai`); declared in the OpenCode/Pi v3 kit |
-| `google` | OpenCode, Pi | https://aistudio.google.com/apikey (kit-declared service; Pi: `GEMINI_API_KEY`) |
-| `stackoverflow` | all | https://stackapps.com/applications (fallback source) |
-| `sonarcloud` | all | SonarCloud API token (Web API) — https://sonarcloud.io/account/security |
-| `sonatype` | all | Sonatype Central Portal user token (Base64 `username:password`) — https://central.sonatype.com/account |
+Canonical service list, per-kit usage, key sources and commands:
+[Authentication and Secrets](auth-secrets.md).
 
 ## Sandbox (baked into the kit image)
 

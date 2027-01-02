@@ -118,7 +118,8 @@ python .\local-test\local-test-kits.py --validate-only
 ```
 
 Prerequisites: Docker running (natively on Windows or in the Ubuntu WSL setup), `sbx` in PATH,
-global secrets set (`github`, `github-maven`, `anthropic`, `mammouth`, `deepseek`, `mistral`, `zai`, `context7`, `openrouter`, `google`, `stackoverflow`, `sonarcloud`, `sonatype`).
+the global secrets for the services used by the scenarios set (canonical list:
+[Authentication and Secrets](auth-secrets.md)).
 The Mistral Vibe scenario uses locally the most recently **locally** built state (`<IMAGE_PREFIX>/sbx-mistral-vibe:local`, default Docker Hub, set by the run config `build-and-publish-mistral-vibe-image`) — so run `python local-test\build-and-publish-mistral-vibe-image.py` once beforehand. CI/e2e, by contrast, sets `VIBE_IMAGE_TAG`: on a push to `master` to the published release tag `<pin>`; on branches/schedule/workflow_dispatch it is empty, so the scenario builds the local kit directory (the freshly built branch image is checked against the pin in the build job).
 
 

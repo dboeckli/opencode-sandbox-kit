@@ -25,7 +25,7 @@ sequenceDiagram
 
 ## Agent runtime and startup checks
 
-- **Startup checks** verify tools (`ctx7`, `gh`, Java/Maven, Docker, kubectl, Helm, Kafka, Bruno, mcp-inspector, skills, SonarCloud) and report `[startup-checks] ...`.
+- **Startup checks** verify tool availability (canonical list: [startup-checks.md](../operations/startup-checks.md)) and report `[startup-checks] ...`.
   - OpenCode v3/OpenCode 2: server plugin injects the report into the system prompt, TUI plugin renders sidebar blocks; infra checks via `~/.config/sandbox-kit/check-infra.sh` (MCP server handshake, curator status).
   - Claude Code: `SessionStart` hook delivers the report; hook/statusLine live in `/etc/claude-code/managed-settings.json` (avoids a template race — see [session-start-hook-fix.md](../operations/session-start-hook-fix.md)).
   - Mammouth: same plugins as OpenCode fork.

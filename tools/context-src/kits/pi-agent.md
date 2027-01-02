@@ -80,7 +80,7 @@ as `SONATYPE_TOKEN` (`echo $SONATYPE_TOKEN` shows `proxy-managed`). Register via
 ## Docs
 
 - `~/sbx-cli.md` — sbx CLI reference (pinned version).
-- Repsy documentation — https://docs.repsy.io/ (not in Context7; `webfetch`/`curl`, allow-listed).
+- Repsy documentation — https://docs.repsy.io/ (not in Context7; `websearch`, allow-listed).
 
 ## Credentials
 

@@ -117,11 +117,7 @@ curl -s -H "Authorization: Bearer $SONATYPE_TOKEN" \
 
 Repsy documentation (Maven/Helm/NuGet/Npm/PyPI/Cargo/Docker on `repo.repsy.io`) is **not
 available in Context7**. The docs are available at https://docs.repsy.io/ and the host is
-allow-listed in the network policy; read them with `webfetch` (or `curl`), e.g.:
-
-```bash
-curl -fsSL https://docs.repsy.io/maven/
-```
+allow-listed in the network policy; look them up with `websearch`.
 
 ## Verification
 
